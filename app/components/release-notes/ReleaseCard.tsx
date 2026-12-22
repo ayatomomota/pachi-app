@@ -9,6 +9,7 @@ const SECTION_DOT: Record<string, string> = {
   "改善（パフォーマンス）": "bg-violet-500",
   改善: "bg-violet-500",
   修正: "bg-amber-500",
+  セキュリティ: "bg-orange-600",
   既知の問題: "bg-rose-500",
   内部: "bg-slate-400",
 };

@@ -4,7 +4,8 @@
 
 - 書式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠しています。
 - バージョン番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。正式版（1.0.0）までは `0.x.y` とし、機能追加でマイナー（`x`）、不具合修正のみでパッチ（`y`）を上げます。
-- v0.4.0 以前は、コミット履歴をもとに後からバージョンを割り当てています（当時は `package.json` のバージョンを更新していませんでした）。
+- v0.1.0〜v0.3.4 は、`main` ブランチの `release:` コミットに対応しています。v0.4.0 は、番号を付けずに `main` へマージされた変更（PR #1、#2）に後からバージョンを割り当てたものです。
+- v0.4.0 以前は `package.json` のバージョンを更新していなかったため、v0.5.0 から `package.json` とバージョンを一致させています。
 
 ## [0.5.0] - 2026-12-22
 
@@ -91,13 +92,28 @@ UI/UX を大きく改善し、コードの構成を整理したリリースで�
 - アイコンライブラリ `react-icons` を導入
 - エラー処理の型を `any` から `unknown` に修正し、デバッグ用の `console.log` を削除
 
+## [0.3.4] - 2025-12-16
+
+### セキュリティ
+
+- 脆弱性への対応のため Next.js を 16.0.3 から 16.0.10 に更新
+
+## [0.3.3] - 2025-12-16
+
+### 修正
+
+- トップページにアクセスすると遊戯履歴へ移動するよう修正
+
+## [0.3.2] - 2025-12-16
+
+### 修正
+
+- 記録の保存 API で、遊戯 ID がない場合はエラーを返すよう修正
+
 ## [0.3.1] - 2025-12-16
 
 ### 修正
 
-- **セキュリティ**：脆弱性への対応のため Next.js を 16.0.3 から 16.0.10 に更新
-- トップページにアクセスすると遊戯履歴へ移動するよう修正
-- 記録の保存 API で、遊戯 ID がない場合はエラーを返すよう修正
 - API の `params` の型を Next.js 16 の仕様（`Promise`）に合わせて修正
 
 ## [0.3.0] - 2025-12-16
@@ -132,9 +148,12 @@ UI/UX を大きく改善し、コードの構成を整理したリリースで�
 - 遊戯開始回転数と累計回転数を入力して、回転数を記録する表
 - 記録ごとの回転数（前回との差分）と平均回転数の自動計算
 
-[0.5.0]: https://github.com/ayatomomota/pachi-app/compare/34fe5b4...HEAD
-[0.4.0]: https://github.com/ayatomomota/pachi-app/compare/50e8d7d...34fe5b4
-[0.3.1]: https://github.com/ayatomomota/pachi-app/compare/ee9c094...50e8d7d
-[0.3.0]: https://github.com/ayatomomota/pachi-app/compare/762d8ad...ee9c094
-[0.2.0]: https://github.com/ayatomomota/pachi-app/compare/829c3cc...762d8ad
-[0.1.0]: https://github.com/ayatomomota/pachi-app/commit/829c3cc
+[0.5.0]: https://github.com/ayatomomota/pachi-app/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/ayatomomota/pachi-app/compare/v0.3.4...v0.4.0
+[0.3.4]: https://github.com/ayatomomota/pachi-app/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/ayatomomota/pachi-app/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/ayatomomota/pachi-app/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/ayatomomota/pachi-app/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/ayatomomota/pachi-app/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/ayatomomota/pachi-app/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/ayatomomota/pachi-app/releases/tag/v0.1.0
