@@ -41,7 +41,7 @@ const MachineTable = ({ machines }: PropsType) => {
             >
               <td className="w-full px-5 py-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-600">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                     <FiCpu className="h-4 w-4" />
                   </span>
                   <span className="font-medium text-slate-900">

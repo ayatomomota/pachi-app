@@ -54,7 +54,7 @@ export default function AddMachine() {
       <div className="lg:col-span-1">
         <div className="card p-6 lg:sticky lg:top-24">
           <div className="mb-5 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:text-indigo-400">
               <FiPlusSquare className="h-5 w-5" />
             </span>
             <h2 className="card-title">新規遊戯台の追加</h2>

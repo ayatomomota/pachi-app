@@ -42,11 +42,11 @@ const AdminMenu = ({ menuItems }: { menuItems: AdminMenuItem[] }) => {
                     準備中
                   </span>
                 ) : (
-                  <FiArrowUpRight className="h-5 w-5 text-slate-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+                  <FiArrowUpRight className="h-5 w-5 text-slate-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400" />
                 )}
               </div>
               <div>
-                <p className="font-semibold text-slate-900 transition-colors group-hover:text-indigo-600">
+                <p className="font-semibold text-slate-900 transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                   {item.title}
                 </p>
                 <p className="mt-1 text-sm text-slate-500">{item.description}</p>

@@ -17,7 +17,7 @@ const Admin = () => {
     {
       href: "/admin/add-machine",
       icon: <FiPlusSquare className="h-5 w-5" />,
-      accent: "bg-indigo-50 text-indigo-600",
+      accent: "bg-indigo-50 text-indigo-600 dark:text-indigo-400",
       title: "遊戯台の管理",
       description: "新しい遊戯台の追加や既存台の編集を行います。",
     },
@@ -31,7 +31,7 @@ const Admin = () => {
     {
       href: "#", // TODO: 将来的に実装
       icon: <FiBarChart2 className="h-5 w-5" />,
-      accent: "bg-violet-50 text-violet-600",
+      accent: "bg-violet-50 text-violet-600 dark:text-violet-400",
       title: "アナリティクス",
       description: "サイトのアクセス数や利用状況を確認します。",
     },

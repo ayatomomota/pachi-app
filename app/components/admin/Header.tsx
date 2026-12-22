@@ -8,7 +8,7 @@ type PropsType = {
 const Header = ({ title, description }: PropsType) => {
   return (
     <header className="mb-8">
-      <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
+      <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
         Admin
       </p>
       <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { FiLogOut, FiSettings, FiUser } from "react-icons/fi"; // react-iconsからアイコンをインポート
+import { FiFileText, FiLogOut, FiSettings, FiUser } from "react-icons/fi"; // react-iconsからアイコンをインポート
 import UserMenuLink from "./UserMenuLink";
 
 type MenuUser = {
@@ -53,7 +53,7 @@ export default function UserMenu({ user }: { user: MenuUser }) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-md shadow-indigo-500/30 ring-2 ring-white transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-md shadow-indigo-500/30 ring-2 ring-surface transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30"
       >
         {user.email?.[0]?.toUpperCase()}
       </button>
@@ -62,10 +62,10 @@ export default function UserMenu({ user }: { user: MenuUser }) {
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 z-10 mt-2 w-64 origin-top-right animate-pop-in rounded-2xl bg-white/95 p-1.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 backdrop-blur-xl"
+          className="absolute right-0 z-10 mt-2 w-64 origin-top-right animate-pop-in rounded-2xl bg-surface/95 p-1.5 shadow-xl shadow-black/10 ring-1 ring-slate-900/5 backdrop-blur-xl"
         >
           <div className="mb-1 flex items-center gap-3 border-b border-slate-100 px-3 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-600">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-600 dark:text-indigo-400">
               {user.email?.[0]?.toUpperCase()}
             </span>
             <div className="min-w-0">
@@ -90,6 +90,12 @@ export default function UserMenu({ user }: { user: MenuUser }) {
               setIsOpen={setIsOpen}
             />
           )}
+          <UserMenuLink
+            text="リリースノート"
+            icon={<FiFileText className="h-4 w-4 text-slate-400" />}
+            href="/release-notes"
+            setIsOpen={setIsOpen}
+          />
           <div className="my-1 border-t border-slate-100" />
           <button
             onClick={logout}

@@ -86,7 +86,7 @@ const UserManagement = ({ users }: PropsType) => {
                 <td className="whitespace-nowrap px-5 py-3.5 text-right">
                   <button
                     aria-label="編集"
-                    className="btn btn-ghost btn-icon hover:bg-indigo-50 hover:text-indigo-600"
+                    className="btn btn-ghost btn-icon hover:bg-indigo-50 hover:text-indigo-600 dark:hover:text-indigo-400"
                   >
                     <FiEdit2 className="h-4 w-4" />
                   </button>

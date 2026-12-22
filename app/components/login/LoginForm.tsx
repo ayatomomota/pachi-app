@@ -35,7 +35,7 @@ const LoginForm = () => {
           アカウントをお持ちでないですか？{" "}
           <Link
             href="/auth/signUp"
-            className="font-semibold text-indigo-600 hover:text-indigo-500"
+            className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400"
           >
             新規登録
           </Link>

@@ -46,7 +46,7 @@ export default function SignUpPage() {
           すでにアカウントをお持ちですか？{" "}
           <Link
             href="/auth/login"
-            className="font-semibold text-indigo-600 hover:text-indigo-500"
+            className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400"
           >
             ログイン
           </Link>

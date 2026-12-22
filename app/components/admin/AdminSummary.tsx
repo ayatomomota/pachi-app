@@ -15,7 +15,7 @@ const AdminSummary = ({ stats }: { stats: statType[] }) => {
                 {stat.label}
               </dt>
               {stat.icon && (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:text-indigo-400">
                   {stat.icon}
                 </span>
               )}

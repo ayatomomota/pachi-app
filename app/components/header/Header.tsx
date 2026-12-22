@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import UserMenu from "./UserMenu";
+import ThemeToggle from "./ThemeToggle";
 import { FiActivity } from "react-icons/fi";
 
 const Header = async () => {
@@ -11,7 +12,7 @@ const Header = async () => {
   const user = claims ? { email: claims.email as string | undefined } : null;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-white/70 backdrop-blur-xl supports-backdrop-filter:bg-white/60">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-surface/70 backdrop-blur-xl supports-backdrop-filter:bg-surface/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo/Site Title */}
@@ -29,6 +30,7 @@ const Header = async () => {
 
           {/* Navigation */}
           <nav className="flex items-center gap-2">
+            <ThemeToggle />
             {user ? (
               <UserMenu user={user} />
             ) : (

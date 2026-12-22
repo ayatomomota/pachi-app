@@ -22,7 +22,7 @@ const Play = ({ userId, initialPlays }: Props) => {
         <PlayList plays={plays} handleDelete={handleDelete} />
       ) : (
         <div className="card flex flex-col items-center gap-4 px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:text-indigo-400">
             <FiLogIn className="h-6 w-6" />
           </span>
           <p className="text-sm text-slate-500">

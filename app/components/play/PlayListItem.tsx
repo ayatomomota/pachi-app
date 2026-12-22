@@ -24,7 +24,7 @@ export default function PlayListItem({ play, handleDelete }: Props) {
         <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-linear-to-br from-indigo-50 to-violet-50 ring-1 ring-indigo-100">
           {date ? (
             <>
-              <span className="text-[10px] font-semibold text-indigo-500">
+              <span className="text-[10px] font-semibold text-indigo-500 dark:text-indigo-400">
                 {date.getMonth() + 1}月
               </span>
               <span className="text-xl font-bold leading-none text-slate-900 tabular-nums">
@@ -58,7 +58,7 @@ export default function PlayListItem({ play, handleDelete }: Props) {
           </div>
         </div>
 
-        <FiChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+        <FiChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400" />
       </Link>
 
       <form>
