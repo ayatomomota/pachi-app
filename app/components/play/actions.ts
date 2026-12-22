@@ -8,6 +8,7 @@ export async function handleAddPlay(userId: string) {
     data: {
       userId: userId,
     },
+    select: { id: true },
   });
   redirect(`/play/${play.id}`);
 }

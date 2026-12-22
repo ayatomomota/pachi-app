@@ -1,9 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useRouter } from "next/navigation";
-
+// サーバー側で即座にリダイレクトする（クライアントJSの読み込みを待たない）
 export default function Home() {
-  const router = useRouter();
-  router.replace("/play");
-  return <></>;
+  redirect("/play");
 }

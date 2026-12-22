@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { FiChevronRight, FiTrash2 } from "react-icons/fi";
-import { Play } from "@/types";
+import { PlaySummary } from "@/types";
 import PlaySubmitButton from "./PlaySubmitButton";
 
 type Props = {
-  play: Play;
+  play: PlaySummary;
   handleDelete: (playId: string) => void;
 };
 

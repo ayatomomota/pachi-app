@@ -5,9 +5,10 @@ import { FiActivity } from "react-icons/fi";
 
 const Header = async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const user = claims ? { email: claims.email as string | undefined } : null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-white/70 backdrop-blur-xl supports-backdrop-filter:bg-white/60">

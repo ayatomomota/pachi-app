@@ -1,4 +1,3 @@
-"use server";
 import RotationInfo from "@/app/components/play/id/RotationInfo";
 import RotationTable from "@/app/components/play/id/RotationTable";
 import { notFound } from "next/navigation";
@@ -15,11 +14,8 @@ type Props = {
 export default async function PlayEditPage({ params }: Props) {
   const { id } = await params;
 
-  // 遊戯情報を取得
-  const play = await getPlay(id);
-
-  // 機種情報を取得
-  const machines = await getMachines();
+  // 遊戯情報と機種情報は互いに依存しないため並列で取得する
+  const [play, machines] = await Promise.all([getPlay(id), getMachines()]);
 
   if (!play) {
     notFound();

@@ -1,16 +1,15 @@
 "use client";
-import { User } from "@supabase/supabase-js";
 import { FiPlus } from "react-icons/fi";
 import { handleAddPlay } from "@/app/components/play/actions";
-import { Play } from "@/types";
+import { PlaySummary } from "@/types";
 import PlaySubmitButton from "./PlaySubmitButton";
 
 type Props = {
-  user: User | null;
-  plays?: Play[];
+  userId: string | null;
+  plays?: PlaySummary[];
 };
 
-export default function PlayListHeader({ user, plays = [] }: Props) {
+export default function PlayListHeader({ userId, plays = [] }: Props) {
   const averages = plays
     .map((p) => p.average)
     .filter((a): a is number => typeof a === "number" && a > 0);
@@ -31,18 +30,18 @@ export default function PlayListHeader({ user, plays = [] }: Props) {
           </h1>
         </div>
         <form>
-          {user && (
+          {userId && (
             <PlaySubmitButton
               text="新しい記録"
               loadingText="作成中..."
               icon={<FiPlus className="h-4 w-4" />}
-              formAction={() => handleAddPlay(user.id)}
+              formAction={() => handleAddPlay(userId)}
             />
           )}
         </form>
       </div>
 
-      {user && (
+      {userId && (
         <div className="grid grid-cols-2 gap-3">
           <div className="card px-5 py-4">
             <p className="text-xs font-medium text-slate-500">記録数</p>

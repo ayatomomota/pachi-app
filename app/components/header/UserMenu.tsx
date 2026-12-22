@@ -1,12 +1,15 @@
 "use client";
 
-import { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { FiLogOut, FiSettings, FiUser } from "react-icons/fi"; // react-iconsからアイコンをインポート
 import UserMenuLink from "./UserMenuLink";
 
-export default function UserMenu({ user }: { user: User }) {
+type MenuUser = {
+  email?: string;
+};
+
+export default function UserMenu({ user }: { user: MenuUser }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);

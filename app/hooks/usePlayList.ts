@@ -1,54 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { User } from "@supabase/supabase-js";
-import { Play } from "@/types";
+import { useState } from "react";
+import { PlaySummary } from "@/types";
 
-export const usePlayList = () => {
-  const router = useRouter();
-  const supabase = createClient();
-  const [user, setUser] = useState<User | null>(null);
-  const [plays, setPlays] = useState<Play[]>([]);
-  const [isLoadingUser, setIsLoadingUser] = useState(true);
-  const [isLoadingPlays, setIsLoadingPlays] = useState(false);
-
-  const fetchUser = useCallback(async () => {
-    setIsLoadingUser(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    setUser(user);
-    setIsLoadingUser(false);
-  }, [supabase]);
-
-  const fetchPlays = useCallback(async () => {
-    if (!user) return;
-    setIsLoadingPlays(true);
-    try {
-      const res = await fetch("/api/getPlays", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id }),
-      });
-      const data = await res.json();
-      setPlays(data);
-    } catch (error) {
-      console.error("プレイデータの取得に失敗しました:", error);
-    } finally {
-      setIsLoadingPlays(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
-
-  useEffect(() => {
-    if (!isLoadingUser) {
-      router.refresh();
-      fetchPlays();
-    }
-  }, [user, router, isLoadingUser, fetchPlays]);
+// 遊戯記録一覧の状態（初期データはサーバーから受け取る）
+export const usePlayList = (initialPlays: PlaySummary[]) => {
+  const [plays, setPlays] = useState<PlaySummary[]>(initialPlays);
 
   const handleDelete = async (playId: string) => {
     try {
@@ -67,10 +22,5 @@ export const usePlayList = () => {
     }
   };
 
-  return {
-    user,
-    plays,
-    isLoading: isLoadingUser || isLoadingPlays,
-    handleDelete,
-  };
+  return { plays, handleDelete };
 };

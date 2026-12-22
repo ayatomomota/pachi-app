@@ -1,10 +1,10 @@
 "use client";
 import { FiInbox } from "react-icons/fi";
-import { Play } from "@/types";
+import { PlaySummary } from "@/types";
 import PlayListItem from "./PlayListItem";
 
 type Props = {
-  plays: Play[];
+  plays: PlaySummary[];
   handleDelete: (playId: string) => void;
 };
 

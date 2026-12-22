@@ -11,3 +11,6 @@ export type Play = {
   machine: Machine | null; // machine can be null
   records: Record[]; // Added records
 };
+
+// 一覧表示用（records を含まない）
+export type PlaySummary = Omit<Play, "records">;

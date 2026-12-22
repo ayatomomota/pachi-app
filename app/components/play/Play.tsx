@@ -5,19 +5,20 @@ import { FiLogIn } from "react-icons/fi";
 import PlayListHeader from "@/app/components/play/PlayListHeader";
 import PlayList from "@/app/components/play/PlayList";
 import { usePlayList } from "@/app/hooks/usePlayList";
-import Loading from "../common/loading";
+import { PlaySummary } from "@/types";
 
-const Play = () => {
-  const { user, plays, isLoading, handleDelete } = usePlayList();
+type Props = {
+  userId: string | null;
+  initialPlays: PlaySummary[];
+};
 
-  if (isLoading) {
-    return <Loading />;
-  }
+const Play = ({ userId, initialPlays }: Props) => {
+  const { plays, handleDelete } = usePlayList(initialPlays);
 
   return (
     <div className="page space-y-6">
-      <PlayListHeader user={user} plays={plays} />
-      {user ? (
+      <PlayListHeader userId={userId} plays={plays} />
+      {userId ? (
         <PlayList plays={plays} handleDelete={handleDelete} />
       ) : (
         <div className="card flex flex-col items-center gap-4 px-6 py-14 text-center">
