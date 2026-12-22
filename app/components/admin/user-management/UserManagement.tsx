@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FiEdit, FiSearch, FiTrash2, FiUserPlus } from "react-icons/fi";
+import { FiEdit2, FiSearch, FiTrash2, FiUserPlus } from "react-icons/fi";
 
 // PrismaのUserモデルに基づく型定義
 // サーバーからクライアントへ渡る際にDateはstringになるため、stringで定義
@@ -23,57 +23,78 @@ const UserManagement = ({ users }: PropsType) => {
   );
 
   return (
-    <div className="bg-gray-100 p-4 sm:p-6 lg:p-8 rounded-xl shadow-md">
-      <div className="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <h2 className="text-2xl font-bold text-gray-800">ユーザー管理</h2>
+    <div className="card overflow-hidden">
+      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <h2 className="card-title">ユーザー一覧</h2>
+          <span className="badge bg-slate-100 text-slate-600">
+            {filteredUsers.length} / {users.length}
+          </span>
+        </div>
         <div className="flex items-center gap-2">
-          <div className="relative">
-            <FiSearch className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400" />
+          <div className="relative flex-1 sm:w-64 sm:flex-none">
+            <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Emailで検索..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="input pl-9"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            <FiUserPlus />
-            <span>新規追加</span>
+          <button className="btn btn-primary">
+            <FiUserPlus className="h-4 w-4" />
+            <span className="hidden sm:inline">新規追加</span>
           </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto bg-white rounded-lg shadow">
-        <table className="min-w-full text-sm text-left text-gray-500">
-          <thead className="bg-gray-50 text-xs text-gray-700 uppercase">
+      <div className="overflow-x-auto">
+        <table className="min-w-full text-left text-sm text-slate-500">
+          <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th scope="col" className="px-6 py-3">
-                Email
+              <th scope="col" className="px-5 py-3">
+                ユーザー
               </th>
-              <th scope="col" className="px-6 py-3">
+              <th scope="col" className="px-5 py-3">
                 登録日時
               </th>
-              <th scope="col" className="px-6 py-3 text-right">
+              <th scope="col" className="px-5 py-3 text-right">
                 アクション
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-100">
             {filteredUsers.map((user) => (
-              <tr key={user.id} className="bg-white border-b hover:bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-900 truncate max-w-xs">
-                  {user.email}
+              <tr
+                key={user.id}
+                className="transition-colors hover:bg-indigo-50/40"
+              >
+                <td className="px-5 py-3.5">
+                  <div className="flex max-w-xs items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
+                      {user.email?.[0]?.toUpperCase() ?? "?"}
+                    </span>
+                    <span className="truncate font-medium text-slate-900">
+                      {user.email}
+                    </span>
+                  </div>
                 </td>
-                <td className="px-6 py-4">
+                <td className="whitespace-nowrap px-5 py-3.5 tabular-nums">
                   {new Date(user.createdDate).toLocaleString("ja-JP")}
                 </td>
-                <td className="px-6 py-4 text-right space-x-2">
-                  <button className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition">
-                    <FiEdit className="w-5 h-5" />
+                <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                  <button
+                    aria-label="編集"
+                    className="btn btn-ghost btn-icon hover:bg-indigo-50 hover:text-indigo-600"
+                  >
+                    <FiEdit2 className="h-4 w-4" />
                   </button>
-                  <button className="p-2 text-red-600 hover:text-red-800 hover:bg-red-100 rounded-full transition">
-                    <FiTrash2 className="w-5 h-5" />
+                  <button
+                    aria-label="削除"
+                    className="btn btn-ghost btn-icon hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <FiTrash2 className="h-4 w-4" />
                   </button>
                 </td>
               </tr>
@@ -81,7 +102,7 @@ const UserManagement = ({ users }: PropsType) => {
           </tbody>
         </table>
         {filteredUsers.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
+          <div className="py-14 text-center text-sm text-slate-500">
             <p>該当するユーザーが見つかりません。</p>
           </div>
         )}

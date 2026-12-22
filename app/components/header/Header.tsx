@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import UserMenu from "./UserMenu";
-import { FiDatabase } from "react-icons/fi";
+import { FiActivity } from "react-icons/fi";
 
 const Header = async () => {
   const supabase = await createClient();
@@ -10,38 +10,35 @@ const Header = async () => {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 w-full border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-white/70 backdrop-blur-xl supports-backdrop-filter:bg-white/60">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
           {/* Logo/Site Title */}
-          <div className="flex-shrink-0">
-            <Link href={user ? "/play" : "/"} className="flex items-center gap-2">
-              <FiDatabase className="w-6 h-6 text-blue-600" />
-              <span className="text-xl font-semibold text-gray-800 tracking-tight">
-                パチンコ記録
-              </span>
-            </Link>
-          </div>
+          <Link
+            href={user ? "/play" : "/"}
+            className="group flex items-center gap-2.5"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30 transition-transform group-hover:scale-105">
+              <FiActivity className="h-5 w-5" />
+            </span>
+            <span className="text-lg font-bold tracking-tight text-slate-900">
+              パチンコ<span className="gradient-text">記録</span>
+            </span>
+          </Link>
 
           {/* Navigation */}
-          <nav className="flex items-center gap-4">
+          <nav className="flex items-center gap-2">
             {user ? (
               <UserMenu user={user} />
             ) : (
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/auth/login"
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-                >
+              <>
+                <Link href="/auth/login" className="btn btn-ghost btn-sm">
                   ログイン
                 </Link>
-                <Link
-                  href="/auth/signUp"
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
-                >
+                <Link href="/auth/signUp" className="btn btn-primary btn-sm">
                   新規登録
                 </Link>
-              </div>
+              </>
             )}
           </nav>
         </div>

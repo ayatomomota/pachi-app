@@ -6,8 +6,8 @@ import { getUsers } from "./actions";
 const UserManagementPage = async () => {
   const users = await getUsers();
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="page-wide">
+      <div>
         <BackAdmin />
         <Header
           title="ユーザー管理"

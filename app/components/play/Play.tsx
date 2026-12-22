@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { FiLogIn } from "react-icons/fi";
 import PlayListHeader from "@/app/components/play/PlayListHeader";
 import PlayList from "@/app/components/play/PlayList";
 import { usePlayList } from "@/app/hooks/usePlayList";
@@ -13,12 +15,22 @@ const Play = () => {
   }
 
   return (
-    <div className="shadow rounded p-4 m-2 text-gray-700">
-      <PlayListHeader user={user} />
+    <div className="page space-y-6">
+      <PlayListHeader user={user} plays={plays} />
       {user ? (
         <PlayList plays={plays} handleDelete={handleDelete} />
       ) : (
-        <p className="text-center text-gray-500 mt-4">ログインしてください。</p>
+        <div className="card flex flex-col items-center gap-4 px-6 py-14 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+            <FiLogIn className="h-6 w-6" />
+          </span>
+          <p className="text-sm text-slate-500">
+            記録を見るにはログインしてください。
+          </p>
+          <Link href="/auth/login" className="btn btn-primary">
+            ログイン
+          </Link>
+        </div>
       )}
     </div>
   );

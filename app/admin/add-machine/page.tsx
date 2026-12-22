@@ -4,8 +4,8 @@ import Header from "@/app/components/admin/Header";
 
 export default function AddMachinePage() {
   return (
-    <div className="min-h-screen bg-gray-50 p-6 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="page-wide">
+      <div>
         <BackAdmin />
         <Header
           title="遊戯台の管理"

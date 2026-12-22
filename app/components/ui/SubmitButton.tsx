@@ -1,19 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
 type Props = {
   text: string;
   loadingText: string;
   className?: string;
-  formAction: () => void;
+  icon?: React.ReactNode;
+  ariaLabel?: string;
+  formAction?: () => void;
 };
 
 export default function SubmitButton({
   text,
   loadingText,
-  className,
+  className = "btn-primary",
+  icon,
+  ariaLabel,
   formAction,
 }: Props) {
   const { pending } = useFormStatus();
@@ -22,9 +25,16 @@ export default function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className={`rounded-lg font-semibold text-white shadow active:shadow-inner transition disabled:cursor-not-allowed ${className}`}
+      className={`btn ${className}`}
       formAction={formAction}
+      aria-label={ariaLabel}
+      title={ariaLabel}
     >
+      {pending ? (
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      ) : (
+        icon
+      )}
       {pending ? loadingText : text}
     </button>
   );

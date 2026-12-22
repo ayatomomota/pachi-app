@@ -1,36 +1,59 @@
 import Link from "next/link";
+import { FiArrowUpRight } from "react-icons/fi";
 
 type AdminMenuItem = {
   title: string;
   description: string;
   href: string;
   icon: React.ReactNode;
+  accent?: string;
 };
 
 const AdminMenu = ({ menuItems }: { menuItems: AdminMenuItem[] }) => {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">管理ツール</h2>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {menuItems.map((item) => (
-          <Link
-            href={item.href}
-            key={item.title}
-            className="group block p-6 bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-200 hover:border-blue-500"
-          >
-            <div className="flex items-start space-x-4">
-              <div className="shrink-0 rounded-lg bg-gray-100 p-3 group-hover:bg-blue-100 transition-colors">
-                {item.icon}
+      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">
+        管理ツール
+      </h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {menuItems.map((item) => {
+          const disabled = item.href === "#";
+          return (
+            <Link
+              href={item.href}
+              key={item.title}
+              aria-disabled={disabled}
+              className={`card group relative flex flex-col gap-4 p-5 transition-all duration-200 ${
+                disabled
+                  ? "pointer-events-none opacity-60"
+                  : "hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 hover:ring-indigo-200"
+              }`}
+            >
+              <div className="flex items-start justify-between">
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                    item.accent ?? "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {item.icon}
+                </span>
+                {disabled ? (
+                  <span className="badge bg-slate-100 text-slate-500">
+                    準備中
+                  </span>
+                ) : (
+                  <FiArrowUpRight className="h-5 w-5 text-slate-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+                )}
               </div>
-              <div className="flex-1">
-                <p className="text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors">
+              <div>
+                <p className="font-semibold text-slate-900 transition-colors group-hover:text-indigo-600">
                   {item.title}
                 </p>
-                <p className="text-sm text-gray-500 mt-1">{item.description}</p>
+                <p className="mt-1 text-sm text-slate-500">{item.description}</p>
               </div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

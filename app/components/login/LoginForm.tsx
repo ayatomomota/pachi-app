@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { login } from "./actions";
 import LoginInputBox from "./LoginInputBox";
+import AuthCard from "../auth/AuthCard";
+import { FiAlertCircle } from "react-icons/fi";
 
 const LoginForm = () => {
   const router = useRouter();
@@ -25,37 +27,48 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
-        {/* エラーメッセージ */}
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
-
-        {/* ログインフォーム */}
-        <form action={formAction} className="space-y-5">
-          <LoginInputBox
-            label="メールアドレス"
-            type="email"
-            name="email"
-            placeholder="example@mail.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <LoginInputBox
-            label="パスワード"
-            type="password"
-            name="password"
-            placeholder="******"
-          />
-          <LoginSubmitButton text="ログイン" loadingText="ログイン中..." />
+    <AuthCard
+      title="おかえりなさい"
+      description="アカウントにログインして記録を続けましょう。"
+      footer={
+        <>
+          アカウントをお持ちでないですか？{" "}
           <Link
             href="/auth/signUp"
-            className="text-center text-blue-600 hover:underline block mt-4"
+            className="font-semibold text-indigo-600 hover:text-indigo-500"
           >
             新規登録
           </Link>
-        </form>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {/* エラーメッセージ */}
+      {error && (
+        <p className="alert-error">
+          <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
+        </p>
+      )}
+
+      {/* ログインフォーム */}
+      <form action={formAction} className="space-y-5">
+        <LoginInputBox
+          label="メールアドレス"
+          type="email"
+          name="email"
+          placeholder="example@mail.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <LoginInputBox
+          label="パスワード"
+          type="password"
+          name="password"
+          placeholder="••••••"
+        />
+        <LoginSubmitButton text="ログイン" loadingText="ログイン中..." />
+      </form>
+    </AuthCard>
   );
 };
 

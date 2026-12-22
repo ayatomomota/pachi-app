@@ -4,6 +4,7 @@ import Loading from "@/app/components/common/loading";
 import MachineTable from "./MachineTable";
 import { Machine } from "@/types";
 import SubmitButton from "@/app/components/ui/SubmitButton";
+import { FiAlertCircle, FiPlus, FiPlusSquare } from "react-icons/fi";
 
 export default function AddMachine() {
   const [machineName, setMachineName] = useState("");
@@ -48,17 +49,19 @@ export default function AddMachine() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
       {/* Left Column: Add Form */}
       <div className="lg:col-span-1">
-        <div className="bg-white p-6 rounded-xl shadow-md">
-          <h2 className="text-xl font-semibold mb-4">新規遊戯台の追加</h2>
+        <div className="card p-6 lg:sticky lg:top-24">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <FiPlusSquare className="h-5 w-5" />
+            </span>
+            <h2 className="card-title">新規遊戯台の追加</h2>
+          </div>
           <form action={formAction} className="space-y-4">
             <div>
-              <label
-                htmlFor="machineName"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="machineName" className="label">
                 機器名
               </label>
               <input
@@ -67,15 +70,21 @@ export default function AddMachine() {
                 name="machineName"
                 value={machineName}
                 onChange={(e) => setMachineName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="input py-3"
                 placeholder="例：SアイムジャグラーEX"
               />
             </div>
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && (
+              <p className="alert-error">
+                <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                {error}
+              </p>
+            )}
             <SubmitButton
               text="遊戯台を追加"
               loadingText="追加中..."
-              className="w-full"
+              icon={<FiPlus className="h-4 w-4" />}
+              className="btn-primary w-full py-3"
             />
           </form>
         </div>
@@ -83,8 +92,21 @@ export default function AddMachine() {
 
       {/* Right Column: Machine List */}
       <div className="lg:col-span-2">
-        <h2 className="text-xl font-semibold mb-4">登録済み遊戯台一覧</h2>
-        {machines ? <MachineTable machines={machines} /> : <Loading />}
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="card-title">登録済み遊戯台一覧</h2>
+          {machines && (
+            <span className="badge bg-slate-100 text-slate-600">
+              {machines.length} 台
+            </span>
+          )}
+        </div>
+        {machines ? (
+          <MachineTable machines={machines} />
+        ) : (
+          <div className="card">
+            <Loading />
+          </div>
+        )}
       </div>
     </div>
   );
