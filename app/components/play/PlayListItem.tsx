@@ -25,12 +25,14 @@ export default function PlayListItem({ play, handleDelete }: Props) {
         <p className="text-sm text-gray-600">平均回転数：{play.average}</p>
       </Link>
       <div className="mt-2 text-right">
-        <PlaySubmitButton
-          text="削除"
-          loadingText="削除中..."
-          onClick={() => handleDelete(play.id)}
-          className="bg-red-500 hover:bg-red-600 active:bg-red-700"
-        />
+        <form>
+          <PlaySubmitButton
+            text="削除"
+            loadingText="削除中..."
+            className="bg-red-500 hover:bg-red-600 active:bg-red-700"
+            formAction={() => handleDelete(play.id)}
+          />
+        </form>
       </div>
     </li>
   );

@@ -11,14 +11,16 @@ export default function PlayListHeader({ user }: Props) {
   return (
     <div className="flex items-center justify-between">
       <h1 className="text-2xl font-bold">遊戯履歴</h1>
-      {user && (
-        <PlaySubmitButton
-          text="追加"
-          loadingText="作成中..."
-          onClick={() => handleAddPlay(user.id)}
-          className="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-blue-400"
-        />
-      )}
+      <form>
+        {user && (
+          <PlaySubmitButton
+            text="追加"
+            loadingText="作成中..."
+            formAction={() => handleAddPlay(user.id)}
+            className="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-blue-400"
+          />
+        )}
+      </form>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import LoginSubmitButton from "./LoginSubmitButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,10 +8,10 @@ import LoginInputBox from "./LoginInputBox";
 const LoginForm = () => {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState(""); // Add state for email
 
   const formAction = async (formData: FormData) => {
     setError(null);
-    const email = formData.get("email") as string;
     const password = formData.get("password") as string;
 
     const result = await login(email, password);
@@ -37,6 +37,8 @@ const LoginForm = () => {
             type="email"
             name="email"
             placeholder="example@mail.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
           <LoginInputBox
             label="パスワード"

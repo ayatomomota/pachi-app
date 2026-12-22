@@ -3,6 +3,7 @@ import { Record } from "@/types";
 import Loading from "@/app/play/[id]/loading";
 import RotationTableHeader from "./RotationTableHeader";
 import RotationTableCell from "./RotationTableCell";
+import SubmitButton from "../../ui/SubmitButton";
 
 type Props = {
   isLoadingRecords: boolean;
@@ -54,12 +55,14 @@ export default function RotationDisplay({
         </tbody>
       </table>
       <div className="mt-4 flex justify-end">
-        <button
-          onClick={handleDeleteLast}
-          className="text-white bg-red-500 rounded px-3 py-1 hover:bg-red-600 text-sm active:bg-red-700 active:scale-99 transition"
-        >
-          一番下の記録を削除
-        </button>
+        <form>
+          <SubmitButton
+            text="一番下の記録を削除"
+            loadingText="削除中..."
+            className="px-3 py-1 text-sm bg-red-500 hover:bg-red-600 active:bg-red-700 active:scale-99"
+            formAction={handleDeleteLast}
+          />
+        </form>
       </div>
     </div>
   );

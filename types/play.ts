@@ -1,10 +1,13 @@
 import { Machine } from "./machine";
+import { Record } from "./record";
 
 export type Play = {
   id: string;
-  machineId: string;
-  playDate: Date;
-  average: number;
-  startCount: number;
-  machine: Machine;
+  userId: string; // Added userId
+  machineId: string | null; // machineId can be null if no machine is selected
+  playDate: Date | null; // playDate can be null
+  average: number | null; // average can be null
+  startCount: number | null; // startCount can be null
+  machine: Machine | null; // machine can be null
+  records: Record[]; // Added records
 };

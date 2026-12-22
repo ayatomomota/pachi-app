@@ -1,0 +1,128 @@
+# プロジェクト仕様書 - Pachi-App
+
+## 概要
+このPachi-Appは、Next.js、React、Prisma (PostgreSQL)、Supabase（認証）を使用して構築された、遊戯データの記録および管理アプリケーションです。ユーザーは遊戯台ごとのプレイデータを記録・管理し、管理者はユーザーおよび遊戯台を管理できます。
+
+## 主要技術スタック
+- **フレームワーク**: Next.js 16
+- **UIライブラリ**: React 19
+- **データベース**: PostgreSQL (Prisma ORMを通じてアクセス)
+- **認証**: Supabase
+- **スタイリング**: Tailwind CSS
+- **プログラミング言語**: TypeScript
+- **アイコン**: React Icons
+
+## データモデル (Prisma Schema)
+
+### User
+- `id`: String (主キー)
+- `createdDate`: DateTime (作成日, デフォルトは現在時刻)
+- `email`: String? (メールアドレス, オプション)
+- `plays`: Play[] (関連するPlayレコードのリスト)
+
+### Machine
+- `id`: String (UUID形式の主キー)
+- `name`: String (遊戯台の名前)
+- `plays`: Play[] (関連するPlayレコードのリスト)
+
+### Play
+- `id`: String (cuid形式の主キー)
+- `createdDate`: DateTime (作成日, デフォルトは現在時刻)
+- `playDate`: DateTime? (遊戯日, オプション)
+- `startCount`: Int? (開始回転数, オプション)
+- `average`: Float? (平均回転数, オプション)
+- `userId`: String (Userへの外部キー)
+- `machineId`: String? (Machineへの外部キー, オプション)
+- `machine`: Machine? (@relationによるMachineモデルへのリンク)
+- `user`: User (@relationによるUserモデルへのリンク, ユーザー削除時にPlayもカスケード削除)
+- `records`: Record[] (関連するRecordレコードのリスト)
+
+### Record
+- `id`: String (cuid形式の主キー)
+- `createdAt`: DateTime (作成日, デフォルトは現在時刻)
+- `total`: Int (累計回転数)
+- `diff`: Int (今回の回転数（差分）)
+- `playId`: String (Playへの外部キー)
+- `play`: Play (@relationによるPlayモデルへのリンク, Play削除時にRecordもカスケード削除)
+
+## APIエンドポイント
+
+### `/api/auth/logout`
+- **メソッド**: `POST`
+- **説明**: ユーザーをログアウトさせます。Supabase認証を使用。
+
+### `/api/getPlays`
+- **メソッド**: `POST`
+- **リクエストボディ**: `{ userId: string }`
+- **説明**: 特定のユーザーIDに関連する全てのプレイ（遊戯データ）を取得します。遊戯台情報も含まれます。
+
+### `/api/machines`
+- **メソッド**: `GET`
+- **説明**: 登録されている全ての遊戯台のリストを名前順で取得します。
+- **メソッド**: `POST`
+- **リクエストボディ**: `{ name: string }`
+- **説明**: 新しい遊戯台を登録します。
+
+### `/api/play/[id]` (動的ルート)
+- **メソッド**: `GET`
+- **説明**: 指定されたIDのプレイ（遊戯データ）を1つ取得します。遊戯台情報も含まれます。
+- **メソッド**: `PUT`
+- **リクエストボディ**: `{ ...Playデータ }`
+- **説明**: 指定されたIDのプレイ（遊戯データ）を更新します。
+
+### `/api/plays`
+- **メソッド**: `GET`
+- **説明**: 登録されている全てのプレイ（遊戯データ）のリストを取得します。遊戯台情報も含まれます。
+- **メソッド**: `POST`
+- **リクエストボディ**: `{ userId: string }`
+- **説明**: 新しいプレイ（遊戯データ）を作成します。ホームページの「追加」ボタンなどから使用されます。
+- **メソッド**: `DELETE`
+- **リクエストボディ**: `{ playId: string }`
+- **説明**: 指定されたIDのプレイ（遊戯データ）を削除します。
+
+### `/api/records`
+- **メソッド**: `GET`
+- **クエリパラメータ**: `playId: string`
+- **説明**: 指定されたプレイIDに関連する全ての記録（回転数データなど）を取得します。
+- **メソッド**: `POST`
+- **リクエストボディ**: `{ totalRotation: number, prevTotalRotation?: number, playId: string }`
+- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`と`prevTotalRotation`から`diff`（今回の回転数）を計算します。
+- **メソッド**: `DELETE`
+- **リクエストボディ**: `{ recordId: string }`
+- **説明**: 指定されたIDの記録を削除します。
+
+### `/api/user/getUsers`
+- **メソッド**: `GET`
+- **説明**: 登録されている全てのユーザーのリストをID順で取得します。
+
+## フロントエンドの構成 (主要ページとコンポーネント)
+
+### ページ
+- `/`: ホームページ。遊戯一覧を表示？
+- `/mypage`: マイページ。ユーザー固有の情報や設定。
+- `/admin`: 管理者ページ。
+- `/admin/add-machine`: 管理者による遊戯台追加ページ。
+- `/admin/user-management`: 管理者によるユーザー管理ページ。
+- `/auth/login`: ログインページ。
+- `/auth/signUp`: サインアップページ。
+- `/play`: 遊戯一覧ページ。
+- `/play/[id]`: 個別の遊戯詳細ページ。
+
+### 主要コンポーネント (例)
+- `app/components/admin/`: 管理者関連のコンポーネント群。
+    - `Admin.tsx`, `AdminMenu.tsx`, `AdminSummary.tsx`, `AddMachine.tsx`, `MachineTable.tsx`, `UserManagement.tsx`
+- `app/components/header/`: ヘッダー関連のコンポーネント群。
+    - `Header.tsx`, `UserMenu.tsx`, `UserMenuLink.tsx`
+- `app/components/login/`: ログイン関連のコンポーネント群。
+    - `LoginForm.tsx`, `LoginInputBox.tsx`, `LoginSubmitButton.tsx`
+- `app/components/play/`: プレイ関連のコンポーネント群。
+    - `Play.tsx`, `PlayList.tsx`, `PlayListItem.tsx`, `RotationDisplay.tsx`, `RotationInfo.tsx`, `RotationInput.tsx`, `RotationTable.tsx`
+- `app/components/ui/SubmitButton.tsx`: 汎用的な送信ボタン。
+
+## 認証フロー
+Supabaseを通じてユーザー認証が行われます。ログイン、サインアップ、ログアウトの機能が提供されています。`lib/supabase/`配下にクライアント・サーバーサイドのSupabaseクライアント設定が含まれます。
+
+## その他の特徴
+- **グローバルCSS**: `app/globals.css`
+- **TypeScript**: 全体的に型安全な開発が行われています。
+- **ESLint**: コード品質のためにESLintが設定されています。

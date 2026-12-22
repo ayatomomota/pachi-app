@@ -11,7 +11,6 @@ export const usePlayList = () => {
   const [plays, setPlays] = useState<Play[]>([]);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [isLoadingPlays, setIsLoadingPlays] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchUser = useCallback(async () => {
     setIsLoadingUser(true);
@@ -52,7 +51,6 @@ export const usePlayList = () => {
   }, [user, router, isLoadingUser, fetchPlays]);
 
   const handleDelete = async (playId: string) => {
-    setDeletingId(playId);
     try {
       const res = await fetch("/api/plays", {
         method: "DELETE",
@@ -66,8 +64,6 @@ export const usePlayList = () => {
       }
     } catch (error) {
       console.error("削除中にエラーが発生しました:", error);
-    } finally {
-      setDeletingId(null);
     }
   };
 
@@ -75,7 +71,6 @@ export const usePlayList = () => {
     user,
     plays,
     isLoading: isLoadingUser || isLoadingPlays,
-    deletingId,
     handleDelete,
   };
 };

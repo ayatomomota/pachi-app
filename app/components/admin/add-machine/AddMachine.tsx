@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Loading from "@/app/components/common/loading";
 import MachineTable from "./MachineTable";
 import { Machine } from "@/types";
-import SubmitButton from "@/app/components/SubmitButton";
+import SubmitButton from "@/app/components/ui/SubmitButton";
 
 export default function AddMachine() {
   const [machineName, setMachineName] = useState("");
@@ -40,8 +40,10 @@ export default function AddMachine() {
 
     setMachineName("");
     const updatedMachines = await res.json();
-    setMachines((prevMachines) => 
-      prevMachines ? [...prevMachines, updatedMachines].sort((a, b) => a.id - b.id) : [updatedMachines]
+    setMachines((prevMachines) =>
+      prevMachines
+        ? [...prevMachines, updatedMachines].sort((a, b) => a.id - b.id)
+        : [updatedMachines]
     );
   };
 
@@ -53,7 +55,10 @@ export default function AddMachine() {
           <h2 className="text-xl font-semibold mb-4">新規遊戯台の追加</h2>
           <form action={formAction} className="space-y-4">
             <div>
-              <label htmlFor="machineName" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="machineName"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 機器名
               </label>
               <input
@@ -84,4 +89,3 @@ export default function AddMachine() {
     </div>
   );
 }
-

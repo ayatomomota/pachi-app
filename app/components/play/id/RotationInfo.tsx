@@ -6,55 +6,20 @@ import RotationLabel from "./RotationLabel";
 
 type Props = {
   playId: string;
+  initialPlay: Play;
+  machines: Machine[];
 };
 
 // 遊戯情報（遊戯台、日付など）を表示するコンポーネント
-export default function RotationInfo({ playId }: Props) {
-  const [machines, setMachines] = useState<Machine[]>([]);
+export default function RotationInfo({ playId, initialPlay, machines }: Props) {
   const [userEnteredDate, setUserEnteredDate] = useState<string | null>(null);
-  const [machineId, setMachineId] = useState<string>("");
-  const [play, setPlay] = useState<Play | null>(null);
-
-  // playIdが変わったら遊戯情報を取得
-  useEffect(() => {
-    // 遊戯台情報の取得
-    const fetchPlayInfo = async () => {
-      try {
-        const res = await fetch(`/api/play/${playId}`);
-        const fetchedPlay = await res.json();
-        setPlay(fetchedPlay);
-      } catch (error) {
-        console.error("遊戯情報の取得に失敗しました:", error);
-      }
-    };
-    fetchPlayInfo();
-  }, [playId]);
-
-  // play stateが更新されたら、machineIdを初期化
-  useEffect(() => {
-    if (play?.machineId) {
-      setMachineId(play.machineId);
-    }
-  }, [play]);
-
-  // 初回レンダリング時に遊戯台一覧を取得
-  useEffect(() => {
-    // ここでDB/APIから遊戯台の一覧を取得
-    const fetchMachines = async () => {
-      try {
-        const res = await fetch("/api/machines");
-        const fetchedMachines = await res.json();
-        setMachines(fetchedMachines);
-      } catch (error) {
-        console.error("遊戯台一覧の取得に失敗しました:", error);
-      }
-    };
-    fetchMachines();
-  }, []);
+  const [machineId, setMachineId] = useState<string>(
+    initialPlay.machineId ?? ""
+  );
 
   // --- stateの派生ロジック ---
-  const initialDate = play?.playDate
-    ? new Date(play.playDate).toISOString().split("T")[0]
+  const initialDate = initialPlay?.playDate
+    ? new Date(initialPlay.playDate).toISOString().split("T")[0]
     : "";
 
   const displayDate = userEnteredDate !== null ? userEnteredDate : initialDate;
@@ -62,10 +27,10 @@ export default function RotationInfo({ playId }: Props) {
 
   useEffect(() => {
     // machineIdが空でない、かつDBのmachineIdと異なる場合のみDBを更新
-    if (machineId && play?.machineId !== machineId) {
+    if (machineId && initialPlay?.machineId !== machineId) {
       updatePlayField(playId, { machineId: machineId });
     }
-  }, [machineId, playId, play?.machineId]);
+  }, [machineId, playId, initialPlay?.machineId]);
 
   useEffect(() => {
     // displayDateが空でない、かつDBのplayDateと異なる場合のみ更新
@@ -80,8 +45,6 @@ export default function RotationInfo({ playId }: Props) {
       {/* 情報 */}
       <RotationLabel label="日付">
         <div className="w-fit">
-          {" "}
-          {/* このdivを追加して幅を制御 */}
           <input
             type="date"
             className={`rounded-lg border border-gray-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm hover:border-blue-400 transition-all duration-200 ${

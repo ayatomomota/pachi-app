@@ -1,24 +1,25 @@
+"use client";
 import { useFormStatus } from "react-dom";
 
 type PropsType = {
   text: string;
   loadingText: string;
   className?: string;
-  onClick?: () => void;
+  formAction?: () => void;
 };
 
 const PlaySubmitButton = ({
   text,
   loadingText,
   className,
-  onClick,
+  formAction,
 }: PropsType) => {
   const { pending } = useFormStatus();
 
   return (
     <button
       type="submit"
-      onClick={onClick}
+      formAction={formAction}
       disabled={pending}
       className={`px-4 py-1 text-white rounded shadow active:scale-99 transition disabled:cursor-not-allowed ${className}`}
     >

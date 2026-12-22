@@ -1,4 +1,5 @@
 "use client";
+import SubmitButton from "../../ui/SubmitButton";
 import RotationLabel from "./RotationLabel";
 
 type Props = {
@@ -46,23 +47,25 @@ export default function RotationInput({
         <div className="flex-1 min-w-[150px]">
           <RotationLabel label="累計回転数">
             <div className="flex gap-2">
-              <input
-                type="number"
-                value={inputTotal}
-                onChange={(e) =>
-                  setInputTotal(
-                    e.target.value === "" ? "" : Number(e.target.value)
-                  )
-                }
-                className="border border-gray-300 px-2 py-1 rounded-lg text-base w-full placeholder:text-sm"
-                placeholder="累計回転数を入力"
-              />
-              <button
-                onClick={handleAdd}
-                className="bg-blue-500 text-white px-3 py-1 rounded-lg text-sm active:bg-blue-700 active:scale-99 transition whitespace-nowrap"
-              >
-                追加
-              </button>
+              <form className="flex space-x-1">
+                <input
+                  type="number"
+                  value={inputTotal}
+                  onChange={(e) =>
+                    setInputTotal(
+                      e.target.value === "" ? "" : Number(e.target.value)
+                    )
+                  }
+                  className="border border-gray-300 px-2 py-1 rounded-lg text-base w-full placeholder:text-sm"
+                  placeholder="累計回転数を入力"
+                />
+                <SubmitButton
+                  text="追加"
+                  loadingText="追加中..."
+                  className="px-8 py-1 bg-blue-500 text-sm hover:bg-blue-600 active:bg-blue-700 active:scale-99 whitespace-nowrap"
+                  formAction={handleAdd}
+                />
+              </form>
             </div>
           </RotationLabel>
         </div>
