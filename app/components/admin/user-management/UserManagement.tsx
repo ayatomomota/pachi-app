@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { FiEdit2, FiSearch, FiTrash2, FiUserPlus } from "react-icons/fi";
+import { useState, useTransition } from "react";
+import {
+  FiAlertCircle,
+  FiEdit2,
+  FiSearch,
+  FiShield,
+  FiTrash2,
+  FiUserPlus,
+} from "react-icons/fi";
+import { updateUserRole } from "@/app/admin/user-management/roleActions";
 
 // PrismaのUserモデルに基づく型定義
 // サーバーからクライアントへ渡る際にDateはstringになるため、stringで定義
@@ -9,6 +17,9 @@ type User = {
   id: string;
   email: string | null;
   createdDate: Date;
+  role: "USER" | "ADMIN";
+  isFixedAdmin: boolean; // 環境変数で指定された管理者（画面からは変更不可）
+  isSelf: boolean;
 };
 
 type PropsType = {
@@ -17,6 +28,30 @@ type PropsType = {
 
 const UserManagement = ({ users }: PropsType) => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const handleToggleRole = (user: User) => {
+    const nextRole = user.role === "ADMIN" ? "USER" : "ADMIN";
+    const name = user.email ?? user.id;
+    const message =
+      nextRole === "ADMIN"
+        ? `${name} を管理者にしますか？\n遊戯台の追加やユーザーの権限変更ができるようになります。`
+        : `${name} の管理者権限を解除しますか？`;
+    if (!window.confirm(message)) return;
+
+    setError(null);
+    setPendingId(user.id);
+    startTransition(async () => {
+      try {
+        const result = await updateUserRole(user.id, nextRole);
+        if (result.error) setError(result.error);
+      } catch {
+        setError("ロールの変更に失敗しました。時間をおいて再度お試しください。");
+      }
+    });
+  };
 
   const filteredUsers = users.filter((user) =>
     user.email?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -49,12 +84,24 @@ const UserManagement = ({ users }: PropsType) => {
         </div>
       </div>
 
+      {error && (
+        <div className="p-5 pb-0">
+          <p role="alert" className="alert-error">
+            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            {error}
+          </p>
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm text-slate-500">
           <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
               <th scope="col" className="px-5 py-3">
                 ユーザー
+              </th>
+              <th scope="col" className="px-5 py-3">
+                ロール
               </th>
               <th scope="col" className="px-5 py-3">
                 登録日時
@@ -80,10 +127,37 @@ const UserManagement = ({ users }: PropsType) => {
                     </span>
                   </div>
                 </td>
+                <td className="whitespace-nowrap px-5 py-3.5">
+                  {user.isFixedAdmin || user.role === "ADMIN" ? (
+                    <span className="badge bg-indigo-50 text-indigo-600 dark:text-indigo-400">
+                      <FiShield className="h-3 w-3" />
+                      管理者{user.isFixedAdmin && "（固定）"}
+                    </span>
+                  ) : (
+                    <span className="badge bg-slate-100 text-slate-600">
+                      一般
+                    </span>
+                  )}
+                </td>
                 <td className="whitespace-nowrap px-5 py-3.5 tabular-nums">
                   {new Date(user.createdDate).toLocaleString("ja-JP")}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                  {/* 固定管理者と自分自身のロールは変更できない */}
+                  {!user.isFixedAdmin && !user.isSelf && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRole(user)}
+                      disabled={isPending}
+                      className="btn btn-ghost btn-sm"
+                    >
+                      {isPending && pendingId === user.id
+                        ? "変更中..."
+                        : user.role === "ADMIN"
+                          ? "管理者を解除"
+                          : "管理者にする"}
+                    </button>
+                  )}
                   <button
                     aria-label="編集"
                     className="btn btn-ghost btn-icon hover:bg-indigo-50 hover:text-indigo-600 dark:hover:text-indigo-400"

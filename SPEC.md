@@ -18,6 +18,7 @@
 - `id`: String (主キー)
 - `createdDate`: DateTime (作成日, デフォルトは現在時刻)
 - `email`: String? (メールアドレス, オプション)
+- `role`: Role (`USER` / `ADMIN`, デフォルトは `USER`)
 - `plays`: Play[] (関連するPlayレコードのリスト)
 
 ### Machine
@@ -121,6 +122,11 @@
 
 ## 認証フロー
 Supabaseを通じてユーザー認証が行われます。ログイン、サインアップ、ログアウトの機能が提供されています。`lib/supabase/`配下にクライアント・サーバーサイドのSupabaseクライアント設定が含まれます。
+
+### 管理者権限
+次のいずれかを満たすユーザーが管理者です（判定は `lib/auth.ts`）。
+- `User.role` が `ADMIN`：`/admin/user-management` で管理者が割り当て・解除できます。自分自身のロールは変更できません。
+- 環境変数 `ADMIN_EMAILS` にメールアドレスがある（固定管理者）：最初の管理者用で、画面からは解除できません。
 
 ## その他の特徴
 - **グローバルCSS**: `app/globals.css`

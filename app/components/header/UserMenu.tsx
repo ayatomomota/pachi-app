@@ -82,7 +82,6 @@ export default function UserMenu({ user }: { user: MenuUser }) {
             href="/mypage"
             setIsOpen={setIsOpen}
           />
-          {/* TODO: 管理者権限を持つユーザーのみに表示するロジックを追加 */}
           {user.isAdmin && (
             <UserMenuLink
               text="管理者ページ"

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
@@ -7,7 +8,8 @@ export type CurrentUser = {
   email?: string;
 };
 
-// 管理者のメールアドレス（サーバー専用の環境変数。カンマ区切りで複数指定可）
+// 固定管理者のメールアドレス（サーバー専用の環境変数。カンマ区切りで複数指定可）
+// 画面からは解除できないため、管理者が一人もいなくなる事態を防げる
 const adminEmails = new Set(
   (process.env.ADMIN_EMAILS ?? "")
     .split(",")
@@ -15,8 +17,22 @@ const adminEmails = new Set(
     .filter(Boolean)
 );
 
-export const isAdmin = (user: CurrentUser | null) =>
-  !!user?.email && adminEmails.has(user.email.toLowerCase());
+export const isFixedAdmin = (email?: string | null) =>
+  !!email && adminEmails.has(email.toLowerCase());
+
+// DB のロール（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
+const getRole = cache(async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  return user?.role;
+});
+
+export const isAdmin = async (user: CurrentUser | null) => {
+  if (!user) return false;
+  return isFixedAdmin(user.email) || (await getRole(user.id)) === "ADMIN";
+};
 
 // ログイン中のユーザー（JWT を検証した claims から取得。1 リクエスト内ではキャッシュ）
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -37,7 +53,7 @@ export const requireUser = async () => {
 // 管理画面用：管理者以外には存在自体を見せない
 export const requireAdmin = async () => {
   const user = await requireUser();
-  if (!isAdmin(user)) notFound();
+  if (!(await isAdmin(user))) notFound();
   return user;
 };
 
@@ -51,7 +67,7 @@ export const authorizeApi = async (
   if (!user) {
     return { error: Response.json({ error: "ログインが必要です。" }, { status: 401 }) };
   }
-  if (options.admin && !isAdmin(user)) {
+  if (options.admin && !(await isAdmin(user))) {
     return { error: Response.json({ error: "権限がありません。" }, { status: 403 }) };
   }
   return { user };

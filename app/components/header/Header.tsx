@@ -8,7 +8,7 @@ const Header = async () => {
   // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
   const currentUser = await getCurrentUser();
   const user = currentUser
-    ? { email: currentUser.email, isAdmin: isAdmin(currentUser) }
+    ? { email: currentUser.email, isAdmin: await isAdmin(currentUser) }
     : null;
 
   return (
