@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { isFixedAdmin, requireAdmin } from "@/lib/auth";
+import { jstDateKey } from "@/lib/date";
 
 // 管理者ダッシュボード用のデータ取得（サーバー専用）
 
@@ -12,10 +13,6 @@ export type DayStat = {
   records: number;
   activeUsers: number;
 };
-
-// 日本時間での日付（YYYY-MM-DD）
-const jstDateKey = (time: number) =>
-  new Date(time + JST_OFFSET_MS).toISOString().slice(0, 10);
 
 export const getDashboardData = async (days = 14) => {
   await requireAdmin();

@@ -29,7 +29,7 @@
 ### Play
 - `id`: String (cuid形式の主キー)
 - `createdDate`: DateTime (作成日, デフォルトは現在時刻)
-- `playDate`: DateTime? (遊戯日, オプション)
+- `playDate`: DateTime? (遊戯日, オプション。新規作成時は日本時間の今日を自動でセット)
 - `startCount`: Int? (開始回転数, オプション)
 - `average`: Float? (平均回転数, オプション)
 - `userId`: String (Userへの外部キー)
