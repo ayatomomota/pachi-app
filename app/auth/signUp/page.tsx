@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signUp } from "./actions";
 import AuthCard from "@/app/components/auth/AuthCard";
+import GoogleLoginButton from "@/app/components/auth/GoogleLoginButton";
 import { FiAlertCircle } from "react-icons/fi";
 
 export default function SignUpPage() {
@@ -107,6 +108,8 @@ export default function SignUpPage() {
           {isLoading ? "登録中..." : "新規登録"}
         </button>
       </form>
+
+      <GoogleLoginButton />
     </AuthCard>
   );
 }

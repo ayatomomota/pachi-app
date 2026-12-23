@@ -124,6 +124,16 @@
 ## 認証フロー
 Supabaseを通じてユーザー認証が行われます。ログイン、サインアップ、ログアウトの機能が提供されています。`lib/supabase/`配下にクライアント・サーバーサイドのSupabaseクライアント設定が含まれます。
 
+### Google アカウント連携
+- ログイン・新規登録画面の「Google で続ける」からログインできます（未登録なら自動で登録）。
+- マイページの「外部アカウント連携」で、ログイン中のユーザーに連携を追加・解除できます。Google が唯一のログイン方法の場合は解除できません。
+- ユーザー管理の一覧に連携状況を表示します（Supabase の `auth.identities` を参照）。
+- 認証後は `/auth/callback/login` または `/auth/callback/link` に戻り、認証コードをセッションに交換します。
+- Supabase 側の設定が必要です。
+  - Authentication > Providers で Google を有効化（Google Cloud の OAuth クライアント ID とシークレットを登録）
+  - Authentication の設定で「Allow manual linking」を有効化（マイページでの連携・解除に必要）
+  - Authentication > URL Configuration の Redirect URLs に `<アプリの URL>/auth/callback/*` を追加
+
 ### 管理者権限
 次のいずれかを満たすユーザーが管理者です（判定は `lib/auth.ts`）。
 - `User.role` が `ADMIN`：`/admin/user-management` で管理者が割り当て・解除できます。自分自身のロールは変更できません。

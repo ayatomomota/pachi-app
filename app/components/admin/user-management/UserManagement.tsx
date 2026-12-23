@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { FcGoogle } from "react-icons/fc";
 import {
   FiAlertCircle,
   FiEdit2,
@@ -22,6 +23,8 @@ type User = {
   role: "USER" | "ADMIN";
   isFixedAdmin: boolean; // 環境変数で指定された管理者（画面からは変更不可）
   isSelf: boolean;
+  isGoogleLinked: boolean | null; // null は取得失敗（不明）
+  googleEmail: string | null;
 };
 
 type PropsType = {
@@ -106,6 +109,9 @@ const UserManagement = ({ users }: PropsType) => {
               <th scope="col" className="px-5 py-3">
                 ロール
               </th>
+              <th scope="col" className="whitespace-nowrap px-5 py-3">
+                Google連携
+              </th>
               <th scope="col" className="px-5 py-3">
                 登録日時
               </th>
@@ -144,6 +150,26 @@ const UserManagement = ({ users }: PropsType) => {
                   ) : (
                     <span className="badge bg-slate-100 text-slate-600">
                       一般
+                    </span>
+                  )}
+                </td>
+                <td className="whitespace-nowrap px-5 py-3.5">
+                  {user.isGoogleLinked ? (
+                    <>
+                      <span className="badge bg-emerald-50 text-emerald-700">
+                        <FcGoogle className="h-3.5 w-3.5" />
+                        連携済み
+                      </span>
+                      {/* 登録メールと異なる Google アカウントのときだけ表示 */}
+                      {user.googleEmail && user.googleEmail !== user.email && (
+                        <p className="mt-1 max-w-48 truncate text-xs">
+                          {user.googleEmail}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-xs text-slate-400">
+                      {user.isGoogleLinked === null ? "取得できません" : "未連携"}
                     </span>
                   )}
                 </td>

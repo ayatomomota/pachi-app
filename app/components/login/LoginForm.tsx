@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import LoginSubmitButton from "./LoginSubmitButton";
 import Link from "next/link";
@@ -5,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { login } from "./actions";
 import LoginInputBox from "./LoginInputBox";
 import AuthCard from "../auth/AuthCard";
+import GoogleLoginButton from "../auth/GoogleLoginButton";
 import { FiAlertCircle } from "react-icons/fi";
 
-const LoginForm = () => {
+const LoginForm = ({ initialError }: { initialError: string | null }) => {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [email, setEmail] = useState(""); // Add state for email
 
   const formAction = async (formData: FormData) => {
@@ -68,6 +70,8 @@ const LoginForm = () => {
         />
         <LoginSubmitButton text="ログイン" loadingText="ログイン中..." />
       </form>
+
+      <GoogleLoginButton />
     </AuthCard>
   );
 };
