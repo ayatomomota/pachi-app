@@ -46,6 +46,7 @@ export default function UserMenu({ user }: { user: MenuUser }) {
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     router.replace("/auth/login");
+    router.refresh(); // ヘッダーを未ログインの表示に更新する
     setIsOpen(false);
   };
 

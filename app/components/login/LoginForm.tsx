@@ -23,8 +23,9 @@ const LoginForm = ({ initialError }: { initialError: string | null }) => {
     if (result?.error) {
       setError(result.error);
     } else {
-      router.refresh();
+      // refresh を先に呼ぶと画面移動で破棄され、ヘッダーが未ログインのまま残る
       router.replace("/play");
+      router.refresh();
     }
   };
 
