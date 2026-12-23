@@ -1,4 +1,4 @@
-import { getCurrentUser, isAdmin } from "@/lib/auth";
+import { getCurrentUser, getProfile, isAdmin } from "@/lib/auth";
 import Link from "next/link";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
@@ -8,7 +8,11 @@ const Header = async () => {
   // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
   const currentUser = await getCurrentUser();
   const user = currentUser
-    ? { email: currentUser.email, isAdmin: await isAdmin(currentUser) }
+    ? {
+        email: currentUser.email,
+        name: (await getProfile(currentUser.id))?.name,
+        isAdmin: await isAdmin(currentUser),
+      }
     : null;
 
   return (

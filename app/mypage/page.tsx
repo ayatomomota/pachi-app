@@ -34,6 +34,7 @@ export default async function MyPage() {
       </div>
 
       <ProfileCard
+        name={user?.name ?? null}
         email={(claims.email as string | undefined) ?? user?.email ?? ""}
         createdDate={user?.createdDate ?? null}
         days={memberDays}

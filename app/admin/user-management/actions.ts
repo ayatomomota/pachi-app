@@ -6,7 +6,7 @@ export const getUsers = async () => {
   const currentUser = await requireAdmin();
   try {
     const users = await prisma.user.findMany({
-      select: { id: true, email: true, createdDate: true, role: true },
+      select: { id: true, name: true, email: true, createdDate: true, role: true },
       orderBy: {
         createdDate: "desc",
       },

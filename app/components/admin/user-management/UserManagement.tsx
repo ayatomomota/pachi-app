@@ -9,12 +9,14 @@ import {
   FiTrash2,
   FiUserPlus,
 } from "react-icons/fi";
+import { initialOf } from "@/lib/playerName";
 import { updateUserRole } from "@/app/admin/user-management/roleActions";
 
 // PrismaのUserモデルに基づく型定義
 // サーバーからクライアントへ渡る際にDateはstringになるため、stringで定義
 type User = {
   id: string;
+  name: string | null;
   email: string | null;
   createdDate: Date;
   role: "USER" | "ADMIN";
@@ -53,8 +55,9 @@ const UserManagement = ({ users }: PropsType) => {
     });
   };
 
+  const keyword = searchTerm.toLowerCase();
   const filteredUsers = users.filter((user) =>
-    user.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    !keyword || [user.name, user.email].some((v) => v?.toLowerCase().includes(keyword))
   );
 
   return (
@@ -71,7 +74,7 @@ const UserManagement = ({ users }: PropsType) => {
             <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Emailで検索..."
+              placeholder="名前・Emailで検索..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="input pl-9"
@@ -120,11 +123,16 @@ const UserManagement = ({ users }: PropsType) => {
                 <td className="px-5 py-3.5">
                   <div className="flex max-w-xs items-center gap-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
-                      {user.email?.[0]?.toUpperCase() ?? "?"}
+                      {initialOf(user.name, user.email)}
                     </span>
-                    <span className="truncate font-medium text-slate-900">
-                      {user.email}
-                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-slate-900">
+                        {user.name ?? user.email}
+                      </p>
+                      {user.name && (
+                        <p className="truncate text-xs">{user.email}</p>
+                      )}
+                    </div>
                   </div>
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5">

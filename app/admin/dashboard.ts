@@ -62,7 +62,7 @@ export const getDashboardData = async (days = 14) => {
       take: 5,
     }),
     prisma.user.findMany({
-      select: { id: true, email: true, createdDate: true, role: true },
+      select: { id: true, name: true, email: true, createdDate: true, role: true },
       orderBy: { createdDate: "desc" },
       take: 5,
     }),
@@ -96,6 +96,7 @@ export const getDashboardData = async (days = 14) => {
     })),
     recentUsers: recentUsers.map((u) => ({
       id: u.id,
+      name: u.name,
       email: u.email,
       createdDate: u.createdDate,
       isAdmin: u.role === "ADMIN" || isFixedAdmin(u.email),

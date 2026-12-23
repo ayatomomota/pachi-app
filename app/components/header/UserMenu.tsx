@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { FiFileText, FiLogOut, FiSettings, FiUser } from "react-icons/fi"; // react-iconsからアイコンをインポート
+import { initialOf } from "@/lib/playerName";
 import UserMenuLink from "./UserMenuLink";
 
 type MenuUser = {
   email?: string;
+  name?: string | null;
   isAdmin?: boolean;
 };
 
@@ -56,7 +58,7 @@ export default function UserMenu({ user }: { user: MenuUser }) {
         aria-expanded={isOpen}
         className="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-md shadow-indigo-500/30 ring-2 ring-surface transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30"
       >
-        {user.email?.[0]?.toUpperCase()}
+        {initialOf(user.name, user.email)}
       </button>
 
       {/* ドロップダウンメニュー */}
@@ -67,13 +69,16 @@ export default function UserMenu({ user }: { user: MenuUser }) {
         >
           <div className="mb-1 flex items-center gap-3 border-b border-slate-100 px-3 py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-600 dark:text-indigo-400">
-              {user.email?.[0]?.toUpperCase()}
+              {initialOf(user.name, user.email)}
             </span>
             <div className="min-w-0">
               <p className="text-xs text-slate-400">ログイン中</p>
               <p className="truncate text-sm font-medium text-slate-900">
-                {user.email}
+                {user.name ?? user.email}
               </p>
+              {user.name && (
+                <p className="truncate text-xs text-slate-500">{user.email}</p>
+              )}
             </div>
           </div>
           <UserMenuLink

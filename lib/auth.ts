@@ -20,18 +20,17 @@ const adminEmails = new Set(
 export const isFixedAdmin = (email?: string | null) =>
   !!email && adminEmails.has(email.toLowerCase());
 
-// DB のロール（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
-const getRole = cache(async (userId: string) => {
-  const user = await prisma.user.findUnique({
+// DB 上のロールとプレイヤー名（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
+export const getProfile = cache(async (userId: string) =>
+  prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true },
-  });
-  return user?.role;
-});
+    select: { role: true, name: true },
+  })
+);
 
 export const isAdmin = async (user: CurrentUser | null) => {
   if (!user) return false;
-  return isFixedAdmin(user.email) || (await getRole(user.id)) === "ADMIN";
+  return isFixedAdmin(user.email) || (await getProfile(user.id))?.role === "ADMIN";
 };
 
 // ログイン中のユーザー（JWT を検証した claims から取得。1 リクエスト内ではキャッシュ）

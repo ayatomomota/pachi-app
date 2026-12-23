@@ -22,9 +22,14 @@ export default function RecentUsers({ users }: Props) {
         <ul className="divide-y divide-slate-100">
           {users.map((u) => (
             <li key={u.id} className="flex items-center gap-3 px-5 py-3.5">
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">
-                {u.email ?? "メールアドレス未設定"}
-              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-slate-900">
+                  {u.name ?? u.email ?? "メールアドレス未設定"}
+                </p>
+                {u.name && (
+                  <p className="truncate text-xs text-slate-500">{u.email}</p>
+                )}
+              </div>
               {u.isAdmin && (
                 <span className="badge bg-indigo-50 text-indigo-600 dark:text-indigo-400">
                   <FiShield className="h-3 w-3" />
