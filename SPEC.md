@@ -86,8 +86,8 @@
 - **クエリパラメータ**: `playId: string`
 - **説明**: 指定されたプレイIDに関連する全ての記録（回転数データなど）を取得します。
 - **メソッド**: `POST`
-- **リクエストボディ**: `{ totalRotation: number, prevTotalRotation?: number, playId: string }`
-- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`と`prevTotalRotation`から`diff`（今回の回転数）を計算します。
+- **リクエストボディ**: `{ totalRotation: number, playId: string }`
+- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`は直前の記録の累計回転数（最初の記録では`startCount`）より大きい必要があり、満たさない場合は400を返します。その差を`diff`（今回の回転数）として保存します。
 - **メソッド**: `DELETE`
 - **リクエストボディ**: `{ recordId: string }`
 - **説明**: 指定されたIDの記録を削除します。

@@ -1,9 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
-
-// 指定した遊戯記録がログイン中のユーザーのものか確認する
-const ownsPlay = async (playId: string, userId: string) =>
-  (await prisma.play.count({ where: { id: playId, userId } })) > 0;
+import { rotationTooSmallMessage } from "@/lib/rotation";
 
 export async function GET(req: Request) {
   const { user, error } = await authorizeApi();
@@ -25,29 +22,49 @@ export async function POST(req: Request) {
   const { user, error } = await authorizeApi();
   if (error) return error;
 
-  const { totalRotation, prevTotalRotation, playId } = await req
+  const { totalRotation, playId } = await req
     .json()
     .catch(() => ({}));
 
-  const total = Number(totalRotation);
+  const total = Math.trunc(Number(totalRotation));
   if (totalRotation === "" || totalRotation == null || !Number.isFinite(total) || total < 0) {
     return new Response("累計回転数は必須です。", { status: 400 });
   }
   if (typeof playId !== "string" || !playId) {
     return new Response("playIdは必須です。", { status: 400 });
   }
-  if (!(await ownsPlay(playId, user.id))) {
+
+  // 本人の遊戯記録のみ対象。前回の値はクライアントから受け取らず DB から取得する
+  const play = await prisma.play.findFirst({
+    where: { id: playId, userId: user.id },
+    select: {
+      startCount: true,
+      records: {
+        select: { total: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+  if (!play) {
     return new Response("遊戯記録が見つかりません。", { status: 404 });
   }
 
-  const prev = Number(prevTotalRotation);
-  const rotation =
-    prevTotalRotation != null && Number.isFinite(prev) ? total - prev : total;
+  // 最初の記録は遊戯開始回転数と比較する
+  const prev = play.records[0]?.total ?? play.startCount;
+  if (prev === null) {
+    return new Response("遊戯開始回転数を入力してください。", { status: 400 });
+  }
+  if (total <= prev) {
+    return new Response(rotationTooSmallMessage(prev, play.records.length > 0), {
+      status: 400,
+    });
+  }
 
   const record = await prisma.record.create({
     data: {
-      total: Math.trunc(total), // 累計回転数
-      diff: rotation < 0 ? 0 : Math.trunc(rotation), // 当該回転数
+      total, // 累計回転数
+      diff: total - prev, // 当該回転数
       playId,
     },
   });
