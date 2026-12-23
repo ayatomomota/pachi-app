@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 
-export const getPlay = async (id: string) => {
-  const play = await prisma.play.findUnique({
-    where: { id },
+// 本人の遊戯記録のみ取得する（他人の ID を指定しても null）
+export const getPlay = async (id: string, userId: string) => {
+  const play = await prisma.play.findFirst({
+    where: { id, userId },
     include: {
       records: {
         orderBy: {

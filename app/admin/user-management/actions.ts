@@ -1,8 +1,9 @@
-"use server";
-
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 
+// サーバーコンポーネントからのみ呼ぶ（"use server" にするとクライアントから呼べてしまうため付けない）
 export const getUsers = async () => {
+  await requireAdmin();
   try {
     const users = await prisma.user.findMany({
       orderBy: {

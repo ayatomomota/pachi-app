@@ -7,6 +7,7 @@ import UserMenuLink from "./UserMenuLink";
 
 type MenuUser = {
   email?: string;
+  isAdmin?: boolean;
 };
 
 export default function UserMenu({ user }: { user: MenuUser }) {
@@ -82,7 +83,7 @@ export default function UserMenu({ user }: { user: MenuUser }) {
             setIsOpen={setIsOpen}
           />
           {/* TODO: 管理者権限を持つユーザーのみに表示するロジックを追加 */}
-          {user.email === "ayato1651@icloud.com" && (
+          {user.isAdmin && (
             <UserMenuLink
               text="管理者ページ"
               icon={<FiSettings className="h-4 w-4 text-slate-400" />}

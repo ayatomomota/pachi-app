@@ -4,18 +4,19 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { FiChevronLeft } from "react-icons/fi";
 import { getMachines, getPlay } from "./actions";
+import { requireUser } from "@/lib/auth";
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 export default async function PlayEditPage({ params }: Props) {
-  const { id } = await params;
+  const [{ id }, user] = await Promise.all([params, requireUser()]);
 
   // 遊戯情報と機種情報は互いに依存しないため並列で取得する
-  const [play, machines] = await Promise.all([getPlay(id), getMachines()]);
+  const [play, machines] = await Promise.all([getPlay(id, user.id), getMachines()]);
 
   if (!play) {
     notFound();

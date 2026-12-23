@@ -1,42 +1,22 @@
 import { prisma } from "@/lib/prisma";
+import { authorizeApi } from "@/lib/auth";
 
-export async function GET() {
-  const plays = await prisma.play.findMany({
-    include: { machine: true },
-    orderBy: { id: "asc" },
-  });
-  return Response.json(plays);
-}
-
-// ホームページで「追加」ボタンを押した際に実行
-export async function POST(req: Request) {
-  const body = await req.json();
-  const { userId } = body;
-
-  const play = await prisma.play.create({
-    data: {
-      user: {
-        connect: {
-          id: userId,
-        },
-      },
-    },
-  });
-
-  return Response.json(play);
-}
-
+// 遊戯記録の削除（本人のものだけ）
 export async function DELETE(req: Request) {
-  const body = await req.json();
-  const { playId } = body;
+  const { user, error } = await authorizeApi();
+  if (error) return error;
 
-  if (!playId) {
+  const { playId } = await req.json().catch(() => ({}));
+  if (typeof playId !== "string" || !playId) {
     return new Response("遊戯IDは必須です。", { status: 400 });
   }
 
-  await prisma.play.delete({
-    where: { id: playId },
+  const { count } = await prisma.play.deleteMany({
+    where: { id: playId, userId: user.id },
   });
+  if (count === 0) {
+    return new Response("遊戯記録が見つかりません。", { status: 404 });
+  }
 
   return new Response("削除しました。", { status: 200 });
 }
