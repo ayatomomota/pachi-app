@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signUp } from "./actions";
+import AuthCard from "@/app/components/auth/AuthCard";
+import { FiAlertCircle } from "react-icons/fi";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -36,81 +38,75 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white p-8 rounded-xl shadow-lg space-y-6">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-800">アカウント作成</h1>
-            <p className="text-gray-600 mt-2">
-              ようこそ！情報を入力してください。
-            </p>
-          </div>
+    <AuthCard
+      title="アカウント作成"
+      description="ようこそ！情報を入力してください。"
+      footer={
+        <>
+          すでにアカウントをお持ちですか？{" "}
+          <Link
+            href="/auth/login"
+            className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400"
+          >
+            ログイン
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {error && (
+          <p className="alert-error">
+            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            {error}
+          </p>
+        )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <p className="text-red-500 text-sm bg-red-50 p-3 rounded-lg">
-                {error}
-              </p>
-            )}
-
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                メールアドレス
-              </label>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="example@mail.com"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                パスワード
-              </label>
-              <input
-                id="password"
-                type="password"
-                name="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="6文字以上"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors"
-            >
-              {isLoading ? "登録中..." : "新規登録"}
-            </button>
-          </form>
-
-          <div className="text-center text-sm text-gray-600">
-            すでにアカウントをお持ちですか？{" "}
-            <Link
-              href="/auth/login"
-              className="font-medium text-blue-600 hover:underline"
-            >
-              ログイン
-            </Link>
-          </div>
+        <div>
+          <label htmlFor="email" className="label">
+            メールアドレス
+          </label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input py-3"
+            placeholder="example@mail.com"
+          />
         </div>
-      </div>
-    </div>
+
+        <div>
+          <label htmlFor="password" className="label">
+            パスワード
+          </label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="input py-3"
+            placeholder="6文字以上"
+          />
+          <p className="mt-1.5 text-xs text-slate-400">
+            6文字以上で設定してください。
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="btn btn-primary w-full py-3"
+        >
+          {isLoading && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          )}
+          {isLoading ? "登録中..." : "新規登録"}
+        </button>
+      </form>
+    </AuthCard>
   );
 }

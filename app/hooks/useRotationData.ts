@@ -3,15 +3,19 @@ import { Record, Play } from "@/types";
 import { updatePlayField } from "../components/play/id/rotationActions";
 
 // RotationTableコンポーネントのロジックを管理するカスタムフック
-export const useRotationData = (playId: string) => {
+export const useRotationData = (
+  playId: string,
+  initialPlay: Play,
+  initialRecords: Record[]
+) => {
   // 状態変数
-  const [records, setRecords] = useState<Record[]>([]); // 遊技記録のリスト
-  const [play, setPlay] = useState<Play | null>(null); // 現在のプレイ情報
+  const [records, setRecords] = useState<Record[]>(initialRecords); // 遊技記録のリスト
+  const [play, setPlay] = useState<Play>(initialPlay); // 現在のプレイ情報
   const [inputTotal, setInputTotal] = useState<number | "">(""); // 累計回転数入力値
-  const [startCount, setStartCount] = useState<number | null>(null); // 遊技開始回転数
-  const [average, setAverage] = useState<number | null>(null); // 平均回転数
+  const [startCount, setStartCount] = useState<number | null>(initialPlay.startCount); // 遊技開始回転数
+  const [average, setAverage] = useState<number | null>(initialPlay.average); // 平均回転数
   const [error, setError] = useState<string | null>(null); // エラーメッセージ
-  const [isLoadingRecords, setIsLoadingRecords] = useState<boolean>(true); // レコードのロード中かどうかの状態
+  const [isLoadingRecords, setIsLoadingRecords] = useState<boolean>(false); // レコードのロード中かどうかの状態
 
   // 平均回転数を計算する関数 (メモ化)
   const calculateAverage = useCallback((updatedRecords: Record[]) => {
@@ -29,49 +33,6 @@ export const useRotationData = (playId: string) => {
     },
     [playId, calculateAverage]
   );
-
-  // レコードをフェッチする関数 (メモ化)
-  const fetchRecords = useCallback(async () => {
-    setIsLoadingRecords(true); // ロード開始
-    try {
-      const res = await fetch(`/api/records?playId=${playId}`);
-      if (!res.ok) throw new Error("レコードの読み込みに失敗しました。");
-      const data = await res.json();
-      setRecords(data);
-    } catch (e: unknown) {
-      if (e instanceof Error) {
-        setError(e.message);
-      } else {
-        setError("不明なエラーが発生しました。");
-      }
-    } finally {
-      setIsLoadingRecords(false); // ロード終了
-    }
-  }, [playId]);
-
-  // プレイ情報をフェッチする関数 (メモ化)
-  const fetchPlay = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/play/${playId}`);
-      if (!res.ok) throw new Error("プレイ情報の読み込みに失敗しました。");
-      const fetchedPlay = await res.json();
-      setPlay(fetchedPlay);
-      setAverage(fetchedPlay.average);
-      setStartCount(fetchedPlay.startCount);
-    } catch (e: unknown) {
-      if (e instanceof Error) {
-        setError(e.message);
-      } else {
-        setError("不明なエラーが発生しました。");
-      }
-    }
-  }, [playId]);
-
-  // コンポーネントマウント時、またはplayId変更時にレコードとプレイ情報をフェッチ
-  useEffect(() => {
-    fetchRecords();
-    fetchPlay();
-  }, [fetchRecords, fetchPlay]);
 
   // レコードを追加するハンドラ
   const handleAdd = async () => {
@@ -143,7 +104,7 @@ export const useRotationData = (playId: string) => {
     play, // 現在のプレイ情報
     inputTotal, // 累計回転数の入力値
     setInputTotal, // 累計回転数入力値を設定する関数
-    startCount, // 遊技開始回転数
+    startCount, // 遊戯開始回転数
     setStartCount, // 遊技開始回転数を設定する関数
     average, // 平均回転数
     error, // エラーメッセージ

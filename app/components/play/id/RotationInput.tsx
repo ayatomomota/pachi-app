@@ -1,5 +1,7 @@
 "use client";
+import SubmitButton from "../../ui/SubmitButton";
 import RotationLabel from "./RotationLabel";
+import { FiAlertCircle, FiPlus, FiTrendingUp } from "react-icons/fi";
 
 type Props = {
   startCount: number | null;
@@ -21,49 +23,67 @@ export default function RotationInput({
   error,
 }: Props) {
   return (
-    <div className="bg-white shadow-md rounded-xl p-4 space-y-3">
-      {error && <p className="text-red-400 font-semibold text-sm">{error}</p>}
-      <div className="bg-gray-50 p-2 rounded-lg border text-sm">
-        <span className="font-semibold">平均回転数：</span>
-        <span className="text-blue-700 font-bold">{average}</span>回
+    <div className="card overflow-hidden">
+      {/* 平均回転数 */}
+      <div className="relative overflow-hidden bg-linear-to-br from-indigo-600 via-indigo-600 to-violet-600 px-5 py-6 text-white">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-violet-400/30 blur-3xl" />
+        <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-white/75">
+          <FiTrendingUp className="h-3.5 w-3.5" />
+          平均回転数
+        </p>
+        <p className="relative mt-2 flex items-baseline gap-1.5">
+          <span className="text-5xl font-bold tabular-nums tracking-tight">
+            {average ?? "—"}
+          </span>
+          <span className="text-sm font-medium text-white/75">回</span>
+        </p>
       </div>
-      <div className="flex flex-wrap gap-4">
-        <div className="flex-1 min-w-[150px]">
+
+      <div className="space-y-4 p-5">
+        {error && (
+          <p className="alert-error">
+            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            {error}
+          </p>
+        )}
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <RotationLabel label="遊戯開始回転数">
             <input
               type="number"
+              inputMode="numeric"
               value={startCount ?? ""}
               onChange={(e) =>
                 setStartCount(
                   e.target.value === "" ? null : Number(e.target.value)
                 )
               }
-              className="border border-gray-300 px-2 py-1 rounded-lg focus:outline-none focus:ring-blue-400 text-black text-base w-full"
+              className="input tabular-nums"
               placeholder="例：100"
             />
           </RotationLabel>
-        </div>
-        <div className="flex-1 min-w-[150px]">
           <RotationLabel label="累計回転数">
-            <div className="flex gap-2">
+            <form className="flex gap-2">
               <input
                 type="number"
+                inputMode="numeric"
                 value={inputTotal}
                 onChange={(e) =>
                   setInputTotal(
                     e.target.value === "" ? "" : Number(e.target.value)
                   )
                 }
-                className="border border-gray-300 px-2 py-1 rounded-lg text-base w-full placeholder:text-sm"
+                className="input tabular-nums"
                 placeholder="累計回転数を入力"
               />
-              <button
-                onClick={handleAdd}
-                className="bg-blue-500 text-white px-3 py-1 rounded-lg text-sm active:bg-blue-700 active:scale-99 transition whitespace-nowrap"
-              >
-                追加
-              </button>
-            </div>
+              <SubmitButton
+                text="追加"
+                loadingText="追加中..."
+                icon={<FiPlus className="h-4 w-4" />}
+                className="btn-primary px-5"
+                formAction={handleAdd}
+              />
+            </form>
           </RotationLabel>
         </div>
       </div>

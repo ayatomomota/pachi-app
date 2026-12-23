@@ -1,25 +1,14 @@
-"use client";
+import Play from "../components/play/Play";
+import { createClient } from "@/lib/supabase/server";
+import { getPlays } from "./queries";
 
-import { usePlayList } from "@/app/hooks/usePlayList";
-import Loading from "@/app/play/loading";
-import PlayListHeader from "@/app/components/play/PlayListHeader";
-import PlayList from "@/app/components/play/PlayList";
+// サーバー側でユーザーと遊戯記録を取得し、初期表示に必要なデータを一度に渡す
+export default async function PlayListPage() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub ?? null;
 
-export default function PlayListPage() {
-  const { user, plays, isLoading, handleDelete } = usePlayList();
+  const plays = userId ? await getPlays(userId) : [];
 
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  return (
-    <div className="shadow rounded p-4 m-2 text-gray-700">
-      <PlayListHeader user={user} />
-      {user ? (
-        <PlayList plays={plays} handleDelete={handleDelete} />
-      ) : (
-        <p className="text-center text-gray-500 mt-4">ログインしてください。</p>
-      )}
-    </div>
-  );
+  return <Play userId={userId} initialPlays={plays} />;
 }

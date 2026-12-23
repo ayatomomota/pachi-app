@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
+/* <html class="dark"> のときにダークテーマ（切り替えは ThemeToggle / layout のスクリプト） */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7fb;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+}
+
+/*
+ * ダークテーマ
+ * コンポーネントは slate（グレー）と各色の淡い色（-50〜-200）で書かれているため、
+ * ダーク時はこれらの値を反転・差し替えて一括で切り替える。
+ *   - slate-900（見出し）→ ほぼ白、slate-50（淡い面）→ 濃い面
+ *   - indigo-50 などの淡い色 → 透過した暗めの色
+ * グラデーションやボタンに使う -500/-600 は差し替えない。
+ * 白い面は bg-surface、白い文字は text-white を使う。
+ */
+.dark {
+  color-scheme: dark;
+  --background: #0a0f1d;
+  --foreground: #f1f5f9;
+  --surface: #111a2e;
+
+  --color-slate-50: #172036;
+  --color-slate-100: #1e2840;
+  --color-slate-200: #2a354f;
+  --color-slate-300: #3a4763;
+  --color-slate-400: #7d8ba5;
+  --color-slate-500: #98a5bb;
+  --color-slate-600: #b4bfd1;
+  --color-slate-700: #ccd5e2;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #f8fafc;
+
+  --color-indigo-50: rgb(99 102 241 / 0.14);
+  --color-indigo-100: rgb(99 102 241 / 0.22);
+  --color-indigo-200: rgb(129 140 248 / 0.35);
+  --color-indigo-700: #c7d2fe;
+  --color-violet-50: rgb(139 92 246 / 0.14);
+  --color-violet-200: rgb(167 139 250 / 0.3);
+
+  --color-rose-50: rgb(244 63 94 / 0.12);
+  --color-rose-100: rgb(244 63 94 / 0.2);
+  --color-rose-200: rgb(251 113 133 / 0.3);
+  --color-rose-600: #fb7185;
+  --color-rose-700: #fda4af;
+
+  --color-emerald-50: rgb(16 185 129 / 0.12);
+  --color-emerald-200: rgb(52 211 153 / 0.3);
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
 }
 
 @theme inline {
-  /* --color-background: var(--background); */
+  --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --font-sans: var(--font-geist-sans), "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-pop-in: pop-in 0.16s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-} */
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+}
+
+html {
+  color-scheme: light;
+}
 
 body {
-  /* background: var(--background); */
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 30rem at 0% -10%, rgb(99 102 241 / 0.10), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, rgb(168 85 247 / 0.08), transparent 60%);
+  background-attachment: fixed;
+  transition: background-color 0.2s ease, color 0.2s ease;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(60rem 30rem at 0% -10%, rgb(99 102 241 / 0.16), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, rgb(168 85 247 / 0.12), transparent 60%);
+}
+
+::selection {
+  background: rgb(99 102 241 / 0.2);
+}
+
+/* number input のスピンボタンを非表示 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+@layer components {
+  /* レイアウト */
+  .page {
+    @apply mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10 animate-fade-in;
+  }
+  .page-wide {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 animate-fade-in;
+  }
+
+  /* カード */
+  .card {
+    @apply rounded-2xl bg-surface/90 shadow-sm shadow-black/5 ring-1 ring-slate-900/5 backdrop-blur-sm dark:shadow-black/30 dark:ring-white/[0.06];
+  }
+  .card-title {
+    @apply text-base font-semibold tracking-tight text-slate-900;
+  }
+
+  /* ボタン */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-4 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25 hover:from-indigo-500 hover:to-violet-500 hover:shadow-lg hover:shadow-indigo-500/30 focus-visible:ring-indigo-500/30 dark:shadow-indigo-950/40;
+  }
+  .btn-secondary {
+    @apply bg-surface text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400/30;
+  }
+  .btn-danger {
+    @apply bg-rose-50 text-rose-600 ring-1 ring-rose-200/70 hover:bg-rose-100 hover:text-rose-700 focus-visible:ring-rose-500/30;
+  }
+  .btn-ghost {
+    @apply text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400/30;
+  }
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-xs;
+  }
+  .btn-icon {
+    @apply rounded-lg p-2;
+  }
+
+  /* フォーム */
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .input {
+    @apply w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200 transition placeholder:text-slate-400 hover:ring-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500;
+  }
+
+  /* その他 */
+  .alert-error {
+    @apply flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-200/70;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .gradient-text {
+    @apply bg-linear-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400;
+  }
+  .tooltip {
+    @apply rounded-lg bg-[#0f172a] px-2.5 py-1.5 text-xs text-white shadow-lg shadow-black/20 dark:bg-[#26314a] dark:ring-1 dark:ring-white/10;
+  }
 }

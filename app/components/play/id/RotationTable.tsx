@@ -2,12 +2,19 @@
 import { useRotationData } from "../../../hooks/useRotationData";
 import RotationInput from "./RotationInput";
 import RotationDisplay from "./RotationDisplay";
+import { Play, Record } from "@/types";
 
 type Props = {
   playId: string;
+  initialPlay: Play;
+  initialRecords: Record[];
 };
 
-export default function RotationTable({ playId }: Props) {
+export default function RotationTable({
+  playId,
+  initialPlay,
+  initialRecords,
+}: Props) {
   const {
     records,
     inputTotal,
@@ -19,7 +26,7 @@ export default function RotationTable({ playId }: Props) {
     isLoadingRecords,
     handleAdd,
     handleDeleteLast,
-  } = useRotationData(playId);
+  } = useRotationData(playId, initialPlay, initialRecords);
 
   return (
     <div className="space-y-4">
