@@ -11,7 +11,8 @@ import {
   FiUserPlus,
 } from "react-icons/fi";
 import { initialOf } from "@/lib/playerName";
-import { updateUserRole } from "@/app/admin/user-management/roleActions";
+import { updateUserRole } from "@/app/admin/user-management/userActions";
+import UserDialog from "./UserDialog";
 
 // PrismaのUserモデルに基づく型定義
 // サーバーからクライアントへ渡る際にDateはstringになるため、stringで定義
@@ -20,6 +21,7 @@ type User = {
   name: string | null;
   email: string | null;
   createdDate: Date;
+  playCount: number;
   role: "USER" | "ADMIN";
   isFixedAdmin: boolean; // 環境変数で指定された管理者（画面からは変更不可）
   isSelf: boolean;
@@ -35,6 +37,10 @@ const UserManagement = ({ users }: PropsType) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<{
+    mode: "edit" | "delete";
+    user: User;
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const handleToggleRole = (user: User) => {
@@ -177,7 +183,7 @@ const UserManagement = ({ users }: PropsType) => {
                   {new Date(user.createdDate).toLocaleString("ja-JP")}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                  {/* 固定管理者と自分自身のロールは変更できない */}
+                  {/* 固定管理者と自分自身は、ロールの変更と削除ができない */}
                   {!user.isFixedAdmin && !user.isSelf && (
                     <button
                       type="button"
@@ -193,13 +199,25 @@ const UserManagement = ({ users }: PropsType) => {
                     </button>
                   )}
                   <button
+                    type="button"
                     aria-label="編集"
+                    onClick={() => setDialog({ mode: "edit", user })}
                     className="btn btn-ghost btn-icon hover:bg-indigo-50 hover:text-indigo-600 dark:hover:text-indigo-400"
                   >
                     <FiEdit2 className="h-4 w-4" />
                   </button>
                   <button
+                    type="button"
                     aria-label="削除"
+                    onClick={() => setDialog({ mode: "delete", user })}
+                    disabled={user.isFixedAdmin || user.isSelf}
+                    title={
+                      user.isFixedAdmin
+                        ? "固定管理者は削除できません"
+                        : user.isSelf
+                          ? "自分自身は削除できません"
+                          : undefined
+                    }
                     className="btn btn-ghost btn-icon hover:bg-rose-50 hover:text-rose-600"
                   >
                     <FiTrash2 className="h-4 w-4" />
@@ -215,6 +233,14 @@ const UserManagement = ({ users }: PropsType) => {
           </div>
         )}
       </div>
+      {dialog && (
+        <UserDialog
+          key={`${dialog.mode}-${dialog.user.id}`}
+          mode={dialog.mode}
+          user={dialog.user}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </div>
   );
 };

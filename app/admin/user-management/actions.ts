@@ -22,15 +22,23 @@ export const getUsers = async () => {
   try {
     const [users, googleLinks] = await Promise.all([
       prisma.user.findMany({
-        select: { id: true, name: true, email: true, createdDate: true, role: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          createdDate: true,
+          role: true,
+          _count: { select: { plays: true } },
+        },
         orderBy: {
           createdDate: "desc",
         },
       }),
       getGoogleLinks(),
     ]);
-    return users.map((user) => ({
+    return users.map(({ _count, ...user }) => ({
       ...user,
+      playCount: _count.plays,
       isFixedAdmin: isFixedAdmin(user.email),
       isGoogleLinked: googleLinks ? googleLinks.has(user.id) : null,
       googleEmail: googleLinks?.get(user.id) ?? null,
