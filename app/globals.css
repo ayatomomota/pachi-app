@@ -171,8 +171,9 @@ input[type="number"] {
   .label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500;
   }
+  /* iOS は 16px 未満の入力欄にフォーカスすると画面を拡大するため、タッチ端末では 16px にする */
   .input {
-    @apply w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200 transition placeholder:text-slate-400 hover:ring-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500;
+    @apply w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-base pointer-fine:text-sm text-slate-900 shadow-sm ring-1 ring-slate-200 transition placeholder:text-slate-400 hover:ring-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500;
   }
 
   /* その他 */
