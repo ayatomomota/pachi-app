@@ -3,7 +3,7 @@ import RotationTable from "@/app/components/play/id/RotationTable";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { FiChevronLeft } from "react-icons/fi";
-import { getMachines, getPlay } from "./actions";
+import { getPlayDetail } from "./actions";
 import { requireUser } from "@/lib/auth";
 
 type Props = {
@@ -15,12 +15,11 @@ type Props = {
 export default async function PlayEditPage({ params }: Props) {
   const [{ id }, user] = await Promise.all([params, requireUser()]);
 
-  // 遊戯情報と機種情報は互いに依存しないため並列で取得する
-  const [play, machines] = await Promise.all([getPlay(id, user.id), getMachines()]);
-
-  if (!play) {
+  const detail = await getPlayDetail(id, user.id);
+  if (!detail) {
     notFound();
   }
+  const { play, machines } = detail;
 
   return (
     <div className="page max-w-3xl space-y-5">

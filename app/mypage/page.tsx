@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth";
 import {
   buildMachineStats,
   buildMonthly,
@@ -24,12 +23,8 @@ type Props = {
 
 export default async function MyPage({ searchParams }: Props) {
   const { google, google_error: googleError } = await searchParams;
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (!claims) redirect("/auth/login");
-
-  const { user, memberDays, plays } = await getMyPageData(claims.sub);
+  const currentUser = await requireUser();
+  const { user, memberDays, plays } = await getMyPageData(currentUser.id);
   const summary = buildSummary(plays);
 
   return (
@@ -45,7 +40,7 @@ export default async function MyPage({ searchParams }: Props) {
 
       <ProfileCard
         name={user?.name ?? null}
-        email={(claims.email as string | undefined) ?? user?.email ?? ""}
+        email={currentUser.email ?? user?.email ?? ""}
         createdDate={user?.createdDate ?? null}
         days={memberDays}
       />

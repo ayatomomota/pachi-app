@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { FiChevronRight, FiTrash2 } from "react-icons/fi";
+import { FiTrash2 } from "react-icons/fi";
 import { PlaySummary } from "@/types";
+import LinkPendingIcon from "./LinkPendingIcon";
 import PlaySubmitButton from "./PlaySubmitButton";
 
 type Props = {
@@ -58,7 +59,7 @@ export default function PlayListItem({ play, handleDelete }: Props) {
           </div>
         </div>
 
-        <FiChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400" />
+        <LinkPendingIcon />
       </Link>
 
       <form>

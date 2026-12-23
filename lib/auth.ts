@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getVerifiedClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
@@ -36,8 +37,7 @@ export const isAdmin = async (user: CurrentUser | null) => {
 // ログイン中のユーザー（JWT を検証した claims から取得。1 リクエスト内ではキャッシュ）
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
+  const claims = await getVerifiedClaims(supabase);
   if (!claims?.sub) return null;
   return { id: claims.sub, email: claims.email as string | undefined };
 });

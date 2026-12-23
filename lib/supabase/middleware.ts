@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getVerifiedClaims } from "./claims";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -30,13 +31,11 @@ export async function updateSession(request: NextRequest) {
   );
 
   // IMPORTANT: Avoid writing any logic between createServerClient and
-  // supabase.auth.getClaims(). A simple mistake could make it very hard to debug
+  // getVerifiedClaims(). A simple mistake could make it very hard to debug
   // issues with users being randomly logged out.
 
-  // IMPORTANT: Don't remove getClaims()
-  const { data } = await supabase.auth.getClaims();
-
-  const user = data?.claims;
+  // IMPORTANT: Don't remove getVerifiedClaims()（セッションの更新も兼ねる）
+  const user = await getVerifiedClaims(supabase);
 
   if (
     !user &&
