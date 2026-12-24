@@ -1,6 +1,7 @@
 type statType = {
   label: string;
   value: string;
+  note?: string;
   icon?: React.ReactNode;
 };
 
@@ -23,6 +24,11 @@ const AdminSummary = ({ stats }: { stats: statType[] }) => {
             <dd className="mt-3 text-3xl font-bold tabular-nums tracking-tight text-slate-900">
               {stat.value}
             </dd>
+            {stat.note && (
+              <dd className="mt-1 text-xs tabular-nums text-slate-500">
+                {stat.note}
+              </dd>
+            )}
           </div>
         ))}
       </dl>

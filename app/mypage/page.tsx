@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
 import {
   buildMachineStats,
   buildMonthly,
@@ -11,15 +11,20 @@ import StatTiles from "../components/mypage/StatTiles";
 import MonthlyChart from "../components/mypage/MonthlyChart";
 import MachineStats from "../components/mypage/MachineStats";
 import RecentPlays from "../components/mypage/RecentPlays";
+import GoogleLinkSection from "../components/mypage/GoogleLinkSection";
 import AccountSettings from "../components/mypage/AccountSettings";
 
-export default async function MyPage() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (!claims) redirect("/auth/login");
+type Props = {
+  searchParams: Promise<{
+    google?: string | string[];
+    google_error?: string | string[];
+  }>;
+};
 
-  const { user, memberDays, plays } = await getMyPageData(claims.sub);
+export default async function MyPage({ searchParams }: Props) {
+  const { google, google_error: googleError } = await searchParams;
+  const currentUser = await requireUser();
+  const { user, memberDays, plays } = await getMyPageData(currentUser.id);
   const summary = buildSummary(plays);
 
   return (
@@ -34,7 +39,8 @@ export default async function MyPage() {
       </div>
 
       <ProfileCard
-        email={(claims.email as string | undefined) ?? user?.email ?? ""}
+        name={user?.name ?? null}
+        email={currentUser.email ?? user?.email ?? ""}
         createdDate={user?.createdDate ?? null}
         days={memberDays}
       />
@@ -50,6 +56,13 @@ export default async function MyPage() {
       </div>
 
       <RecentPlays plays={plays.slice(0, 5)} />
+
+      <Suspense fallback={<div className="card h-40 animate-pulse" />}>
+        <GoogleLinkSection
+          errorCode={googleError ? String(googleError) : null}
+          justLinked={google === "linked"}
+        />
+      </Suspense>
 
       <AccountSettings />
     </div>

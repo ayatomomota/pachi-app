@@ -1,36 +1,88 @@
 import { prisma } from "@/lib/prisma";
+import { authorizeApi } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+type Params = { params: Promise<{ id: string }> };
+
+const notFound = () =>
+  NextResponse.json({ error: "遊戯記録が見つかりません。" }, { status: 404 });
+
+export async function GET(_req: Request, { params }: Params) {
+  const { user, error } = await authorizeApi();
+  if (error) return error;
+
   const { id } = await params;
-  // Playのidを指定して取得
-  const plays = await prisma.play.findMany({
-    where: { id },
+  const play = await prisma.play.findFirst({
+    where: { id, userId: user.id },
     include: { machine: true },
-    orderBy: { id: "asc" },
   });
-  // 配列として取得しているため、1つ目の要素だけ返す
-  return NextResponse.json(plays[0]);
+  return play ? NextResponse.json(play) : notFound();
 }
 
-export async function PUT(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const body = await req.json();
-    const updated = await prisma.play.update({
-      where: { id },
-      data: body,
-    });
+const isNullableNumber = (v: unknown): v is number | null =>
+  v === null || (typeof v === "number" && Number.isFinite(v));
 
+// クライアントから更新してよい項目だけを取り出す（userId などは書き換えさせない）
+const pickUpdatableFields = (body: Record<string, unknown>) => {
+  const data: {
+    machineId?: string | null;
+    playDate?: Date | null;
+    startCount?: number | null;
+    average?: number | null;
+  } = {};
+
+  if ("machineId" in body) {
+    const v = body.machineId;
+    if (v !== null && typeof v !== "string") return null;
+    data.machineId = v || null;
+  }
+  if ("playDate" in body) {
+    const v = body.playDate;
+    if (v === null || v === "") {
+      data.playDate = null;
+    } else {
+      if (typeof v !== "string") return null;
+      const date = new Date(v);
+      if (Number.isNaN(date.getTime())) return null;
+      data.playDate = date;
+    }
+  }
+  if ("startCount" in body) {
+    if (!isNullableNumber(body.startCount)) return null;
+    data.startCount = body.startCount === null ? null : Math.trunc(body.startCount);
+  }
+  if ("average" in body) {
+    if (!isNullableNumber(body.average)) return null;
+    data.average = body.average;
+  }
+  return data;
+};
+
+export async function PUT(req: Request, { params }: Params) {
+  const { user, error } = await authorizeApi();
+  if (error) return error;
+
+  const { id } = await params;
+  const body = await req.json().catch(() => null);
+  const data =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? pickUpdatableFields(body)
+      : null;
+  if (!data) {
+    return NextResponse.json({ error: "入力内容が不正です。" }, { status: 400 });
+  }
+
+  try {
+    const { count } = await prisma.play.updateMany({
+      where: { id, userId: user.id },
+      data,
+    });
+    if (count === 0) return notFound();
+
+    const updated = await prisma.play.findUnique({ where: { id } });
     return NextResponse.json(updated);
-  } catch (error) {
-    console.error("更新エラー", error);
+  } catch (err) {
+    console.error("更新エラー", err);
     return NextResponse.json({ error: "更新に失敗しました" }, { status: 500 });
   }
 }

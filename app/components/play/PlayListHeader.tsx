@@ -35,7 +35,7 @@ export default function PlayListHeader({ userId, plays = [] }: Props) {
               text="新しい記録"
               loadingText="作成中..."
               icon={<FiPlus className="h-4 w-4" />}
-              formAction={() => handleAddPlay(userId)}
+              formAction={handleAddPlay}
             />
           )}
         </form>

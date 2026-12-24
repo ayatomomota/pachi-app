@@ -1,15 +1,19 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser, getProfile, isAdmin } from "@/lib/auth";
 import Link from "next/link";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
 import { FiActivity } from "react-icons/fi";
 
 const Header = async () => {
-  const supabase = await createClient();
   // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  const user = claims ? { email: claims.email as string | undefined } : null;
+  const currentUser = await getCurrentUser();
+  const user = currentUser
+    ? {
+        email: currentUser.email,
+        name: (await getProfile(currentUser.id))?.name,
+        isAdmin: await isAdmin(currentUser),
+      }
+    : null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-surface/70 backdrop-blur-xl supports-backdrop-filter:bg-surface/60">

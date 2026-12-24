@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Record, Play } from "@/types";
+import { rotationTooSmallMessage } from "@/lib/rotation";
 import { updatePlayField } from "../components/play/id/rotationActions";
 
 // RotationTableコンポーネントのロジックを管理するカスタムフック
@@ -43,27 +44,36 @@ export const useRotationData = (
       return;
     }
 
-    // 遊技開始回転数がDBと異なる場合、DBを更新
-    if (play?.startCount !== startCount) {
-      await updatePlayField(playId, { startCount: startCount });
-    }
-
-    // 以前の累計回転数を取得
+    // 累計回転数は前回（最初の記録では遊戯開始回転数）より大きい必要がある
     const prevTotal =
       records.length === 0 ? startCount : records[records.length - 1].total;
+    if (inputTotal <= prevTotal) {
+      setError(rotationTooSmallMessage(prevTotal, records.length > 0));
+      return;
+    }
+
+    // 遊技開始回転数がDBと異なる場合、DBを更新
+    if (play.startCount !== startCount) {
+      await updatePlayField(playId, { startCount: startCount });
+      setPlay((prev) => ({ ...prev, startCount }));
+    }
 
     // 新しいレコードをDBに追加
     const res = await fetch("/api/records", {
       method: "POST",
       body: JSON.stringify({
         totalRotation: Number(inputTotal),
-        prevTotalRotation: prevTotal,
         playId: playId,
       }),
     });
 
     if (!res.ok) {
-      setError("保存に失敗しました。もう一度お試しください。");
+      // 入力内容の問題（400）はサーバーのメッセージをそのまま表示する
+      setError(
+        res.status === 400
+          ? await res.text()
+          : "保存に失敗しました。もう一度お試しください。"
+      );
       return;
     }
 

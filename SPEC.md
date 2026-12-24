@@ -18,6 +18,8 @@
 - `id`: String (主キー)
 - `createdDate`: DateTime (作成日, デフォルトは現在時刻)
 - `email`: String? (メールアドレス, オプション)
+- `name`: String? (プレイヤー名, オプション。20文字以内、重複可)
+- `role`: Role (`USER` / `ADMIN`, デフォルトは `USER`)
 - `plays`: Play[] (関連するPlayレコードのリスト)
 
 ### Machine
@@ -28,7 +30,7 @@
 ### Play
 - `id`: String (cuid形式の主キー)
 - `createdDate`: DateTime (作成日, デフォルトは現在時刻)
-- `playDate`: DateTime? (遊戯日, オプション)
+- `playDate`: DateTime? (遊戯日, オプション。新規作成時は日本時間の今日を自動でセット)
 - `startCount`: Int? (開始回転数, オプション)
 - `average`: Float? (平均回転数, オプション)
 - `userId`: String (Userへの外部キー)
@@ -85,8 +87,8 @@
 - **クエリパラメータ**: `playId: string`
 - **説明**: 指定されたプレイIDに関連する全ての記録（回転数データなど）を取得します。
 - **メソッド**: `POST`
-- **リクエストボディ**: `{ totalRotation: number, prevTotalRotation?: number, playId: string }`
-- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`と`prevTotalRotation`から`diff`（今回の回転数）を計算します。
+- **リクエストボディ**: `{ totalRotation: number, playId: string }`
+- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`は直前の記録の累計回転数（最初の記録では`startCount`）より大きい必要があり、満たさない場合は400を返します。その差を`diff`（今回の回転数）として保存します。
 - **メソッド**: `DELETE`
 - **リクエストボディ**: `{ recordId: string }`
 - **説明**: 指定されたIDの記録を削除します。
@@ -99,10 +101,10 @@
 
 ### ページ
 - `/`: ホームページ。遊戯一覧を表示？
-- `/mypage`: マイページ。ユーザー固有の情報や設定。
-- `/admin`: 管理者ページ。
+- `/mypage`: マイページ。ユーザー固有の情報や設定。プレイヤー名の変更もここで行います。
+- `/admin`: 管理者ダッシュボード。ユーザー数・遊戯数などの統計、直近14日の日別記録件数、人気の遊戯台、新しいユーザーを表示（日付は日本時間で集計）。
 - `/admin/add-machine`: 管理者による遊戯台追加ページ。
-- `/admin/user-management`: 管理者によるユーザー管理ページ。
+- `/admin/user-management`: 管理者によるユーザー管理ページ。ロールの変更、プレイヤー名の編集、ユーザーの削除（遊戯記録とログイン情報もすべて削除。自分自身と固定管理者は不可）。
 - `/auth/login`: ログインページ。
 - `/auth/signUp`: サインアップページ。
 - `/play`: 遊戯一覧ページ。
@@ -121,6 +123,21 @@
 
 ## 認証フロー
 Supabaseを通じてユーザー認証が行われます。ログイン、サインアップ、ログアウトの機能が提供されています。`lib/supabase/`配下にクライアント・サーバーサイドのSupabaseクライアント設定が含まれます。
+
+### Google アカウント連携
+- ログイン・新規登録画面の「Google で続ける」からログインできます（未登録なら自動で登録）。
+- マイページの「外部アカウント連携」で、ログイン中のユーザーに連携を追加・解除できます。Google が唯一のログイン方法の場合は解除できません。
+- ユーザー管理の一覧に連携状況を表示します（Supabase の `auth.identities` を参照）。
+- 認証後は `/auth/callback/login` または `/auth/callback/link` に戻り、認証コードをセッションに交換します。
+- Supabase 側の設定が必要です。
+  - Authentication > Providers で Google を有効化（Google Cloud の OAuth クライアント ID とシークレットを登録）
+  - Authentication の設定で「Allow manual linking」を有効化（マイページでの連携・解除に必要）
+  - Authentication > URL Configuration の Redirect URLs に `<アプリの URL>/auth/callback/*` を追加
+
+### 管理者権限
+次のいずれかを満たすユーザーが管理者です（判定は `lib/auth.ts`）。
+- `User.role` が `ADMIN`：`/admin/user-management` で管理者が割り当て・解除できます。自分自身のロールは変更できません。
+- 環境変数 `ADMIN_EMAILS` にメールアドレスがある（固定管理者）：最初の管理者用で、画面からは解除できません。
 
 ## その他の特徴
 - **グローバルCSS**: `app/globals.css`

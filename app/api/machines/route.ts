@@ -1,6 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import { authorizeApi } from "@/lib/auth";
 
 export async function GET() {
+  const { error } = await authorizeApi();
+  if (error) return error;
+
   try {
     const machines = await prisma.machine.findMany({
       orderBy: { name: "asc" },
@@ -12,11 +16,16 @@ export async function GET() {
   }
 }
 
+// 遊戯台の追加は管理者のみ
 export async function POST(request: Request) {
-  try {
-    const { name } = await request.json();
+  const { error } = await authorizeApi({ admin: true });
+  if (error) return error;
 
-    if (!name || typeof name !== "string") {
+  try {
+    const { name: rawName } = await request.json();
+    const name = typeof rawName === "string" ? rawName.trim() : "";
+
+    if (!name || name.length > 100) {
       return new Response("無効な機器名です。", { status: 400 });
     }
 

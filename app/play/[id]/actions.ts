@@ -1,21 +1,18 @@
 import { prisma } from "@/lib/prisma";
 
-export const getPlay = async (id: string) => {
-  const play = await prisma.play.findUnique({
-    where: { id },
-    include: {
-      records: {
-        orderBy: {
-          createdAt: "asc",
-        },
-      },
-      machine: true,
-    },
-  });
-  return play;
-};
+// 記録詳細に必要なデータを取得する（本人の遊戯記録のみ。他人の ID を指定しても null）
+// include を使うと DB との往復が直列に増えるため、個別のクエリを並列で実行する
+export const getPlayDetail = async (id: string, userId: string) => {
+  const [play, records, machines] = await Promise.all([
+    prisma.play.findFirst({ where: { id, userId } }),
+    prisma.record.findMany({
+      where: { playId: id, play: { userId } },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.machine.findMany(),
+  ]);
+  if (!play) return null;
 
-export const getMachines = async () => {
-  const machines = await prisma.machine.findMany();
-  return machines;
+  const machine = machines.find((m) => m.id === play.machineId) ?? null;
+  return { play: { ...play, machine, records }, machines };
 };
