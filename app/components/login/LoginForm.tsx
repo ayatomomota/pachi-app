@@ -7,9 +7,14 @@ import { login } from "./actions";
 import LoginInputBox from "./LoginInputBox";
 import AuthCard from "../auth/AuthCard";
 import GoogleLoginButton from "../auth/GoogleLoginButton";
-import { FiAlertCircle } from "react-icons/fi";
+import { FiAlertCircle, FiMail } from "react-icons/fi";
 
-const LoginForm = ({ initialError }: { initialError: string | null }) => {
+type Props = {
+  initialError: string | null;
+  showConfirmNotice: boolean; // 新規登録の直後に、確認メールの案内を表示する
+};
+
+const LoginForm = ({ initialError, showConfirmNotice }: Props) => {
   const router = useRouter();
   const [error, setError] = useState<string | null>(initialError);
   const [email, setEmail] = useState(""); // Add state for email
@@ -45,6 +50,21 @@ const LoginForm = ({ initialError }: { initialError: string | null }) => {
         </>
       }
     >
+      {showConfirmNotice && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-200/70"
+        >
+          <FiMail className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-medium">確認メールを送信しました。</p>
+            <p className="mt-1">
+              メール内のリンクを開いてから、ログインしてください。届かない場合は、迷惑メールフォルダを確認してください。すでに登録済みのメールアドレスには届きません。
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* エラーメッセージ */}
       {error && (
         <p className="alert-error">

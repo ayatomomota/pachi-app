@@ -30,7 +30,10 @@ export default function SignUpPage() {
 
     if (result?.error) {
       setError(
-        "サインアップに失敗しました。このメールアドレスは既に使用されている可能性があります。"
+        result.code === "over_email_send_rate_limit" ||
+          result.code === "email_address_not_authorized"
+          ? "確認メールを送信できませんでした。時間をおいて再度お試しください。"
+          : "サインアップに失敗しました。このメールアドレスは既に使用されている可能性があります。"
       );
     } else {
       // Redirect to login page with a message to check email
