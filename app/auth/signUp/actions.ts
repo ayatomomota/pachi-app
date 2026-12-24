@@ -12,7 +12,7 @@ export const signUp = async (email: string, password: string) => {
 
   if (error) {
     console.error("SignUp Error:", error.message);
-    return { error: error.message };
+    return { error: error.message, code: error.code };
   }
 
   return { success: true };

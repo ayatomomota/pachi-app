@@ -22,8 +22,13 @@ export const login = async (email: string, password: string) => {
   }
 
   // エラー内容に応じて、ユーザーフレンドリーなメッセージを返す
-  switch (error.message) {
-    case "Invalid login credentials":
+  switch (error.code) {
+    case "email_not_confirmed":
+      return {
+        error:
+          "メールアドレスの確認が完了していません。届いた確認メールのリンクを開いてから、ログインしてください。",
+      };
+    case "invalid_credentials":
       return { error: "メールアドレスまたはパスワードが正しくありません。" };
     default:
       return { error: "ログインに失敗しました。時間をおいて再度お試しください。" };
