@@ -1,9 +1,28 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { isFixedAdmin, requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { parsePlayerName } from "@/lib/playerName";
+
+type ActionResult = { error?: string };
+
+// 管理者を減らしうる操作を 1 件ずつ実行する
+// 自分自身は対象にできないため操作者は必ず管理者として残るが、管理者同士が同時に
+// 解除・削除し合うと全員いなくなるので、行をロックして操作者がまだ管理者かを確認し直す
+const withAdminLock = (
+  operatorId: string,
+  operation: (tx: Prisma.TransactionClient) => Promise<ActionResult>
+) =>
+  prisma.$transaction(async (tx): Promise<ActionResult> => {
+    const admins = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "User" WHERE role = 'ADMIN' ORDER BY id FOR UPDATE`;
+    if (!admins.some((admin) => admin.id === operatorId)) {
+      return { error: "管理者権限がありません。" };
+    }
+    return operation(tx);
+  });
 
 // ユーザーのロールを変更する（管理者のみ）
 // サーバーアクションは直接呼び出せるため、引数の型も実行時に検証する
@@ -21,16 +40,14 @@ export async function updateUserRole(
   }
 
   try {
-    const target = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { email: true },
+    const result = await withAdminLock(currentUser.id, async (tx) => {
+      const { count } = await tx.user.updateMany({
+        where: { id: userId },
+        data: { role },
+      });
+      return count === 0 ? { error: "ユーザーが見つかりません。" } : {};
     });
-    if (!target) return { error: "ユーザーが見つかりません。" };
-    if (isFixedAdmin(target.email)) {
-      return { error: "固定管理者のロールは変更できません。" };
-    }
-
-    await prisma.user.update({ where: { id: userId }, data: { role } });
+    if (result.error) return result;
   } catch (error) {
     console.error("Failed to update user role:", error);
     return { error: "ロールの変更に失敗しました。" };
@@ -79,21 +96,15 @@ export async function deleteUser(userId: string): Promise<{ error?: string }> {
   }
 
   try {
-    const target = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { email: true },
-    });
-    if (!target) return { error: "ユーザーが見つかりません。" };
-    if (isFixedAdmin(target.email)) {
-      return { error: "固定管理者は削除できません。" };
-    }
-
     // 片方だけ残ると「ログインできるがデータがない」状態になるため、まとめて削除する
     // （遊戯・記録は User から、Google 連携・セッションは auth.users から連鎖して消える）
-    await prisma.$transaction([
-      prisma.user.delete({ where: { id: userId } }),
-      prisma.$executeRaw`DELETE FROM auth.users WHERE id::text = ${userId}`,
-    ]);
+    const result = await withAdminLock(currentUser.id, async (tx) => {
+      const { count } = await tx.user.deleteMany({ where: { id: userId } });
+      if (count === 0) return { error: "ユーザーが見つかりません。" };
+      await tx.$executeRaw`DELETE FROM auth.users WHERE id::text = ${userId}`;
+      return {};
+    });
+    if (result.error) return result;
   } catch (error) {
     console.error("Failed to delete user:", error);
     return { error: "ユーザーの削除に失敗しました。" };

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { isFixedAdmin, requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 
 // Google 連携中のユーザー（ユーザー ID → Google のメールアドレス）
 // auth スキーマは Supabase の管理下にあるため、読み取れなくても一覧の表示は続け、null（不明）を返す
@@ -39,7 +39,6 @@ export const getUsers = async () => {
     return users.map(({ _count, ...user }) => ({
       ...user,
       playCount: _count.plays,
-      isFixedAdmin: isFixedAdmin(user.email),
       isGoogleLinked: googleLinks ? googleLinks.has(user.id) : null,
       googleEmail: googleLinks?.get(user.id) ?? null,
       isSelf: user.id === currentUser.id,

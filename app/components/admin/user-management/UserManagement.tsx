@@ -23,7 +23,6 @@ type User = {
   createdDate: Date;
   playCount: number;
   role: "USER" | "ADMIN";
-  isFixedAdmin: boolean; // 環境変数で指定された管理者（画面からは変更不可）
   isSelf: boolean;
   isGoogleLinked: boolean | null; // null は取得失敗（不明）
   googleEmail: string | null;
@@ -148,10 +147,10 @@ const UserManagement = ({ users }: PropsType) => {
                   </div>
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5">
-                  {user.isFixedAdmin || user.role === "ADMIN" ? (
+                  {user.role === "ADMIN" ? (
                     <span className="badge bg-indigo-50 text-indigo-600 dark:text-indigo-400">
                       <FiShield className="h-3 w-3" />
-                      管理者{user.isFixedAdmin && "（固定）"}
+                      管理者
                     </span>
                   ) : (
                     <span className="badge bg-slate-100 text-slate-600">
@@ -183,8 +182,8 @@ const UserManagement = ({ users }: PropsType) => {
                   {new Date(user.createdDate).toLocaleString("ja-JP")}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                  {/* 固定管理者と自分自身は、ロールの変更と削除ができない */}
-                  {!user.isFixedAdmin && !user.isSelf && (
+                  {/* 自分自身は、ロールの変更と削除ができない */}
+                  {!user.isSelf && (
                     <button
                       type="button"
                       onClick={() => handleToggleRole(user)}
@@ -210,14 +209,8 @@ const UserManagement = ({ users }: PropsType) => {
                     type="button"
                     aria-label="削除"
                     onClick={() => setDialog({ mode: "delete", user })}
-                    disabled={user.isFixedAdmin || user.isSelf}
-                    title={
-                      user.isFixedAdmin
-                        ? "固定管理者は削除できません"
-                        : user.isSelf
-                          ? "自分自身は削除できません"
-                          : undefined
-                    }
+                    disabled={user.isSelf}
+                    title={user.isSelf ? "自分自身は削除できません" : undefined}
                     className="btn btn-ghost btn-icon hover:bg-rose-50 hover:text-rose-600"
                   >
                     <FiTrash2 className="h-4 w-4" />

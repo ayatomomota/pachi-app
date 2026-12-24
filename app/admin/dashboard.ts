@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { isFixedAdmin, requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { jstDateKey } from "@/lib/date";
 
 // 管理者ダッシュボード用のデータ取得（サーバー専用）
@@ -99,7 +99,7 @@ export const getDashboardData = async (days = 14) => {
       name: u.name,
       email: u.email,
       createdDate: u.createdDate,
-      isAdmin: u.role === "ADMIN" || isFixedAdmin(u.email),
+      isAdmin: u.role === "ADMIN",
     })),
   };
 };
