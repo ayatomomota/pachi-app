@@ -87,11 +87,11 @@
 - **クエリパラメータ**: `playId: string`
 - **説明**: 指定されたプレイIDに関連する全ての記録（回転数データなど）を取得します。
 - **メソッド**: `POST`
-- **リクエストボディ**: `{ totalRotation: number, playId: string }`
-- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`は直前の記録の累計回転数（最初の記録では`startCount`）より大きい必要があり、満たさない場合は400を返します。その差を`diff`（今回の回転数）として保存します。
+- **リクエストボディ**: `{ totalRotation: number, playId: string, startCount?: number }`
+- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`は直前の記録の累計回転数（最初の記録では`startCount`）より大きい必要があり、満たさない場合は400を返します。その差を`diff`（今回の回転数）として保存します。`startCount`を渡すと遊戯開始回転数も更新します。平均回転数も同時に計算・保存し、`{ record, average }`を返します。
 - **メソッド**: `DELETE`
 - **リクエストボディ**: `{ recordId: string }`
-- **説明**: 指定されたIDの記録を削除します。
+- **説明**: 指定されたIDの記録を削除し、平均回転数を計算し直して`{ average }`を返します。
 
 ### `/api/user/getUsers`
 - **メソッド**: `GET`
@@ -148,3 +148,6 @@ UPDATE "User" SET role = 'ADMIN' WHERE email = '管理者のメールアドレ�
 - **グローバルCSS**: `app/globals.css`
 - **TypeScript**: 全体的に型安全な開発が行われています。
 - **ESLint**: コード品質のためにESLintが設定されています。
+
+## デプロイ
+Vercel の関数は `vercel.json` の `regions` で、Supabase のデータベースと同じソウル（`icn1`）で実行します。離れたリージョンで実行すると、クエリのたびに往復の時間がかかります。データベースを別のリージョンに移す場合は、ここも合わせて変更してください。

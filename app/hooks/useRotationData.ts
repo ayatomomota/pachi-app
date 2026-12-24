@@ -1,7 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { Record, Play } from "@/types";
 import { rotationTooSmallMessage } from "@/lib/rotation";
-import { updatePlayField } from "../components/play/id/rotationActions";
 
 // RotationTableコンポーネントのロジックを管理するカスタムフック
 export const useRotationData = (
@@ -17,23 +16,6 @@ export const useRotationData = (
   const [average, setAverage] = useState<number | null>(initialPlay.average); // 平均回転数
   const [error, setError] = useState<string | null>(null); // エラーメッセージ
   const [isLoadingRecords, setIsLoadingRecords] = useState<boolean>(false); // レコードのロード中かどうかの状態
-
-  // 平均回転数を計算する関数 (メモ化)
-  const calculateAverage = useCallback((updatedRecords: Record[]) => {
-    if (updatedRecords.length === 0) return 0;
-    const totalDiff = updatedRecords.reduce((sum, r) => sum + r.diff, 0);
-    return Math.round((totalDiff / updatedRecords.length) * 100) / 100;
-  }, []);
-
-  // 平均回転数を更新し、DBに保存する関数 (メモ化)
-  const updateAverage = useCallback(
-    async (updatedRecords: Record[]) => {
-      const newAverage = calculateAverage(updatedRecords);
-      setAverage(newAverage);
-      await updatePlayField(playId, { average: newAverage });
-    },
-    [playId, calculateAverage]
-  );
 
   // レコードを追加するハンドラ
   const handleAdd = async () => {
@@ -52,18 +34,13 @@ export const useRotationData = (
       return;
     }
 
-    // 遊技開始回転数がDBと異なる場合、DBを更新
-    if (play.startCount !== startCount) {
-      await updatePlayField(playId, { startCount: startCount });
-      setPlay((prev) => ({ ...prev, startCount }));
-    }
-
-    // 新しいレコードをDBに追加
+    // 新しいレコードをDBに追加（遊戯開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
     const res = await fetch("/api/records", {
       method: "POST",
       body: JSON.stringify({
         totalRotation: Number(inputTotal),
         playId: playId,
+        startCount: play.startCount !== startCount ? startCount : undefined,
       }),
     });
 
@@ -77,11 +54,11 @@ export const useRotationData = (
       return;
     }
 
-    const newRecord = await res.json();
-    const updatedRecords = [...records, newRecord];
-    setRecords(updatedRecords); // stateを更新
+    const { record, average: newAverage } = await res.json();
+    setPlay((prev) => ({ ...prev, startCount }));
+    setRecords([...records, record]); // stateを更新
     setInputTotal(""); // 入力値をクリア
-    await updateAverage(updatedRecords); // 平均回転数を更新
+    setAverage(newAverage); // 平均回転数を更新
   };
 
   // 指定したレコードを削除するハンドラ
@@ -96,9 +73,9 @@ export const useRotationData = (
       return;
     }
 
-    const updatedRecords = records.filter((r) => r.id !== recordId);
-    setRecords(updatedRecords); // stateを更新
-    await updateAverage(updatedRecords); // 平均回転数を更新
+    const { average: newAverage } = await res.json();
+    setRecords(records.filter((r) => r.id !== recordId)); // stateを更新
+    setAverage(newAverage); // 平均回転数を更新
   };
 
   // 一番下のレコードを削除するハンドラ
