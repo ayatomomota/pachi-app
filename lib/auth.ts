@@ -9,18 +9,6 @@ export type CurrentUser = {
   email?: string;
 };
 
-// 固定管理者のメールアドレス（サーバー専用の環境変数。カンマ区切りで複数指定可）
-// 画面からは解除できないため、管理者が一人もいなくなる事態を防げる
-const adminEmails = new Set(
-  (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean)
-);
-
-export const isFixedAdmin = (email?: string | null) =>
-  !!email && adminEmails.has(email.toLowerCase());
-
 // DB 上のロールとプレイヤー名（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
 export const getProfile = cache(async (userId: string) =>
   prisma.user.findUnique({
@@ -29,10 +17,9 @@ export const getProfile = cache(async (userId: string) =>
   })
 );
 
-export const isAdmin = async (user: CurrentUser | null) => {
-  if (!user) return false;
-  return isFixedAdmin(user.email) || (await getProfile(user.id))?.role === "ADMIN";
-};
+// 管理者かどうかは DB の User.role だけで判定する
+export const isAdmin = async (user: CurrentUser | null) =>
+  !!user && (await getProfile(user.id))?.role === "ADMIN";
 
 // ログイン中のユーザー（JWT を検証した claims から取得。1 リクエスト内ではキャッシュ）
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
