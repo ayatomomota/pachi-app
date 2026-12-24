@@ -1,6 +1,18 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
 import { rotationTooSmallMessage } from "@/lib/rotation";
+import type { Prisma } from "@prisma/client";
+
+// 平均回転数を記録から計算し直して保存する（DB との往復を 1 回で済ませる）
+const refreshAverage = async (tx: Prisma.TransactionClient, playId: string) => {
+  const rows = await tx.$queryRaw<{ average: number }[]>`
+    UPDATE "Play" SET average = (
+      SELECT COALESCE(ROUND(AVG(diff), 2), 0)::float8 FROM "Record" WHERE "playId" = ${playId}
+    )
+    WHERE id = ${playId}
+    RETURNING average`;
+  return rows[0]?.average ?? 0;
+};
 
 export async function GET(req: Request) {
   const { user, error } = await authorizeApi();
@@ -22,7 +34,7 @@ export async function POST(req: Request) {
   const { user, error } = await authorizeApi();
   if (error) return error;
 
-  const { totalRotation, playId } = await req
+  const { totalRotation, playId, startCount } = await req
     .json()
     .catch(() => ({}));
 
@@ -32,6 +44,11 @@ export async function POST(req: Request) {
   }
   if (typeof playId !== "string" || !playId) {
     return new Response("playIdは必須です。", { status: 400 });
+  }
+
+  // 遊戯開始回転数は、画面で変更されたときだけ送られてくる
+  if (startCount !== undefined && !Number.isInteger(startCount)) {
+    return new Response("遊戯開始回転数が不正です。", { status: 400 });
   }
 
   // 本人の遊戯記録のみ対象。前回の値はクライアントから受け取らず DB から取得する
@@ -51,7 +68,7 @@ export async function POST(req: Request) {
   }
 
   // 最初の記録は遊戯開始回転数と比較する
-  const prev = play.records[0]?.total ?? play.startCount;
+  const prev = play.records[0]?.total ?? startCount ?? play.startCount;
   if (prev === null) {
     return new Response("遊戯開始回転数を入力してください。", { status: 400 });
   }
@@ -61,15 +78,24 @@ export async function POST(req: Request) {
     });
   }
 
-  const record = await prisma.record.create({
-    data: {
-      total, // 累計回転数
-      diff: total - prev, // 当該回転数
-      playId,
-    },
+  const result = await prisma.$transaction(async (tx) => {
+    if (startCount !== undefined && startCount !== play.startCount) {
+      await tx.play.updateMany({
+        where: { id: playId, userId: user.id },
+        data: { startCount },
+      });
+    }
+    const record = await tx.record.create({
+      data: {
+        total, // 累計回転数
+        diff: total - prev, // 当該回転数
+        playId,
+      },
+    });
+    return { record, average: await refreshAverage(tx, playId) };
   });
 
-  return Response.json(record);
+  return Response.json(result);
 }
 
 export async function DELETE(req: Request) {
@@ -81,12 +107,18 @@ export async function DELETE(req: Request) {
     return new Response("レコードIDは必須です。", { status: 400 });
   }
 
-  const { count } = await prisma.record.deleteMany({
+  const record = await prisma.record.findFirst({
     where: { id: recordId, play: { userId: user.id } },
+    select: { playId: true },
   });
-  if (count === 0) {
+  if (!record) {
     return new Response("レコードが見つかりません。", { status: 404 });
   }
 
-  return new Response("削除しました。", { status: 200 });
+  const average = await prisma.$transaction(async (tx) => {
+    await tx.record.deleteMany({ where: { id: recordId } });
+    return refreshAverage(tx, record.playId);
+  });
+
+  return Response.json({ average });
 }
