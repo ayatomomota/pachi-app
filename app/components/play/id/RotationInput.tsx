@@ -1,4 +1,5 @@
 "use client";
+import { startTransition } from "react";
 import SubmitButton from "../../ui/SubmitButton";
 import RotationLabel from "./RotationLabel";
 import { FiAlertCircle, FiPlus, FiTrendingUp } from "react-icons/fi";
@@ -8,9 +9,10 @@ type Props = {
   setStartCount: (value: number | null) => void;
   inputTotal: number | "";
   setInputTotal: (value: number | "") => void;
-  handleAdd: () => void;
+  handleAdd: () => Promise<void>;
   average: number | null;
   error: string | null;
+  isSaving: boolean;
 };
 
 export default function RotationInput({
@@ -21,6 +23,7 @@ export default function RotationInput({
   handleAdd,
   average,
   error,
+  isSaving,
 }: Props) {
   return (
     <div className="card overflow-hidden">
@@ -63,7 +66,14 @@ export default function RotationInput({
             />
           </RotationLabel>
           <RotationLabel label="累計回転数">
-            <form className="flex gap-2">
+            {/* formAction を使うと送信後に React がフォームをリセットし、入力中・保存失敗時の値が消えるため onSubmit で送信する */}
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                startTransition(handleAdd);
+              }}
+            >
               <input
                 type="number"
                 inputMode="numeric"
@@ -78,10 +88,10 @@ export default function RotationInput({
               />
               <SubmitButton
                 text="追加"
-                loadingText="追加中..."
+                loadingText="保存中..."
                 icon={<FiPlus className="h-4 w-4" />}
                 className="btn-primary px-5"
-                formAction={handleAdd}
+                loading={isSaving}
               />
             </form>
           </RotationLabel>

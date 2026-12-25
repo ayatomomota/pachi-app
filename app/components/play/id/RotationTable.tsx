@@ -17,6 +17,7 @@ export default function RotationTable({
 }: Props) {
   const {
     records,
+    isSaving,
     inputTotal,
     setInputTotal,
     startCount,
@@ -38,10 +39,12 @@ export default function RotationTable({
         handleAdd={handleAdd}
         average={average}
         error={error}
+        isSaving={isSaving}
       />
       <RotationDisplay
         isLoadingRecords={isLoadingRecords}
         records={records}
+        isSaving={isSaving}
         handleDeleteLast={handleDeleteLast}
       />
     </div>

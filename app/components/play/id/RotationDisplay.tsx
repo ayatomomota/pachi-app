@@ -9,12 +9,14 @@ import SubmitButton from "../../ui/SubmitButton";
 type Props = {
   isLoadingRecords: boolean;
   records: Record[];
+  isSaving: boolean;
   handleDeleteLast: () => void;
 };
 
 export default function RotationDisplay({
   isLoadingRecords,
   records,
+  isSaving,
   handleDeleteLast,
 }: Props) {
   if (isLoadingRecords) {
@@ -55,6 +57,7 @@ export default function RotationDisplay({
             icon={<FiRotateCcw className="h-3.5 w-3.5" />}
             className="btn-danger btn-sm"
             formAction={handleDeleteLast}
+            disabled={isSaving}
           />
         </form>
       </div>
