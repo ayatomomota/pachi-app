@@ -1,37 +1,43 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Loading from "@/app/components/common/loading";
 import MachineTable from "./MachineTable";
 import { Machine } from "@/types";
+import { parseMachineInput } from "@/lib/machine";
+import BorderField from "./BorderField";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import { FiAlertCircle, FiPlus, FiPlusSquare } from "react-icons/fi";
 
+const sortByName = (machines: Machine[]) =>
+  [...machines].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+
 export default function AddMachine() {
   const [machineName, setMachineName] = useState("");
+  const [border, setBorder] = useState("");
   const [machines, setMachines] = useState<Machine[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     const fetchMachines = async () => {
       const res = await fetch("/api/machines");
       const data = await res.json();
-      setMachines(data);
+      setMachines(sortByName(data));
     };
     fetchMachines();
   }, []);
 
-  const formAction = async (formData: FormData) => {
+  const formAction = async () => {
     setError(null);
-    const name = formData.get("machineName") as string;
-
-    if (name.trim() === "") {
-      setError("機器名を入力してください");
+    const parsed = parseMachineInput({ name: machineName, border });
+    if (parsed.error !== undefined) {
+      setError(parsed.error);
       return;
     }
 
     const res = await fetch("/api/machines", {
       method: "POST",
-      body: JSON.stringify({ name }),
+      body: JSON.stringify(parsed.data),
     });
 
     if (!res.ok) {
@@ -40,13 +46,15 @@ export default function AddMachine() {
     }
 
     setMachineName("");
-    const updatedMachines = await res.json();
-    setMachines((prevMachines) =>
-      prevMachines
-        ? [...prevMachines, updatedMachines].sort((a, b) => a.id - b.id)
-        : [updatedMachines]
-    );
+    setBorder("");
+    const newMachine: Machine = await res.json();
+    setMachines((prev) => sortByName([...(prev ?? []), newMachine]));
   };
+
+  const handleSaved = (saved: Machine) =>
+    setMachines((prev) =>
+      sortByName((prev ?? []).map((m) => (m.id === saved.id ? saved : m)))
+    );
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
@@ -59,7 +67,14 @@ export default function AddMachine() {
             </span>
             <h2 className="card-title">新規遊戯台の追加</h2>
           </div>
-          <form action={formAction} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              startTransition(formAction);
+            }}
+            noValidate
+            className="space-y-4"
+          >
             <div>
               <label htmlFor="machineName" className="label">
                 機器名
@@ -74,6 +89,7 @@ export default function AddMachine() {
                 placeholder="例：SアイムジャグラーEX"
               />
             </div>
+            <BorderField id="machineBorder" value={border} onChange={setBorder} />
             {error && (
               <p className="alert-error">
                 <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -83,6 +99,7 @@ export default function AddMachine() {
             <SubmitButton
               text="遊戯台を追加"
               loadingText="追加中..."
+              loading={isPending}
               icon={<FiPlus className="h-4 w-4" />}
               className="btn-primary w-full py-3"
             />
@@ -101,7 +118,7 @@ export default function AddMachine() {
           )}
         </div>
         {machines ? (
-          <MachineTable machines={machines} />
+          <MachineTable machines={machines} onSaved={handleSaved} />
         ) : (
           <div className="card">
             <Loading />

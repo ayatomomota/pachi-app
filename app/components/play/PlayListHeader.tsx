@@ -1,15 +1,18 @@
 "use client";
 import { FiPlus } from "react-icons/fi";
-import { handleAddPlay } from "@/app/components/play/actions";
 import { PlaySummary } from "@/types";
-import PlaySubmitButton from "./PlaySubmitButton";
 
 type Props = {
   userId: string | null;
   plays?: PlaySummary[];
+  handleCreate: () => void;
 };
 
-export default function PlayListHeader({ userId, plays = [] }: Props) {
+export default function PlayListHeader({
+  userId,
+  plays = [],
+  handleCreate,
+}: Props) {
   const averages = plays
     .map((p) => p.average)
     .filter((a): a is number => typeof a === "number" && a > 0);
@@ -29,16 +32,12 @@ export default function PlayListHeader({ userId, plays = [] }: Props) {
             遊戯履歴
           </h1>
         </div>
-        <form>
-          {userId && (
-            <PlaySubmitButton
-              text="新しい記録"
-              loadingText="作成中..."
-              icon={<FiPlus className="h-4 w-4" />}
-              formAction={handleAddPlay}
-            />
-          )}
-        </form>
+        {userId && (
+          <button type="button" className="btn btn-primary" onClick={handleCreate}>
+            <FiPlus className="h-4 w-4" />
+            新しい記録
+          </button>
+        )}
       </div>
 
       {userId && (

@@ -19,6 +19,7 @@ model Record {
 model Machine {
   id         String   @id @default(uuid())
   name       String
+  border     Float?   // ボーダー（1,000円あたりの回転数。未設定なら null）
   plays      Play[]
 }
 

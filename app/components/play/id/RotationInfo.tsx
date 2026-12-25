@@ -2,21 +2,27 @@
 import { useEffect, useState } from "react";
 import { Machine, Play } from "@/types";
 import { updatePlayField } from "./rotationActions";
+import MachinePicker from "./MachinePicker";
 import RotationLabel from "./RotationLabel";
-import { FiCalendar, FiChevronDown, FiCpu } from "react-icons/fi";
+import { FiCalendar, FiCpu } from "react-icons/fi";
 
 type Props = {
   playId: string;
   initialPlay: Play;
   machines: Machine[];
+  machineId: string;
+  setMachineId: (machineId: string) => void;
 };
 
 // 遊戯情報（遊戯台、日付など）を表示するコンポーネント
-export default function RotationInfo({ playId, initialPlay, machines }: Props) {
+export default function RotationInfo({
+  playId,
+  initialPlay,
+  machines,
+  machineId,
+  setMachineId,
+}: Props) {
   const [userEnteredDate, setUserEnteredDate] = useState<string | null>(null);
-  const [machineId, setMachineId] = useState<string>(
-    initialPlay.machineId ?? ""
-  );
 
   // --- stateの派生ロジック ---
   const initialDate = initialPlay?.playDate
@@ -26,12 +32,11 @@ export default function RotationInfo({ playId, initialPlay, machines }: Props) {
   const displayDate = userEnteredDate !== null ? userEnteredDate : initialDate;
   // ---
 
-  useEffect(() => {
-    // machineIdが空でない、かつDBのmachineIdと異なる場合のみDBを更新
-    if (machineId && initialPlay?.machineId !== machineId) {
-      updatePlayField(playId, { machineId: machineId });
-    }
-  }, [machineId, playId, initialPlay?.machineId]);
+  // 空文字なら未設定に戻す
+  const handleMachineChange = (value: string) => {
+    setMachineId(value);
+    updatePlayField(playId, { machineId: value || null });
+  };
 
   useEffect(() => {
     // displayDateが空でない、かつDBのplayDateと異なる場合のみ更新
@@ -42,7 +47,8 @@ export default function RotationInfo({ playId, initialPlay, machines }: Props) {
   }, [displayDate, initialDate, playId]);
 
   return (
-    <div className="card grid gap-4 p-5 sm:grid-cols-[auto_1fr]">
+    // 遊戯台の候補が下のカードに隠れないよう、重なり順を上げる
+    <div className="card relative z-10 grid gap-4 p-5 sm:grid-cols-[auto_1fr]">
       <RotationLabel label="日付" icon={<FiCalendar className="h-3.5 w-3.5" />}>
         <input
           type="date"
@@ -54,23 +60,11 @@ export default function RotationInfo({ playId, initialPlay, machines }: Props) {
         />
       </RotationLabel>
       <RotationLabel label="遊戯台" icon={<FiCpu className="h-3.5 w-3.5" />}>
-        <div className="relative">
-          <select
-            value={machineId ?? ""}
-            onChange={(e) => setMachineId(e.target.value)}
-            className="input cursor-pointer appearance-none pr-10"
-          >
-            <option key="0" value="0">
-              ---
-            </option>
-            {machines.map((machine) => (
-              <option key={machine.id} value={machine.id}>
-                {machine.name}
-              </option>
-            ))}
-          </select>
-          <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        </div>
+        <MachinePicker
+          machines={machines}
+          machineId={machineId}
+          onChange={handleMachineChange}
+        />
       </RotationLabel>
     </div>
   );
