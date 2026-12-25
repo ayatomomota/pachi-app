@@ -49,3 +49,30 @@ export const compareWithBorder = (
     ? { level: "above", diff: `+${diff.toFixed(1)}` }
     : { level: "below", diff: `−${Math.abs(diff).toFixed(1)}` };
 };
+
+// 検索用に表記をそろえる（全角・半角、大文字・小文字、ひらがな・カタカナ、空白や記号の違いを無視する）
+const normalizeForSearch = (text: string) =>
+  text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u3041-\u3096]/g, (c) =>
+      String.fromCharCode(c.charCodeAt(0) + 0x60)
+    )
+    .replace(/[\s・\-‐－~〜!！?？.,、。]/g, "");
+
+// 空白で区切ったすべての語を名前に含む遊戯台を返す（空なら全件）
+export const searchMachines = <T extends { name: string }>(
+  machines: T[],
+  query: string
+): T[] => {
+  const words = query
+    .normalize("NFKC")
+    .split(/\s+/)
+    .map(normalizeForSearch)
+    .filter(Boolean);
+  if (words.length === 0) return query.trim() ? [] : machines;
+  return machines.filter((machine) => {
+    const name = normalizeForSearch(machine.name);
+    return words.every((word) => name.includes(word));
+  });
+};

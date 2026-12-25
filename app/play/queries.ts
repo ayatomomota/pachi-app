@@ -9,5 +9,6 @@ export const getPlays = async (userId: string) => {
   });
 };
 
-// 遊戯台の一覧を取得する（サーバー専用）
-export const getMachines = async () => prisma.machine.findMany();
+// 遊戯台の一覧を名前順で取得する（サーバー専用）
+export const getMachines = async () =>
+  prisma.machine.findMany({ orderBy: { name: "asc" } });
