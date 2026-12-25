@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Money, sumBalance } from "@/lib/balance";
 
 // マイページ用のデータ取得（サーバー専用）
 export const getMyPageData = async (userId: string) => {
@@ -29,8 +30,9 @@ type RawPlay = Awaited<
   }>>
 >[number];
 
-export type PlayStat = {
+export type PlayStat = Money & {
   id: string;
+  machineId: string | null;
   date: Date;
   hasPlayDate: boolean;
   machineName: string | null;
@@ -43,6 +45,9 @@ const toPlayStat = (p: RawPlay): PlayStat => {
   const diffSum = p.records.reduce((sum, r) => sum + r.diff, 0);
   return {
     id: p.id,
+    machineId: p.machineId,
+    investment: p.investment,
+    payout: p.payout,
     date: p.playDate ?? p.createdDate,
     hasPlayDate: p.playDate !== null,
     machineName: p.machine?.name ?? null,
@@ -67,6 +72,7 @@ export type Summary = {
   totalRotations: number;
   overallAverage: number | null;
   best: PlayStat | null;
+  money: ReturnType<typeof sumBalance>;
 };
 
 export const buildSummary = (plays: PlayStat[]): Summary => {
@@ -81,6 +87,7 @@ export const buildSummary = (plays: PlayStat[]): Summary => {
     totalRotations: plays.reduce((s, p) => s + p.diffSum, 0),
     overallAverage: weightedAverage(plays),
     best,
+    money: sumBalance(plays),
   };
 };
 
@@ -90,6 +97,8 @@ export type MonthStat = {
   yearLabel: string; // 2025年12月
   average: number | null;
   playCount: number;
+  balance: number | null; // 収支（確定した遊戯がなければ null）
+  balanceCount: number;
 };
 
 // 直近 months か月分の月別平均（データのない月も空として含める）
@@ -100,12 +109,15 @@ export const buildMonthly = (plays: PlayStat[], months = 6): MonthStat[] => {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
     const key = d.toISOString().slice(0, 7);
     const inMonth = plays.filter((p) => p.date.toISOString().slice(0, 7) === key);
+    const { balance, count } = sumBalance(inMonth);
     result.push({
       key,
       label: `${d.getUTCMonth() + 1}月`,
       yearLabel: `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月`,
       average: weightedAverage(inMonth),
       playCount: inMonth.length,
+      balance,
+      balanceCount: count,
     });
   }
   return result;
@@ -134,6 +146,29 @@ export const buildMachineStats = (plays: PlayStat[]): MachineStat[] => {
     }))
     .filter((m): m is MachineStat => m.average !== null)
     .sort((a, b) => b.average - a.average);
+};
+
+export type MachineBalance = {
+  id: string | null; // 遊戯台が未設定なら null
+  name: string | null;
+  count: number;
+  balance: number;
+};
+
+// 遊戯台別の収支（確定した遊戯のみ、収支の高い順。合計が全体と一致するよう未設定も含める）
+export const buildMachineBalances = (plays: PlayStat[]): MachineBalance[] => {
+  const groups = new Map<string | null, PlayStat[]>();
+  for (const p of plays) {
+    groups.set(p.machineId, [...(groups.get(p.machineId) ?? []), p]);
+  }
+  return [...groups.entries()]
+    .flatMap(([id, ps]) => {
+      const { balance, count } = sumBalance(ps);
+      return balance === null
+        ? []
+        : [{ id, name: ps[0].machineName, count, balance }];
+    })
+    .sort((a, b) => b.balance - a.balance);
 };
 
 export const formatDate = (d: Date) =>

@@ -4,6 +4,7 @@ import { FiTrash2 } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import LinkPendingIcon from "./LinkPendingIcon";
 import PlaySubmitButton from "./PlaySubmitButton";
+import BalanceBadge from "./BalanceBadge";
 import { compareWithBorder } from "@/lib/machine";
 import { BORDER_LEVELS } from "./borderLevels";
 
@@ -50,7 +51,7 @@ export default function PlayListItem({ play, handleDelete }: Props) {
               <span className="text-slate-400">遊戯台 未設定</span>
             )}
           </p>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="badge bg-indigo-50 text-indigo-700">
               平均 {play.average ?? "—"} 回
             </span>
@@ -63,6 +64,7 @@ export default function PlayListItem({ play, handleDelete }: Props) {
                 {result.diff}
               </span>
             )}
+            <BalanceBadge money={play} />
             {date && (
               <span className="text-xs text-slate-400">
                 {date.getFullYear()}

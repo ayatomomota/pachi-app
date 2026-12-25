@@ -34,6 +34,8 @@
 - `playDate`: DateTime? (遊戯日, オプション。新規作成時は日本時間の今日を自動でセット)
 - `startCount`: Int? (開始回転数, オプション)
 - `average`: Float? (平均回転数, オプション)
+- `investment`: Int? (投資。円、0〜10,000,000、オプション)
+- `payout`: Int? (回収。円、0〜10,000,000、オプション。収支は `payout - investment` で計算し、両方が入力されるまでは未確定として集計に含めない)
 - `userId`: String (Userへの外部キー)
 - `machineId`: String? (Machineへの外部キー, オプション)
 - `machine`: Machine? (@relationによるMachineモデルへのリンク)
