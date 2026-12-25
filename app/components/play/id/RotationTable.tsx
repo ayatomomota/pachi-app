@@ -8,12 +8,14 @@ type Props = {
   playId: string;
   initialPlay: Play;
   initialRecords: Record[];
+  border: number | null;
 };
 
 export default function RotationTable({
   playId,
   initialPlay,
   initialRecords,
+  border,
 }: Props) {
   const {
     records,
@@ -38,6 +40,7 @@ export default function RotationTable({
         setInputTotal={setInputTotal}
         handleAdd={handleAdd}
         average={average}
+        border={border}
         error={error}
         isSaving={isSaving}
       />

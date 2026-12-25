@@ -4,6 +4,8 @@ import { FiTrash2 } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import LinkPendingIcon from "./LinkPendingIcon";
 import PlaySubmitButton from "./PlaySubmitButton";
+import { compareWithBorder } from "@/lib/machine";
+import { BORDER_LEVELS } from "./borderLevels";
 
 type Props = {
   play: PlaySummary;
@@ -13,6 +15,7 @@ type Props = {
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 export default function PlayListItem({ play, handleDelete }: Props) {
+  const result = compareWithBorder(play.average, play.machine?.border);
   const date = play.playDate ? new Date(play.playDate) : null;
 
   return (
@@ -51,6 +54,15 @@ export default function PlayListItem({ play, handleDelete }: Props) {
             <span className="badge bg-indigo-50 text-indigo-700">
               平均 {play.average ?? "—"} 回
             </span>
+            {result && (
+              <span
+                className={`badge tabular-nums ${BORDER_LEVELS[result.level].badge}`}
+                title={`ボーダー ${play.machine?.border} 回との差`}
+              >
+                <span className="sr-only">ボーダーとの差</span>
+                {result.diff}
+              </span>
+            )}
             {date && (
               <span className="text-xs text-slate-400">
                 {date.getFullYear()}

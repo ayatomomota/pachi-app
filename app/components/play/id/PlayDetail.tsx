@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { FiChevronLeft } from "react-icons/fi";
 import { Machine, Play } from "@/types";
@@ -13,6 +14,9 @@ type Props = {
 
 // 記録詳細の画面（記録詳細ページと、新しい記録を作成した直後の表示で共通）
 export default function PlayDetail({ play, machines, notice }: Props) {
+  const [machineId, setMachineId] = useState(play.machineId ?? "");
+  const border = machines.find((m) => m.id === machineId)?.border ?? null;
+
   return (
     <div className="page max-w-3xl space-y-5">
       <div>
@@ -28,11 +32,18 @@ export default function PlayDetail({ play, machines, notice }: Props) {
         </h1>
       </div>
       {notice}
-      <RotationInfo playId={play.id} initialPlay={play} machines={machines} />
+      <RotationInfo
+        playId={play.id}
+        initialPlay={play}
+        machines={machines}
+        machineId={machineId}
+        setMachineId={setMachineId}
+      />
       <RotationTable
         playId={play.id}
         initialPlay={play}
         initialRecords={play.records}
+        border={border}
       />
     </div>
   );

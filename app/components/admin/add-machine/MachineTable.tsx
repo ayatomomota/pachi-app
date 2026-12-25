@@ -1,11 +1,17 @@
+"use client";
+import { useState } from "react";
 import { Machine } from "@/types";
+import MachineDialog from "./MachineDialog";
 import { FiCpu, FiEdit2 } from "react-icons/fi";
 
 type PropsType = {
   machines: Machine[];
+  onSaved: (machine: Machine) => void;
 };
 
-const MachineTable = ({ machines }: PropsType) => {
+const MachineTable = ({ machines, onSaved }: PropsType) => {
+  const [editing, setEditing] = useState<Machine | null>(null);
+
   if (machines.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-slate-200 px-4 py-14 text-center">
@@ -28,6 +34,12 @@ const MachineTable = ({ machines }: PropsType) => {
             >
               機器名
             </th>
+            <th
+              scope="col"
+              className="whitespace-nowrap px-3 py-3 text-right text-xs font-semibold tracking-wider text-slate-500"
+            >
+              ボーダー
+            </th>
             <th scope="col" className="relative px-5 py-3">
               <span className="sr-only">編集</span>
             </th>
@@ -49,8 +61,16 @@ const MachineTable = ({ machines }: PropsType) => {
                   </span>
                 </div>
               </td>
+              <td className="whitespace-nowrap px-3 py-3.5 text-right tabular-nums">
+                {machine.border ?? <span className="text-slate-400">未設定</span>}
+              </td>
               <td className="px-5 py-3.5 text-right">
-                <button className="btn btn-ghost btn-sm">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  aria-label={`${machine.name}を編集`}
+                  onClick={() => setEditing(machine)}
+                >
                   <FiEdit2 className="h-3.5 w-3.5" />
                   編集
                 </button>
@@ -59,6 +79,14 @@ const MachineTable = ({ machines }: PropsType) => {
           ))}
         </tbody>
       </table>
+      {editing && (
+        <MachineDialog
+          key={editing.id}
+          machine={editing}
+          onSaved={onSaved}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 };

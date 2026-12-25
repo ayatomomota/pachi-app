@@ -2,6 +2,7 @@
 import { startTransition } from "react";
 import SubmitButton from "../../ui/SubmitButton";
 import RotationLabel from "./RotationLabel";
+import BorderResult from "./BorderResult";
 import { FiAlertCircle, FiPlus, FiTrendingUp } from "react-icons/fi";
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
   setInputTotal: (value: number | "") => void;
   handleAdd: () => Promise<void>;
   average: number | null;
+  border: number | null; // 選択中の遊戯台のボーダー
   error: string | null;
   isSaving: boolean;
 };
@@ -22,6 +24,7 @@ export default function RotationInput({
   setInputTotal,
   handleAdd,
   average,
+  border,
   error,
   isSaving,
 }: Props) {
@@ -41,6 +44,7 @@ export default function RotationInput({
           </span>
           <span className="text-sm font-medium text-white/75">回</span>
         </p>
+        <BorderResult average={average} border={border} />
       </div>
 
       <div className="space-y-4 p-5">
