@@ -9,6 +9,8 @@ type Props = {
   icon?: React.ReactNode;
   ariaLabel?: string;
   formAction?: () => void;
+  disabled?: boolean;
+  loading?: boolean; // formAction を使わないフォームで、送信中かどうかを渡す
 };
 
 export default function SubmitButton({
@@ -18,13 +20,16 @@ export default function SubmitButton({
   icon,
   ariaLabel,
   formAction,
+  disabled = false,
+  loading = false,
 }: Props) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = status.pending || loading;
 
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       className={`btn ${className}`}
       formAction={formAction}
       aria-label={ariaLabel}
