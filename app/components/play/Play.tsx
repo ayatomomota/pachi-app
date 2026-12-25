@@ -1,23 +1,71 @@
 "use client";
 
 import Link from "next/link";
-import { FiLogIn } from "react-icons/fi";
+import { FiAlertCircle, FiLogIn } from "react-icons/fi";
 import PlayListHeader from "@/app/components/play/PlayListHeader";
 import PlayList from "@/app/components/play/PlayList";
+import PlayDetail from "@/app/components/play/id/PlayDetail";
+import Loading from "@/app/components/common/loading";
+import { useNewPlay } from "@/app/hooks/useNewPlay";
 import { usePlayList } from "@/app/hooks/usePlayList";
-import { PlaySummary } from "@/types";
+import { Machine, PlaySummary } from "@/types";
 
 type Props = {
   userId: string | null;
-  initialPlays: PlaySummary[];
+  serverPlays: PlaySummary[];
+  machines: Machine[];
 };
 
-const Play = ({ userId, initialPlays }: Props) => {
-  const { plays, handleDelete } = usePlayList(initialPlays);
+const Play = ({ userId, serverPlays, machines }: Props) => {
+  const { plays, addPlay, handleDelete } = usePlayList(serverPlays);
+  const { openPlay, isMissing, failed, start, retry } = useNewPlay(userId);
+
+  const handleCreate = () => {
+    const play = start();
+    if (play) addPlay(play);
+  };
+
+  if (openPlay) {
+    return (
+      <PlayDetail
+        key={openPlay.id}
+        play={openPlay}
+        machines={machines}
+        notice={
+          failed && (
+            // 入力中にスクロールしていても見えるよう、ヘッダーの下に固定する
+            <div
+              role="alert"
+              className="sticky top-20 z-40 rounded-xl bg-surface shadow-lg"
+            >
+              <div className="alert-error items-center">
+                <FiAlertCircle className="h-4 w-4 shrink-0" />
+                <span className="flex-1">
+                  記録を作成できませんでした。このままでは入力内容が保存されません。
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm shrink-0"
+                  onClick={retry}
+                >
+                  再試行
+                </button>
+              </div>
+            </div>
+          )
+        }
+      />
+    );
+  }
+  if (isMissing) return <Loading />;
 
   return (
     <div className="page space-y-6">
-      <PlayListHeader userId={userId} plays={plays} />
+      <PlayListHeader
+        userId={userId}
+        plays={plays}
+        handleCreate={handleCreate}
+      />
       {userId ? (
         <PlayList plays={plays} handleDelete={handleDelete} />
       ) : (

@@ -1,6 +1,7 @@
 import { startTransition, useOptimistic, useState } from "react";
 import { Record, Play } from "@/types";
 import { rotationTooSmallMessage } from "@/lib/rotation";
+import { whenPlayCreated } from "../components/play/playCreation";
 
 // 保存中の変更（サーバーの応答を待たずに画面へ反映する）
 type PendingChange =
@@ -75,6 +76,7 @@ export const useRotationData = (
 
     // 新しいレコードをDBに追加（遊戯開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
     // keepalive: 保存中に画面を離れても送信を続ける
+    await whenPlayCreated(playId);
     const res = await fetch("/api/records", {
       method: "POST",
       keepalive: true,

@@ -1,0 +1,39 @@
+"use client";
+import Link from "next/link";
+import { FiChevronLeft } from "react-icons/fi";
+import { Machine, Play } from "@/types";
+import RotationInfo from "./RotationInfo";
+import RotationTable from "./RotationTable";
+
+type Props = {
+  play: Play;
+  machines: Machine[];
+  notice?: React.ReactNode;
+};
+
+// 記録詳細の画面（記録詳細ページと、新しい記録を作成した直後の表示で共通）
+export default function PlayDetail({ play, machines, notice }: Props) {
+  return (
+    <div className="page max-w-3xl space-y-5">
+      <div>
+        <Link
+          href="/play"
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+        >
+          <FiChevronLeft className="h-4 w-4" />
+          遊戯履歴に戻る
+        </Link>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          回転数の記録
+        </h1>
+      </div>
+      {notice}
+      <RotationInfo playId={play.id} initialPlay={play} machines={machines} />
+      <RotationTable
+        playId={play.id}
+        initialPlay={play}
+        initialRecords={play.records}
+      />
+    </div>
+  );
+}

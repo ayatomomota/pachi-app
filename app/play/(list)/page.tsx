@@ -1,6 +1,6 @@
 import Play from "@/app/components/play/Play";
 import { getCurrentUser } from "@/lib/auth";
-import { getPlays } from "../queries";
+import { getMachines, getPlays } from "../queries";
 
 // loading.tsx が記録詳細（/play/[id]）にも適用されないよう (list) に分けている。
 // 読み込み中表示を挟むと React が次の表示を最低 300ms 遅らせるため、詳細への移動では使わない。
@@ -8,7 +8,10 @@ import { getPlays } from "../queries";
 export default async function PlayListPage() {
   const userId = (await getCurrentUser())?.id ?? null;
 
-  const plays = userId ? await getPlays(userId) : [];
+  // 遊戯台は「新しい記録」を押した直後に記録画面を表示するために使う
+  const [plays, machines] = userId
+    ? await Promise.all([getPlays(userId), getMachines()])
+    : [[], []];
 
-  return <Play userId={userId} initialPlays={plays} />;
+  return <Play userId={userId} serverPlays={plays} machines={machines} />;
 }
