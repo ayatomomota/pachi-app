@@ -29,6 +29,8 @@ model Play {
   playDate   DateTime?
   startCount Int?
   average    Float?
+  investment Int?     // 投資（円。未入力なら null）
+  payout     Int?     // 回収（円。未入力なら null）
   userId     String
   machineId  String?
   machine    Machine? @relation(fields: [machineId], references: [id])

@@ -8,6 +8,8 @@ export type Play = {
   playDate: Date | null; // playDate can be null
   average: number | null; // average can be null
   startCount: number | null; // startCount can be null
+  investment: number | null; // 投資（円）
+  payout: number | null; // 回収（円）
   machine: Machine | null; // machine can be null
   records: Record[]; // Added records
 };

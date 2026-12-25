@@ -9,6 +9,7 @@ type Props = {
   initialPlay: Play;
   initialRecords: Record[];
   border: number | null;
+  children?: React.ReactNode; // 入力欄と記録一覧の間に表示する内容
 };
 
 export default function RotationTable({
@@ -16,6 +17,7 @@ export default function RotationTable({
   initialPlay,
   initialRecords,
   border,
+  children,
 }: Props) {
   const {
     records,
@@ -44,6 +46,7 @@ export default function RotationTable({
         error={error}
         isSaving={isSaving}
       />
+      {children}
       <RotationDisplay
         isLoadingRecords={isLoadingRecords}
         records={records}

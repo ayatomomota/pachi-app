@@ -1,6 +1,7 @@
 "use client";
 import { FiPlus } from "react-icons/fi";
 import { PlaySummary } from "@/types";
+import { formatSigned, sumBalance } from "@/lib/balance";
 
 type Props = {
   userId: string | null;
@@ -16,6 +17,7 @@ export default function PlayListHeader({
   const averages = plays
     .map((p) => p.average)
     .filter((a): a is number => typeof a === "number" && a > 0);
+  const { balance, count: balanceCount } = sumBalance(plays);
   const overallAverage =
     averages.length > 0
       ? (averages.reduce((sum, a) => sum + a, 0) / averages.length).toFixed(1)
@@ -56,6 +58,21 @@ export default function PlayListHeader({
               <span className="ml-1 text-sm font-medium text-slate-400">回</span>
             </p>
           </div>
+          {balance !== null && (
+            <div className="card col-span-2 flex items-baseline justify-between gap-3 px-5 py-4">
+              <p className="text-xs font-medium text-slate-500">
+                収支合計（{balanceCount}件）
+              </p>
+              <p
+                className={`text-2xl font-bold tabular-nums ${
+                  balance < 0 ? "text-rose-600" : "text-slate-900"
+                }`}
+              >
+                {formatSigned(balance)}
+                <span className="ml-1 text-sm font-medium text-slate-400">円</span>
+              </p>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
+import { isValidYen } from "@/lib/balance";
 import { NextResponse } from "next/server";
 
 type Params = { params: Promise<{ id: string }> };
@@ -29,6 +30,8 @@ const pickUpdatableFields = (body: Record<string, unknown>) => {
     playDate?: Date | null;
     startCount?: number | null;
     average?: number | null;
+    investment?: number | null;
+    payout?: number | null;
   } = {};
 
   if ("machineId" in body) {
@@ -54,6 +57,12 @@ const pickUpdatableFields = (body: Record<string, unknown>) => {
   if ("average" in body) {
     if (!isNullableNumber(body.average)) return null;
     data.average = body.average;
+  }
+  for (const key of ["investment", "payout"] as const) {
+    if (!(key in body)) continue;
+    const v = body[key];
+    if (!isValidYen(v)) return null;
+    data[key] = v;
   }
   return data;
 };
