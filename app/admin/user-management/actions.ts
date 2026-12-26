@@ -28,6 +28,7 @@ export const getUsers = async () => {
           email: true,
           createdDate: true,
           role: true,
+          iconUpdatedAt: true,
           _count: { select: { plays: true } },
         },
         orderBy: {

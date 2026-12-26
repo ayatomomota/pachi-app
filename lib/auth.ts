@@ -9,11 +9,11 @@ export type CurrentUser = {
   email?: string;
 };
 
-// DB 上のロールとプレイヤー名（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
+// DB 上のロール、プレイヤー名、アイコン（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
 export const getProfile = cache(async (userId: string) =>
   prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true, name: true },
+    select: { role: true, name: true, iconUpdatedAt: true },
   })
 );
 

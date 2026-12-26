@@ -10,7 +10,7 @@ import {
   FiTrash2,
   FiUserPlus,
 } from "react-icons/fi";
-import { initialOf } from "@/lib/playerName";
+import Avatar from "../../common/Avatar";
 import { updateUserRole } from "@/app/admin/user-management/userActions";
 import UserDialog from "./UserDialog";
 
@@ -20,6 +20,7 @@ type User = {
   id: string;
   name: string | null;
   email: string | null;
+  iconUpdatedAt: Date | null;
   createdDate: Date;
   playCount: number;
   role: "USER" | "ADMIN";
@@ -133,9 +134,7 @@ const UserManagement = ({ users }: PropsType) => {
               >
                 <td className="px-5 py-3.5">
                   <div className="flex max-w-xs items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
-                      {initialOf(user.name, user.email)}
-                    </span>
+                    <Avatar user={user} className="h-8 w-8 rounded-full text-xs" />
                     <div className="min-w-0">
                       <p className="truncate font-medium text-slate-900">
                         {user.name ?? user.email}

@@ -35,6 +35,8 @@ export default async function MyPage({ searchParams }: Props) {
         アカウント
       </h2>
       <ProfileCard
+        id={currentUser.id}
+        iconUpdatedAt={user?.iconUpdatedAt ?? null}
         name={user?.name ?? null}
         email={currentUser.email ?? user?.email ?? ""}
         createdDate={user?.createdDate ?? null}

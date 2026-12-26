@@ -8,10 +8,13 @@ import { FiActivity } from "react-icons/fi";
 const Header = async () => {
   // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
   const currentUser = await getCurrentUser();
+  const profile = currentUser && (await getProfile(currentUser.id));
   const user = currentUser
     ? {
+        id: currentUser.id,
         email: currentUser.email,
-        name: (await getProfile(currentUser.id))?.name,
+        name: profile?.name,
+        iconUpdatedAt: profile?.iconUpdatedAt,
         isAdmin: await isAdmin(currentUser),
       }
     : null;
