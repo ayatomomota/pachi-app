@@ -5,10 +5,15 @@ import PlayListItem from "./PlayListItem";
 
 type Props = {
   plays: PlaySummary[];
+  hasOthers: boolean; // 絞り込みで隠れている記録があるか
   handleDelete: (playId: string) => void;
 };
 
-export default function PlayList({ plays, handleDelete }: Props) {
+export default function PlayList({
+  plays,
+  hasOthers,
+  handleDelete,
+}: Props) {
   if (plays.length === 0) {
     return (
       <div className="card flex flex-col items-center gap-3 border-2 border-dashed border-slate-200 px-6 py-14 text-center shadow-none ring-0">
@@ -16,10 +21,14 @@ export default function PlayList({ plays, handleDelete }: Props) {
           <FiInbox className="h-6 w-6" />
         </span>
         <p className="text-sm font-medium text-slate-600">
-          まだ遊技記録がありません
+          {hasOthers
+            ? "条件に合う記録がありません"
+            : "まだ遊技記録がありません"}
         </p>
         <p className="text-xs text-slate-400">
-          「新しい記録」から最初の記録を作成しましょう。
+          {hasOthers
+            ? "月か遊技台の条件を変えてください。"
+            : "「新しい記録」から最初の記録を作成しましょう。"}
         </p>
       </div>
     );

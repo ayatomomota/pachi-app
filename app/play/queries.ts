@@ -1,11 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
-// ユーザーの遊技記録一覧を取得する（サーバー専用）
+// ユーザーの遊技記録一覧を取得する（サーバー専用。並び順は画面側で決める）
 export const getPlays = async (userId: string) => {
   return prisma.play.findMany({
     where: { userId },
     include: { machine: true },
-    orderBy: { createdDate: "asc" },
   });
 };
 

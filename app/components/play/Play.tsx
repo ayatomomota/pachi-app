@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { FiAlertCircle, FiLogIn } from "react-icons/fi";
 import PlayListHeader from "@/app/components/play/PlayListHeader";
+import PlayFilterBar from "@/app/components/play/PlayFilterBar";
 import PlayList from "@/app/components/play/PlayList";
 import PlayDetail from "@/app/components/play/id/PlayDetail";
 import Loading from "@/app/components/common/loading";
 import { useNewPlay } from "@/app/hooks/useNewPlay";
+import { usePlayFilter } from "@/app/hooks/usePlayFilter";
 import { usePlayList } from "@/app/hooks/usePlayList";
 import { Machine, PlaySummary } from "@/types";
 
@@ -18,6 +20,10 @@ type Props = {
 
 const Play = ({ userId, serverPlays, machines }: Props) => {
   const { plays, addPlay, handleDelete } = usePlayList(serverPlays);
+  const { options, filter, setFilter, filteredPlays } = usePlayFilter(
+    userId,
+    plays
+  );
   const { openPlay, isMissing, failed, start, retry } = useNewPlay(userId);
 
   const handleCreate = () => {
@@ -63,11 +69,24 @@ const Play = ({ userId, serverPlays, machines }: Props) => {
     <div className="page space-y-6">
       <PlayListHeader
         userId={userId}
-        plays={plays}
+        plays={filteredPlays}
         handleCreate={handleCreate}
       />
+      {plays.length > 0 && (
+        <PlayFilterBar
+          options={options}
+          filter={filter}
+          setFilter={setFilter}
+          shownCount={filteredPlays.length}
+          totalCount={plays.length}
+        />
+      )}
       {userId ? (
-        <PlayList plays={plays} handleDelete={handleDelete} />
+        <PlayList
+          plays={filteredPlays}
+          hasOthers={plays.length > filteredPlays.length}
+          handleDelete={handleDelete}
+        />
       ) : (
         <div className="card flex flex-col items-center gap-4 px-6 py-14 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:text-indigo-400">

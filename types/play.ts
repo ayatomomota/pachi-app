@@ -5,6 +5,7 @@ export type Play = {
   id: string;
   userId: string; // Added userId
   machineId: string | null; // machineId can be null if no machine is selected
+  createdDate: Date;
   playDate: Date | null; // playDate can be null
   average: number | null; // average can be null
   startCount: number | null; // startCount can be null
