@@ -1,11 +1,15 @@
 import { startTransition, useOptimistic, useState } from "react";
 import { Record, Play } from "@/types";
-import { rotationTooSmallMessage } from "@/lib/rotation";
+import {
+  isValidRestart,
+  restartInvalidMessage,
+  rotationTooSmallMessage,
+} from "@/lib/rotation";
 import { whenPlayCreated } from "../components/play/playCreation";
 
 // 保存中の変更（サーバーの応答を待たずに画面へ反映する）
 type PendingChange =
-  | { type: "add"; record: Record }
+  | { type: "add"; record: Record; savedCount: number } // savedCount: 追加する前の件数
   | { type: "delete"; recordId: string };
 
 // 保存中の記録に付ける仮の ID
@@ -16,19 +20,18 @@ const applyChange = (records: Record[], change: PendingChange) => {
     return records.filter((r) => r.id !== change.recordId);
   }
   // 保存が済んで本物の記録が入っていれば、仮の記録は重ねない
-  const last = records[records.length - 1];
-  return last && last.total >= change.record.total
+  return records.length > change.savedCount
     ? records
     : [...records, change.record];
 };
 
 // 平均回転数（小数第2位まで。サーバーの計算と同じ）
-const averageOf = (records: Record[]) =>
-  records.length === 0
-    ? 0
-    : Math.round(
-        (records.reduce((sum, r) => sum + r.diff, 0) / records.length) * 100
-      ) / 100;
+const averageOf = (records: Record[]) => {
+  const diffs = records.flatMap((r) => r.diff ?? []); // 大当たり後の再開は含めない
+  if (diffs.length === 0) return 0;
+  const sum = diffs.reduce((total, diff) => total + diff, 0);
+  return Math.round((sum / diffs.length) * 100) / 100;
+};
 
 // RotationTableコンポーネントのロジックを管理するカスタムフック
 export const useRotationData = (
@@ -49,41 +52,32 @@ export const useRotationData = (
   const [shownRecords, applyPending] = useOptimistic(records, applyChange);
   const [isSaving, setIsSaving] = useOptimistic(false);
 
-  // レコードを追加するハンドラ
-  const handleAdd = async () => {
-    setError(null); // エラーをリセット
-    // 入力値のバリデーション
-    if (startCount === null || inputTotal === "") {
-      setError("遊技開始回転数と累計回転数を入力してください");
-      return;
-    }
+  const last = records.at(-1);
+  const prevTotal = last?.total ?? startCount; // 次の回転数を計算する起点
 
-    // 累計回転数は前回（最初の記録では遊技開始回転数）より大きい必要がある
-    const prevTotal =
-      records.length === 0 ? startCount : records[records.length - 1].total;
-    if (inputTotal <= prevTotal) {
-      setError(rotationTooSmallMessage(prevTotal, records.length > 0));
-      return;
-    }
-
-    // 応答を待たずに画面へ反映する
-    const total = Math.trunc(inputTotal);
+  // 応答を待たずに画面へ反映してから、記録を DB に追加する。成功したかどうかを返す
+  // （遊技開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
+  const saveRecord = async (total: number, diff: number | null) => {
     setIsSaving(true);
     applyPending({
       type: "add",
-      record: { id: PENDING_ID, total, diff: total - prevTotal, playId },
+      record: { id: PENDING_ID, total, diff, playId },
+      savedCount: records.length,
     });
 
-    // 新しいレコードをDBに追加（遊技開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
     // keepalive: 保存中に画面を離れても送信を続ける
     await whenPlayCreated(playId);
     const res = await fetch("/api/records", {
       method: "POST",
       keepalive: true,
       body: JSON.stringify({
-        totalRotation: Number(inputTotal),
-        playId: playId,
-        startCount: play.startCount !== startCount ? startCount : undefined,
+        totalRotation: total,
+        playId,
+        restart: diff === null ? true : undefined,
+        startCount:
+          startCount !== null && play.startCount !== startCount
+            ? startCount
+            : undefined,
       }),
     }).catch(() => null);
 
@@ -94,7 +88,7 @@ export const useRotationData = (
           ? await res.text()
           : "保存に失敗しました。もう一度お試しください。";
       startTransition(() => setError(message));
-      return;
+      return false;
     }
 
     const { record, average: newAverage } = await res.json();
@@ -104,6 +98,40 @@ export const useRotationData = (
       setInputTotal((current) => (current === inputTotal ? "" : current)); // 保存中に次の値が入力されていなければクリア
       setAverage(newAverage); // 平均回転数を更新
     });
+    return true;
+  };
+
+  // レコードを追加するハンドラ
+  const handleAdd = async () => {
+    setError(null); // エラーをリセット
+    // 入力値のバリデーション
+    if (prevTotal === null || inputTotal === "") {
+      setError(
+        prevTotal === null
+          ? "遊技開始回転数と累計回転数を入力してください"
+          : "累計回転数を入力してください"
+      );
+      return;
+    }
+
+    // 累計回転数は起点（前回、大当たり後、遊技開始時の回転数）より大きい必要がある
+    if (inputTotal <= prevTotal) {
+      setError(rotationTooSmallMessage(prevTotal, last));
+      return;
+    }
+
+    const total = Math.trunc(inputTotal);
+    await saveRecord(total, total - prevTotal);
+  };
+
+  // 大当たり後の回転数から記録を続けるハンドラ
+  const handleRestart = async (total: number | "") => {
+    setError(null);
+    if (!isValidRestart(total)) {
+      setError(restartInvalidMessage);
+      return false;
+    }
+    return saveRecord(total, null);
   };
 
   // 指定したレコードを削除するハンドラ
@@ -152,6 +180,7 @@ export const useRotationData = (
     error, // エラーメッセージ
     isLoadingRecords, // レコードがロード中かどうかの状態
     handleAdd, // レコード追加ハンドラ
+    handleRestart, // 大当たり後の再開ハンドラ
     handleDeleteLast, // 一番下のレコード削除ハンドラ
   };
 };

@@ -46,7 +46,7 @@
 - `id`: String (cuid形式の主キー)
 - `createdAt`: DateTime (作成日, デフォルトは現在時刻)
 - `total`: Int (累計回転数)
-- `diff`: Int (今回の回転数（差分）)
+- `diff`: Int? (今回の回転数（差分）。nullなら大当たり後の再開を表し、`total`がその回転数。平均や記録件数の計算には含めない)
 - `playId`: String (Playへの外部キー)
 - `play`: Play (@relationによるPlayモデルへのリンク, Play削除時にRecordもカスケード削除)
 
@@ -94,7 +94,7 @@
 - **説明**: 指定されたプレイIDに関連する全ての記録（回転数データなど）を取得します。
 - **メソッド**: `POST`
 - **リクエストボディ**: `{ totalRotation: number, playId: string, startCount?: number }`
-- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`は直前の記録の累計回転数（最初の記録では`startCount`）より大きい必要があり、満たさない場合は400を返します。その差を`diff`（今回の回転数）として保存します。`startCount`を渡すと遊技開始回転数も更新します。平均回転数も同時に計算・保存し、`{ record, average }`を返します。
+- **説明**: 指定されたプレイに新しい記録を作成します。`totalRotation`は直前の記録の累計回転数（最初の記録では`startCount`）より大きい必要があり、満たさない場合は400を返します。その差を`diff`（今回の回転数）として保存します。`startCount`を渡すと遊技開始回転数も更新します。`restart: true`を渡すと、`totalRotation`（0〜99,999の整数）を大当たり後の回転数として保存し、次の記録はその値との差で計算します。平均回転数も同時に計算・保存し、`{ record, average }`を返します。
 - **メソッド**: `DELETE`
 - **リクエストボディ**: `{ recordId: string }`
 - **説明**: 指定されたIDの記録を削除し、平均回転数を計算し直して`{ average }`を返します。

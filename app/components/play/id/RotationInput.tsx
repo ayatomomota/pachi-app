@@ -3,7 +3,10 @@ import { startTransition } from "react";
 import SubmitButton from "../../ui/SubmitButton";
 import RotationLabel from "./RotationLabel";
 import BorderResult from "./BorderResult";
+import RestartForm from "./RestartForm";
 import { FiAlertCircle, FiPlus, FiTrendingUp } from "react-icons/fi";
+import { Record } from "@/types";
+import { baseLabel } from "@/lib/rotation";
 
 type Props = {
   startCount: number | null;
@@ -11,6 +14,8 @@ type Props = {
   inputTotal: number | "";
   setInputTotal: (value: number | "") => void;
   handleAdd: () => Promise<void>;
+  handleRestart: (total: number | "") => Promise<boolean>;
+  lastRecord: Record | undefined;
   average: number | null;
   border: number | null; // 選択中の遊技台のボーダー
   error: string | null;
@@ -23,6 +28,8 @@ export default function RotationInput({
   inputTotal,
   setInputTotal,
   handleAdd,
+  handleRestart,
+  lastRecord,
   average,
   border,
   error,
@@ -98,8 +105,18 @@ export default function RotationInput({
                 loading={isSaving}
               />
             </form>
+            {lastRecord && (
+              <p className="mt-1.5 text-xs text-slate-500">
+                {baseLabel(lastRecord)}：
+                <span className="font-semibold tabular-nums text-slate-700">
+                  {lastRecord.total.toLocaleString()}
+                </span>{" "}
+                回
+              </p>
+            )}
           </RotationLabel>
         </div>
+        <RestartForm handleRestart={handleRestart} isSaving={isSaving} />
       </div>
     </div>
   );

@@ -1,9 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
-import { rotationTooSmallMessage } from "@/lib/rotation";
+import {
+  isValidRestart,
+  restartInvalidMessage,
+  rotationTooSmallMessage,
+} from "@/lib/rotation";
 import type { Prisma } from "@prisma/client";
 
 // 平均回転数を記録から計算し直して保存する（DB との往復を 1 回で済ませる）
+// 大当たり後の再開は diff が null なので、AVG の対象にならない
 const refreshAverage = async (tx: Prisma.TransactionClient, playId: string) => {
   const rows = await tx.$queryRaw<{ average: number }[]>`
     UPDATE "Play" SET average = (
@@ -34,9 +39,17 @@ export async function POST(req: Request) {
   const { user, error } = await authorizeApi();
   if (error) return error;
 
-  const { totalRotation, playId, startCount } = await req
+  const { totalRotation, playId, startCount, restart } = await req
     .json()
     .catch(() => ({}));
+
+  // restart なら、大当たり後の回転数を次の記録の起点として保存する
+  if (restart !== undefined && typeof restart !== "boolean") {
+    return new Response("入力内容が不正です。", { status: 400 });
+  }
+  if (restart && !isValidRestart(totalRotation)) {
+    return new Response(restartInvalidMessage, { status: 400 });
+  }
 
   const total = Math.trunc(Number(totalRotation));
   if (totalRotation === "" || totalRotation == null || !Number.isFinite(total) || total < 0) {
@@ -57,7 +70,7 @@ export async function POST(req: Request) {
     select: {
       startCount: true,
       records: {
-        select: { total: true },
+        select: { total: true, diff: true },
         orderBy: { createdAt: "desc" },
         take: 1,
       },
@@ -68,14 +81,17 @@ export async function POST(req: Request) {
   }
 
   // 最初の記録は遊技開始回転数と比較する
-  const prev = play.records[0]?.total ?? startCount ?? play.startCount;
-  if (prev === null) {
-    return new Response("遊技開始回転数を入力してください。", { status: 400 });
-  }
-  if (total <= prev) {
-    return new Response(rotationTooSmallMessage(prev, play.records.length > 0), {
-      status: 400,
-    });
+  const last = play.records.at(0);
+  const prev = last?.total ?? startCount ?? play.startCount;
+  let diff: number | null = null;
+  if (!restart) {
+    if (prev === null) {
+      return new Response("遊技開始回転数を入力してください。", { status: 400 });
+    }
+    if (total <= prev) {
+      return new Response(rotationTooSmallMessage(prev, last), { status: 400 });
+    }
+    diff = total - prev;
   }
 
   const result = await prisma.$transaction(async (tx) => {
@@ -87,8 +103,8 @@ export async function POST(req: Request) {
     }
     const record = await tx.record.create({
       data: {
-        total, // 累計回転数
-        diff: total - prev, // 当該回転数
+        total, // 累計回転数（再開なら大当たり後の回転数）
+        diff, // 当該回転数（再開なら null）
         playId,
       },
     });

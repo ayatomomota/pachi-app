@@ -30,6 +30,7 @@ export default function RotationTable({
     error,
     isLoadingRecords,
     handleAdd,
+    handleRestart,
     handleDeleteLast,
   } = useRotationData(playId, initialPlay, initialRecords);
 
@@ -41,6 +42,8 @@ export default function RotationTable({
         inputTotal={inputTotal}
         setInputTotal={setInputTotal}
         handleAdd={handleAdd}
+        handleRestart={handleRestart}
+        lastRecord={records.at(-1)}
         average={average}
         border={border}
         error={error}

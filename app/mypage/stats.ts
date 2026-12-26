@@ -42,7 +42,9 @@ export type PlayStat = Money & {
 };
 
 const toPlayStat = (p: RawPlay): PlayStat => {
-  const diffSum = p.records.reduce((sum, r) => sum + r.diff, 0);
+  // 大当たり後の再開（diff が null）は回転数の記録に含めない
+  const diffs = p.records.flatMap((r) => r.diff ?? []);
+  const diffSum = diffs.reduce((sum, diff) => sum + diff, 0);
   return {
     id: p.id,
     machineId: p.machineId,
@@ -51,9 +53,9 @@ const toPlayStat = (p: RawPlay): PlayStat => {
     date: p.playDate ?? p.createdDate,
     hasPlayDate: p.playDate !== null,
     machineName: p.machine?.name ?? null,
-    recordCount: p.records.length,
+    recordCount: diffs.length,
     diffSum,
-    average: p.records.length > 0 ? round(diffSum / p.records.length) : null,
+    average: diffs.length > 0 ? round(diffSum / diffs.length) : null,
   };
 };
 
