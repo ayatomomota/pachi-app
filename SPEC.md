@@ -141,6 +141,12 @@
     - `Play.tsx`, `PlayList.tsx`, `PlayListItem.tsx`, `RotationDisplay.tsx`, `RotationInfo.tsx`, `RotationInput.tsx`, `RotationTable.tsx`
 - `app/components/ui/SubmitButton.tsx`: 汎用的な送信ボタン。
 
+## ホーム画面アプリ
+- `app/manifest.ts` と `app/apple-icon.png`、`public/icons/` により、ホーム画面に追加するとアドレスバーのない全画面で開きます。開始画面は `/play` です。
+- マニフェストはログインなしで読み込まれるため、`middleware.ts` の対象から外しています。
+- `next.config.ts` の `htmlLimitedBots` で、メタ情報を必ず `<head>` に出力します（`<body>` に入るとマニフェストが認識されません）。
+- オフラインでの利用には対応していません。
+
 ## 認証フロー
 Supabaseを通じてユーザー認証が行われます。ログイン、サインアップ、ログアウトの機能が提供されています。`lib/supabase/`配下にクライアント・サーバーサイドのSupabaseクライアント設定が含まれます。
 

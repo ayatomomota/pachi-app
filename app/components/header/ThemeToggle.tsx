@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FiMonitor, FiMoon, FiSun } from "react-icons/fi";
+import { THEME_COLORS } from "@/lib/theme";
 
 type Theme = "system" | "light" | "dark";
 
@@ -19,6 +20,9 @@ const prefersDark = () =>
 const applyTheme = (theme: Theme) => {
   const dark = theme === "dark" || (theme === "system" && prefersDark());
   document.documentElement.classList.toggle("dark", dark);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", dark ? THEME_COLORS.dark : THEME_COLORS.light);
 };
 
 const readTheme = (): Theme => {

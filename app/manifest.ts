@@ -1,0 +1,28 @@
+import type { MetadataRoute } from "next";
+
+// ホーム画面に追加したとき、アドレスバーのない全画面のアプリとして開くための設定
+export default function manifest(): MetadataRoute.Manifest {
+  const icon = { type: "image/png", purpose: "any" } as const;
+  return {
+    id: "/",
+    name: "パチンコ記録",
+    short_name: "パチンコ記録",
+    description: "パチンコの回転数と収支を記録するアプリです。",
+    lang: "ja",
+    start_url: "/play",
+    scope: "/",
+    display: "standalone",
+    background_color: "#f6f7fb",
+    theme_color: "#f6f7fb",
+    icons: [
+      { ...icon, src: "/icons/icon-192.png", sizes: "192x192" },
+      { ...icon, src: "/icons/icon-512.png", sizes: "512x512" },
+      {
+        ...icon,
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        purpose: "maskable",
+      },
+    ],
+  };
+}
