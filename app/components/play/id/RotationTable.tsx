@@ -1,16 +1,17 @@
 "use client";
 import { useRotationData } from "../../../hooks/useRotationData";
 import AverageCard from "./AverageCard";
+import BalanceCard from "./BalanceCard";
 import RotationInput from "./RotationInput";
 import RotationDisplay from "./RotationDisplay";
 import { Play, Record } from "@/types";
+import { isRestart } from "@/lib/rotation";
 
 type Props = {
   playId: string;
   initialPlay: Play;
   initialRecords: Record[];
   border: number | null;
-  children?: React.ReactNode; // 入力欄と記録一覧の下に表示する内容
 };
 
 export default function RotationTable({
@@ -18,7 +19,6 @@ export default function RotationTable({
   initialPlay,
   initialRecords,
   border,
-  children,
 }: Props) {
   const {
     records,
@@ -58,7 +58,10 @@ export default function RotationTable({
           handleDeleteLast={handleDeleteLast}
         />
       </div>
-      {children}
+      <BalanceCard
+        play={initialPlay}
+        addedCount={records.filter((r) => !isRestart(r)).length}
+      />
     </div>
   );
 }

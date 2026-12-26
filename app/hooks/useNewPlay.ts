@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Play } from "@/types";
+import { Play, Store } from "@/types";
 import { todayAsPlayDate } from "@/lib/date";
 import {
   createPlay,
@@ -44,12 +44,13 @@ export const useNewPlay = (userId: string | null) => {
     if (isMissing) window.location.reload();
   }, [isMissing]);
 
-  const create = async (id: string) => {
+  const create = async ({ id, storeId }: Play) => {
     setFailed(false);
-    if (!(await createPlay(id))) setFailed(true);
+    if (!(await createPlay(id, storeId))) setFailed(true);
   };
 
-  const start = (): Play | null => {
+  // store: 最初から選んでおく店舗
+  const start = (store: Store | null): Play | null => {
     if (!userId || starting.current) return null;
     starting.current = true;
     const play: Play = {
@@ -62,15 +63,15 @@ export const useNewPlay = (userId: string | null) => {
       startCount: null,
       investment: null,
       payout: null,
-      storeId: null,
-      store: null,
+      storeId: store?.id ?? null,
+      store,
       seatNumber: null,
       machine: null,
       records: [],
     };
     setNewPlay(play);
     window.history.pushState(null, "", `/play/${play.id}`);
-    void create(play.id);
+    void create(play);
     return play;
   };
 
@@ -79,6 +80,6 @@ export const useNewPlay = (userId: string | null) => {
     isMissing,
     failed,
     start,
-    retry: () => newPlay && create(newPlay.id),
+    retry: () => newPlay && create(newPlay),
   };
 };

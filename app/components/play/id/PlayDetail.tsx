@@ -3,7 +3,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { FiChevronLeft } from "react-icons/fi";
 import { Machine, Play, Store } from "@/types";
-import BalanceCard from "./BalanceCard";
 import RotationInfo from "./RotationInfo";
 import RotationTable from "./RotationTable";
 
@@ -47,9 +46,7 @@ export default function PlayDetail({ play, machines, stores, notice }: Props) {
         initialPlay={play}
         initialRecords={play.records}
         border={border}
-      >
-        <BalanceCard play={play} />
-      </RotationTable>
+      />
     </div>
   );
 }

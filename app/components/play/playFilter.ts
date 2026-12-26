@@ -1,5 +1,5 @@
-import { PlaySummary } from "@/types";
-import { jstDateKey } from "@/lib/date";
+import { PlaySummary, Store } from "@/types";
+import { jstDateKey, todayAsPlayDate } from "@/lib/date";
 
 // 遊技履歴の並び順と絞り込み。空文字は「すべて」を表す
 export type PlayFilter = { month: string; machineId: string; storeId: string };
@@ -17,6 +17,7 @@ const dateKey = (play: PlaySummary) =>
     : jstDateKey(new Date(play.createdDate).getTime());
 
 const monthKey = (play: PlaySummary) => dateKey(play).slice(0, 7);
+
 // 遊技日の新しい順。同じ日なら後から作成した記録を上にする
 export const sortPlays = <T extends PlaySummary>(plays: T[]): T[] =>
   [...plays].sort(
@@ -24,6 +25,14 @@ export const sortPlays = <T extends PlaySummary>(plays: T[]): T[] =>
       dateKey(b).localeCompare(dateKey(a)) ||
       new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
   );
+
+// 今日の記録のうち、最後に作成した記録の店舗（店舗が未設定の記録は飛ばす）
+export const latestStoreOfToday = (plays: PlaySummary[]): Store | null => {
+  const today = todayAsPlayDate().toISOString().slice(0, 10);
+  return (
+    sortPlays(plays).find((p) => dateKey(p) === today && p.store)?.store ?? null
+  );
+};
 
 type Item = { id: string; name: string };
 

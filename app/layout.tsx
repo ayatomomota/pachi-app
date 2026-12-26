@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/header/Header";
 import Footer from "./components/common/Footer";
+import { THEME_COLORS } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,8 +15,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// 描画前にテーマを適用して、読み込み時の白いちらつきを防ぐ
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+// 描画前にテーマを適用して、読み込み時の白いちらつきを防ぐ。
+// 画面上部（時計などの部分）の色も合わせる。React が管理すると画面の移動で元に戻るため、ここで作る
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var m=document.createElement("meta");m.name="theme-color";m.content=d?"${THEME_COLORS.dark}":"${THEME_COLORS.light}";document.head.appendChild(m)}catch(e){}})()`;
 
 // iOS の Chrome は自動入力のため、フォームや入力欄に目印の属性を足す。
 // 開発中はこれが表示の食い違いとしてエラーになるので、足されたら取り除く（本番には含めない）
@@ -24,6 +26,8 @@ const devScript = `new MutationObserver(function(records){records.forEach(functi
 export const metadata: Metadata = {
   title: "パチンコ記録",
   description: "パチンコ記録用アプリです。",
+  appleWebApp: { title: "パチンコ記録", statusBarStyle: "default" },
+  formatDetection: { telephone: false }, // iOS が回転数や金額を電話番号とみなすのを防ぐ
 };
 
 export default function RootLayout({

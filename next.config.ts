@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_COMMIT_SHA: commitSha,
     NEXT_PUBLIC_BUILD_DATE: new Date().toISOString(),
   },
+  // metadata を後から送らず、必ず <head> に出力する。
+  // <body> に入るとブラウザが manifest を認識せず、ホーム画面のアプリとして開けない
+  htmlLimitedBots: /.*/,
   // リリースノートページが実行時に読む CHANGELOG.md をデプロイ成果物に含める
   outputFileTracingIncludes: {
     "/release-notes": ["./CHANGELOG.md"],

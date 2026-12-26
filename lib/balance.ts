@@ -1,5 +1,8 @@
 export const YEN_MAX = 10_000_000;
 
+// 「追加」1回分の投資額（円）。平均回転数とボーダーも、この金額あたりで計算している
+export const YEN_PER_RECORD = 1_000;
+
 // 投資・回収として保存できる値か（未入力は null。画面と API で共通）
 export const isValidYen = (value: unknown): value is number | null =>
   value === null ||

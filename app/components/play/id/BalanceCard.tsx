@@ -1,12 +1,18 @@
 "use client";
 import { useId } from "react";
-import { FiAlertCircle, FiCheck } from "react-icons/fi";
+import { FiAlertCircle, FiCheck, FiEdit3 } from "react-icons/fi";
 import { useBalance } from "@/app/hooks/useBalance";
-import { balanceOf, formatSigned, isPending } from "@/lib/balance";
+import {
+  balanceOf,
+  formatSigned,
+  isPending,
+  YEN_PER_RECORD,
+} from "@/lib/balance";
 import { Play } from "@/types";
 
 type Props = {
   play: Play;
+  addedCount: number; // 「追加」した件数（大当たり後の再開は含めない）
 };
 
 const FIELDS = [
@@ -15,13 +21,16 @@ const FIELDS = [
 ] as const;
 
 // 投資と回収を入力し、収支を表示する（入力内容は自動で保存する）
-export default function BalanceCard({ play }: Props) {
+export default function BalanceCard({ play, addedCount }: Props) {
   const id = useId();
-  const { texts, errors, money, status, change, blur, retry } = useBalance(
+  const { texts, errors, money, status, change, fill, blur, retry } = useBalance(
     play.id,
     play
   );
   const balance = balanceOf(money);
+  // 記録から計算した投資額。すでに同じ金額なら案内しない
+  const recorded = addedCount * YEN_PER_RECORD;
+  const canFill = recorded > 0 && money.investment !== recorded;
 
   return (
     <section className="card card-pad" aria-labelledby={`${id}-title`}>
@@ -88,10 +97,20 @@ export default function BalanceCard({ play }: Props) {
       </div>
 
       <div className="mt-1.5 flex min-h-4 sm:mt-3 items-center justify-between gap-3 text-xs text-slate-500">
-        <p>
-          {balance === null &&
-            "両方の入力で確定します（回収なしは0）"}
-        </p>
+        {canFill ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => fill("investment", recorded)}
+          >
+            <FiEdit3 className="h-3.5 w-3.5" aria-hidden />
+            <span className="tabular-nums">
+              投資に{recorded.toLocaleString("ja-JP")}円を入力（{addedCount}件分）
+            </span>
+          </button>
+        ) : (
+          <p>{balance === null && "両方の入力で確定します（回収なしは0）"}</p>
+        )}
         <p role="status" className="flex shrink-0 items-center gap-1">
           {status === "saving" && "保存中..."}
           {status === "saved" && (

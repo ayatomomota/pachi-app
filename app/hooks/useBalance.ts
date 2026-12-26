@@ -32,6 +32,13 @@ export const useBalance = (
     update({ [field]: value });
   };
 
+  // 計算した金額を入力し、すぐに保存する
+  const fill = (field: Field, value: number) => {
+    setTexts((prev) => ({ ...prev, [field]: toText(value) }));
+    update({ [field]: value });
+    void flush();
+  };
+
   // 入力欄を離れたら桁区切りにそろえ、すぐに保存する
   const blur = (field: Field) => {
     const { value } = parsed[field];
@@ -53,6 +60,7 @@ export const useBalance = (
     },
     status,
     change,
+    fill,
     blur,
     retry: flush,
   };

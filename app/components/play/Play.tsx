@@ -7,6 +7,7 @@ import PlayFilterBar from "@/app/components/play/PlayFilterBar";
 import PlayList from "@/app/components/play/PlayList";
 import PlayDetail from "@/app/components/play/id/PlayDetail";
 import Loading from "@/app/components/common/loading";
+import { latestStoreOfToday } from "@/app/components/play/playFilter";
 import { useNewPlay } from "@/app/hooks/useNewPlay";
 import { usePlayFilter } from "@/app/hooks/usePlayFilter";
 import { usePlayList } from "@/app/hooks/usePlayList";
@@ -28,7 +29,8 @@ const Play = ({ userId, serverPlays, machines, stores }: Props) => {
   const { openPlay, isMissing, failed, start, retry } = useNewPlay(userId);
 
   const handleCreate = () => {
-    const play = start();
+    // 台を移動したときに店舗を選び直さなくて済むよう、今日の最後の記録から引き継ぐ
+    const play = start(latestStoreOfToday(plays));
     if (play) addPlay(play);
   };
 
