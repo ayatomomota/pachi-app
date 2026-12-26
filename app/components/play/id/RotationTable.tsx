@@ -1,5 +1,6 @@
 "use client";
 import { useRotationData } from "../../../hooks/useRotationData";
+import AverageCard from "./AverageCard";
 import RotationInput from "./RotationInput";
 import RotationDisplay from "./RotationDisplay";
 import { Play, Record } from "@/types";
@@ -9,7 +10,7 @@ type Props = {
   initialPlay: Play;
   initialRecords: Record[];
   border: number | null;
-  children?: React.ReactNode; // 入力欄と記録一覧の間に表示する内容
+  children?: React.ReactNode; // 入力欄と記録一覧の下に表示する内容
 };
 
 export default function RotationTable({
@@ -36,26 +37,28 @@ export default function RotationTable({
 
   return (
     <div className="space-y-4">
-      <RotationInput
-        startCount={startCount}
-        setStartCount={setStartCount}
-        inputTotal={inputTotal}
-        setInputTotal={setInputTotal}
-        handleAdd={handleAdd}
-        handleRestart={handleRestart}
-        lastRecord={records.at(-1)}
-        average={average}
-        border={border}
-        error={error}
-        isSaving={isSaving}
-      />
+      <AverageCard average={average} border={border} />
+      {/* 記録を見ながら入力できるよう、スマホでも横に並べる */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <RotationInput
+          startCount={startCount}
+          setStartCount={setStartCount}
+          inputTotal={inputTotal}
+          setInputTotal={setInputTotal}
+          handleAdd={handleAdd}
+          handleRestart={handleRestart}
+          lastRecord={records.at(-1)}
+          error={error}
+          isSaving={isSaving}
+        />
+        <RotationDisplay
+          isLoadingRecords={isLoadingRecords}
+          records={records}
+          isSaving={isSaving}
+          handleDeleteLast={handleDeleteLast}
+        />
+      </div>
       {children}
-      <RotationDisplay
-        isLoadingRecords={isLoadingRecords}
-        records={records}
-        isSaving={isSaving}
-        handleDeleteLast={handleDeleteLast}
-      />
     </div>
   );
 }
