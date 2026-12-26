@@ -15,7 +15,10 @@ export const newPlayId = () =>
   ).join("");
 
 // 遊技記録を作成する。失敗したら false を返し、同じ ID でもう一度呼ぶと再試行する
-export const createPlay = (id: string): Promise<boolean> => {
+export const createPlay = (
+  id: string,
+  storeId: string | null
+): Promise<boolean> => {
   let creation = creations.get(id);
   if (!creation) {
     let done = () => {};
@@ -25,7 +28,7 @@ export const createPlay = (id: string): Promise<boolean> => {
         method: "POST",
         keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, storeId }),
       }).catch(() => null);
       // 未ログインだとログイン画面へ転送されるため、転送された応答は成功とみなさない
       if (!res?.ok || res.redirected) return false;
