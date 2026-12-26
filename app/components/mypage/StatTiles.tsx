@@ -12,7 +12,7 @@ type Tile = {
 export default function StatTiles({ summary }: { summary: Summary }) {
   const tiles: Tile[] = [
     {
-      label: "遊戯回数",
+      label: "遊技回数",
       value: summary.playCount.toLocaleString(),
       unit: "回",
       icon: <FiLayers className="h-4 w-4" />,
@@ -76,7 +76,7 @@ export default function StatTiles({ summary }: { summary: Summary }) {
               <span className="ml-1 text-base font-medium text-white/75">回</span>
             </p>
             <p className="mt-3 truncate text-sm font-medium">
-              {best.machineName ?? "遊戯台 未設定"}
+              {best.machineName ?? "遊技台 未設定"}
             </p>
             <p className="text-xs text-white/75">
               {formatDate(best.date)} ・ 記録 {best.recordCount} 件

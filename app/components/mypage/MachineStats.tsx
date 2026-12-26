@@ -9,7 +9,7 @@ export default function MachineStats({ machines }: { machines: MachineStat[] }) 
   return (
     <section className="card p-5">
       <div className="mb-5">
-        <h2 className="card-title">遊戯台別の平均回転数</h2>
+        <h2 className="card-title">遊技台別の平均回転数</h2>
         <p className="mt-0.5 text-xs text-slate-500">
           平均の高い順{machines.length > LIMIT && `・上位${LIMIT}台`}
         </p>
@@ -17,7 +17,7 @@ export default function MachineStats({ machines }: { machines: MachineStat[] }) 
 
       {shown.length === 0 ? (
         <p className="py-16 text-center text-sm text-slate-400">
-          遊戯台を設定した記録がありません。
+          遊技台を設定した記録がありません。
         </p>
       ) : (
         <ul className="space-y-3.5">
@@ -26,11 +26,11 @@ export default function MachineStats({ machines }: { machines: MachineStat[] }) 
               key={m.name}
               tabIndex={0}
               className="group relative outline-none"
-              aria-label={`${m.name} 平均 ${m.average} 回 ${m.playCount} 回遊戯`}
+              aria-label={`${m.name} 平均 ${m.average} 回 ${m.playCount} 回遊技`}
             >
               <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
                 <span className="truncate font-medium text-slate-700">{m.name}</span>
-                <span className="shrink-0 text-slate-400">{m.playCount}回遊戯</span>
+                <span className="shrink-0 text-slate-400">{m.playCount}回遊技</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="h-3 flex-1">
@@ -45,7 +45,7 @@ export default function MachineStats({ machines }: { machines: MachineStat[] }) 
               </div>
               {/* ツールチップ */}
               <div className="pointer-events-none absolute -top-9 left-0 z-20 hidden w-max tooltip group-hover:block group-focus-visible:block">
-                平均 {m.average} 回 ・ {m.playCount} 回遊戯 ・ 記録 {m.recordCount} 件
+                平均 {m.average} 回 ・ {m.playCount} 回遊技 ・ 記録 {m.recordCount} 件
               </div>
             </li>
           ))}

@@ -40,13 +40,15 @@ export const getDashboardData = async (days = 14) => {
     prisma.play.count(),
     prisma.play.count({ where: { createdDate: { gte: weekAgo } } }),
     // 列は UTC の timestamp なので、比較値も UTC に揃える（DB のタイムゾーン設定に依存させない）
-    // 遊戯の作成または回転数の記録があったユーザーを、その日のアクティブユーザーとする
+    // diff が null の行は大当たり後の再開なので、記録件数には数えない
+    // 遊技の作成または回転数の記録があったユーザーを、その日のアクティブユーザーとする
     prisma.$queryRaw<{ day: string; records: number; activeUsers: number }[]>`
       SELECT to_char(e.at + interval '9 hours', 'YYYY-MM-DD') AS day,
              sum(e.rec)::int AS records,
              count(DISTINCT e.uid)::int AS "activeUsers"
       FROM (
-        SELECT r."createdAt" AS at, p."userId" AS uid, 1 AS rec
+        SELECT r."createdAt" AS at, p."userId" AS uid,
+               (r.diff IS NOT NULL)::int AS rec
         FROM "Record" r JOIN "Play" p ON p.id = r."playId"
         WHERE r."createdAt" >= ${since}::timestamptz AT TIME ZONE 'UTC'
         UNION ALL

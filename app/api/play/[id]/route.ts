@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 type Params = { params: Promise<{ id: string }> };
 
 const notFound = () =>
-  NextResponse.json({ error: "遊戯記録が見つかりません。" }, { status: 404 });
+  NextResponse.json({ error: "遊技記録が見つかりません。" }, { status: 404 });
 
 export async function GET(_req: Request, { params }: Params) {
   const { user, error } = await authorizeApi();

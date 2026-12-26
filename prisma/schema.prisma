@@ -11,9 +11,9 @@ model Record {
   id         String   @id @default(cuid())
   createdAt  DateTime @default(now())
   total      Int      // 累計回転数
-  diff       Int      // 今回の回転数（差分）
+  diff       Int?     // 今回の回転数（差分）。null なら大当たり後の再開で、total がその回転数
   playId     String
-  play       Play     @relation(fields: [playId], references: [id], onDelete: Cascade)     // 遊戯開始回転数（最初のみ）
+  play       Play     @relation(fields: [playId], references: [id], onDelete: Cascade)     // 遊技開始回転数（最初のみ）
 }
 
 model Machine {

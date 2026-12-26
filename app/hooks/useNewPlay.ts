@@ -56,6 +56,7 @@ export const useNewPlay = (userId: string | null) => {
       id: newPlayId(),
       userId,
       machineId: null,
+      createdDate: new Date(),
       playDate: todayAsPlayDate(),
       average: null,
       startCount: null,

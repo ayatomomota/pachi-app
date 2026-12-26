@@ -6,7 +6,7 @@ export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
   return (
     <section className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-        <h2 className="card-title">最近の遊戯</h2>
+        <h2 className="card-title">最近の遊技</h2>
         <Link href="/play" className="btn btn-ghost btn-sm">
           すべて見る
           <FiArrowRight className="h-3.5 w-3.5" />
@@ -14,7 +14,7 @@ export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
       </div>
       {plays.length === 0 ? (
         <p className="py-12 text-center text-sm text-slate-400">
-          まだ遊戯記録がありません。
+          まだ遊技記録がありません。
         </p>
       ) : (
         <ul className="divide-y divide-slate-100">
@@ -29,7 +29,7 @@ export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">
                   {p.machineName ?? (
-                    <span className="text-slate-400">遊戯台 未設定</span>
+                    <span className="text-slate-400">遊技台 未設定</span>
                   )}
                 </span>
                 <span className="badge bg-indigo-50 text-indigo-700 tabular-nums">

@@ -47,7 +47,7 @@ const UserManagement = ({ users }: PropsType) => {
     const name = user.email ?? user.id;
     const message =
       nextRole === "ADMIN"
-        ? `${name} を管理者にしますか？\n遊戯台の追加やユーザーの権限変更ができるようになります。`
+        ? `${name} を管理者にしますか？\n遊技台の追加やユーザーの権限変更ができるようになります。`
         : `${name} の管理者権限を解除しますか？`;
     if (!window.confirm(message)) return;
 

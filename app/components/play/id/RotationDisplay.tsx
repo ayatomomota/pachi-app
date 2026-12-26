@@ -1,7 +1,7 @@
 "use client";
 import { Record } from "@/types";
 import Loading from "@/app/components/common/loading";
-import { FiList, FiRotateCcw } from "react-icons/fi";
+import { FiList, FiRotateCcw, FiZap } from "react-icons/fi";
 import RotationTableHeader from "./RotationTableHeader";
 import RotationTableCell from "./RotationTableCell";
 import SubmitButton from "../../ui/SubmitButton";
@@ -41,13 +41,19 @@ export default function RotationDisplay({
     );
   }
 
+  // 番号と件数は、大当たり後の再開を除いて数える
+  const numbers = records.map(
+    (_, i) => records.slice(0, i + 1).filter((r) => r.diff !== null).length
+  );
+  const addedCount = numbers.at(-1);
+
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <h2 className="card-title">
           記録一覧
           <span className="badge ml-2 bg-slate-100 text-slate-600">
-            {records.length}
+            {addedCount}
           </span>
         </h2>
         <form>
@@ -71,26 +77,45 @@ export default function RotationDisplay({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {records.map((record, index) => (
-              <tr
-                key={record.id}
-                className="transition-colors hover:bg-indigo-50/50"
-              >
-                <RotationTableCell>
-                  <span className="text-slate-400">{index + 1}</span>
-                </RotationTableCell>
-                <RotationTableCell>
-                  <span className="font-medium text-slate-900">
-                    {record.total.toLocaleString()}
-                  </span>
-                </RotationTableCell>
-                <RotationTableCell>
-                  <span className="badge bg-indigo-50 font-semibold text-indigo-700">
-                    {record.diff.toLocaleString()}
-                  </span>
-                </RotationTableCell>
-              </tr>
-            ))}
+            {records.map((record, index) =>
+              record.diff === null ? (
+                <tr key={record.id} className="bg-amber-500/10">
+                  <td
+                    colSpan={3}
+                    className="px-4 py-2.5 text-center text-xs font-semibold text-slate-700"
+                  >
+                    <FiZap
+                      className="mr-1.5 inline h-3.5 w-3.5 text-amber-500"
+                      aria-hidden
+                    />
+                    大当たり後{" "}
+                    <span className="tabular-nums">
+                      {record.total.toLocaleString()}
+                    </span>{" "}
+                    回から再開
+                  </td>
+                </tr>
+              ) : (
+                <tr
+                  key={record.id}
+                  className="transition-colors hover:bg-indigo-50/50"
+                >
+                  <RotationTableCell>
+                    <span className="text-slate-400">{numbers[index]}</span>
+                  </RotationTableCell>
+                  <RotationTableCell>
+                    <span className="font-medium text-slate-900">
+                      {record.total.toLocaleString()}
+                    </span>
+                  </RotationTableCell>
+                  <RotationTableCell>
+                    <span className="badge bg-indigo-50 font-semibold text-indigo-700">
+                      {record.diff.toLocaleString()}
+                    </span>
+                  </RotationTableCell>
+                </tr>
+              )
+            )}
           </tbody>
         </table>
       </div>

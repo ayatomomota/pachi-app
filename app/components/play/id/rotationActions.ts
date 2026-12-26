@@ -20,7 +20,7 @@ export const updatePlayField = async (
   }
 };
 
-// 遊戯の項目を保存し、成功したかどうかを返す
+// 遊技の項目を保存し、成功したかどうかを返す
 export const savePlayFields = async (
   playId: string,
   fields: Partial<Play>

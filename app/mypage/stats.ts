@@ -42,7 +42,9 @@ export type PlayStat = Money & {
 };
 
 const toPlayStat = (p: RawPlay): PlayStat => {
-  const diffSum = p.records.reduce((sum, r) => sum + r.diff, 0);
+  // 大当たり後の再開（diff が null）は回転数の記録に含めない
+  const diffs = p.records.flatMap((r) => r.diff ?? []);
+  const diffSum = diffs.reduce((sum, diff) => sum + diff, 0);
   return {
     id: p.id,
     machineId: p.machineId,
@@ -51,15 +53,15 @@ const toPlayStat = (p: RawPlay): PlayStat => {
     date: p.playDate ?? p.createdDate,
     hasPlayDate: p.playDate !== null,
     machineName: p.machine?.name ?? null,
-    recordCount: p.records.length,
+    recordCount: diffs.length,
     diffSum,
-    average: p.records.length > 0 ? round(diffSum / p.records.length) : null,
+    average: diffs.length > 0 ? round(diffSum / diffs.length) : null,
   };
 };
 
 export const round = (n: number) => Math.round(n * 10) / 10;
 
-// 記録単位の平均（各遊戯の平均の平均ではなく、全記録の回転数の平均）
+// 記録単位の平均（各遊技の平均の平均ではなく、全記録の回転数の平均）
 const weightedAverage = (plays: PlayStat[]) => {
   const count = plays.reduce((s, p) => s + p.recordCount, 0);
   const sum = plays.reduce((s, p) => s + p.diffSum, 0);
@@ -97,7 +99,7 @@ export type MonthStat = {
   yearLabel: string; // 2025年12月
   average: number | null;
   playCount: number;
-  balance: number | null; // 収支（確定した遊戯がなければ null）
+  balance: number | null; // 収支（確定した遊技がなければ null）
   balanceCount: number;
 };
 
@@ -130,7 +132,7 @@ export type MachineStat = {
   average: number;
 };
 
-// 遊戯台別の成績（記録のある台のみ、平均の高い順）
+// 遊技台別の成績（記録のある台のみ、平均の高い順）
 export const buildMachineStats = (plays: PlayStat[]): MachineStat[] => {
   const groups = new Map<string, PlayStat[]>();
   for (const p of plays) {
@@ -149,13 +151,13 @@ export const buildMachineStats = (plays: PlayStat[]): MachineStat[] => {
 };
 
 export type MachineBalance = {
-  id: string | null; // 遊戯台が未設定なら null
+  id: string | null; // 遊技台が未設定なら null
   name: string | null;
   count: number;
   balance: number;
 };
 
-// 遊戯台別の収支（確定した遊戯のみ、収支の高い順。合計が全体と一致するよう未設定も含める）
+// 遊技台別の収支（確定した遊技のみ、収支の高い順。合計が全体と一致するよう未設定も含める）
 export const buildMachineBalances = (plays: PlayStat[]): MachineBalance[] => {
   const groups = new Map<string | null, PlayStat[]>();
   for (const p of plays) {

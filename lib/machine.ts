@@ -3,7 +3,7 @@ export const BORDER_MAX = 100;
 
 type MachineInput = { name: string; border: number | null };
 
-// 遊戯台の入力内容を検証する（画面と API で共通）
+// 遊技台の入力内容を検証する（画面と API で共通）
 // ボーダーは 1,000 円あたりの回転数。空欄なら未設定（null）、小数第2位まで
 export const parseMachineInput = (input: {
   name?: unknown;
@@ -60,7 +60,7 @@ const normalizeForSearch = (text: string) =>
     )
     .replace(/[\s・\-‐－~〜!！?？.,、。]/g, "");
 
-// 空白で区切ったすべての語を名前に含む遊戯台を返す（空なら全件）
+// 空白で区切ったすべての語を名前に含む遊技台を返す（空なら全件）
 export const searchMachines = <T extends { name: string }>(
   machines: T[],
   query: string

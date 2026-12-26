@@ -31,7 +31,7 @@ export default function PlayListHeader({
             History
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            遊戯履歴
+            遊技履歴
           </h1>
         </div>
         {userId && (

@@ -115,7 +115,7 @@ export default function MonthlyChart({ months, overallAverage }: Props) {
                       <p className="font-semibold">{m.yearLabel}</p>
                       <p className="text-white/70">
                         {m.average !== null
-                          ? `平均 ${m.average} 回 ・ ${m.playCount} 回遊戯`
+                          ? `平均 ${m.average} 回 ・ ${m.playCount} 回遊技`
                           : "記録なし"}
                       </p>
                     </div>
@@ -143,7 +143,7 @@ export default function MonthlyChart({ months, overallAverage }: Props) {
               <thead className="text-slate-500">
                 <tr>
                   <th className="py-1.5 font-medium">月</th>
-                  <th className="py-1.5 text-right font-medium">遊戯回数</th>
+                  <th className="py-1.5 text-right font-medium">遊技回数</th>
                   <th className="py-1.5 text-right font-medium">平均回転数</th>
                 </tr>
               </thead>

@@ -70,7 +70,7 @@ export default function UserDialog({ mode, user, onClose }: Props) {
 
         {isDelete ? (
           <p className="text-sm text-slate-700">
-            ログイン情報と遊戯記録（
+            ログイン情報と遊技記録（
             <strong>{user.playCount.toLocaleString()} 件</strong>
             ）がすべて削除されます。この操作は元に戻せません。
           </p>

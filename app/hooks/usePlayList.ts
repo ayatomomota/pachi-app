@@ -8,8 +8,9 @@ import {
   subscribeMoneyEdits,
 } from "../components/play/moneyEdits";
 import { whenPlayCreated } from "../components/play/playCreation";
+import { sortPlays } from "../components/play/playFilter";
 
-// 遊戯記録一覧の状態（初期データはサーバーから受け取る）
+// 遊技記録一覧の状態（初期データはサーバーから受け取る）
 export const usePlayList = (serverPlays: PlaySummary[]) => {
   const [addedPlays, setAddedPlays] = useState<PlaySummary[]>([]); // この画面で作成した記録
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
@@ -32,13 +33,15 @@ export const usePlayList = (serverPlays: PlaySummary[]) => {
     );
   }, [serverPlays, moneyEdits]);
 
-  // サーバーの一覧に含まれるまでは、作成した記録を最後に補う
-  const plays = [
-    ...serverPlays,
-    ...addedPlays.filter((a) => !serverPlays.some((p) => p.id === a.id)),
-  ]
-    .filter((p) => !deletedIds.includes(p.id))
-    .map((p) => ({ ...p, ...moneyEdits.get(p.id) }));
+  // サーバーの一覧に含まれるまでは、作成した記録を補う
+  const plays = sortPlays(
+    [
+      ...serverPlays,
+      ...addedPlays.filter((a) => !serverPlays.some((p) => p.id === a.id)),
+    ]
+      .filter((p) => !deletedIds.includes(p.id))
+      .map((p) => ({ ...p, ...moneyEdits.get(p.id) }))
+  );
 
   const addPlay = (play: PlaySummary) =>
     setAddedPlays((prev) => [...prev, play]);

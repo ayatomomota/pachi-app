@@ -18,7 +18,7 @@ const MachineTable = ({ machines, onSaved }: PropsType) => {
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
           <FiCpu className="h-5 w-5" />
         </span>
-        <p className="text-sm text-slate-500">まだ遊戯台が登録されていません。</p>
+        <p className="text-sm text-slate-500">まだ遊技台が登録されていません。</p>
       </div>
     );
   }

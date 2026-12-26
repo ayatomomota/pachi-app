@@ -26,7 +26,7 @@ export default function PlayDetail({ play, machines, notice }: Props) {
           className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
         >
           <FiChevronLeft className="h-4 w-4" />
-          遊戯履歴に戻る
+          遊技履歴に戻る
         </Link>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           回転数の記録

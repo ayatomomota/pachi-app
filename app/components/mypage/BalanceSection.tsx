@@ -11,7 +11,7 @@ type Props = {
 const amountColor = (yen: number) =>
   yen < 0 ? "text-rose-600" : "text-slate-900";
 
-// 収支のまとめ（投資と回収の両方を入力した遊戯だけを集計する）
+// 収支のまとめ（投資と回収の両方を入力した遊技だけを集計する）
 export default function BalanceSection({ summary, months, machines }: Props) {
   const { balance, investment, payout, count } = summary.money;
 
@@ -22,7 +22,7 @@ export default function BalanceSection({ summary, months, machines }: Props) {
           収支
         </h2>
         <p className="mt-0.5 text-xs text-slate-500">
-          投資と回収の両方を入力した遊戯の合計{count > 0 && `・${count}件`}
+          投資と回収の両方を入力した遊技の合計{count > 0 && `・${count}件`}
         </p>
         {balance === null ? (
           <p className="py-8 text-center text-sm text-slate-400">
@@ -59,12 +59,12 @@ export default function BalanceSection({ summary, months, machines }: Props) {
         <div className="grid gap-6 lg:grid-cols-2">
           <BalanceChart months={months} />
           <section className="card p-5">
-            <h2 className="card-title">遊戯台別の収支</h2>
+            <h2 className="card-title">遊技台別の収支</h2>
             <p className="mt-0.5 text-xs text-slate-500">収支の高い順</p>
             <ul
               className="mt-4 max-h-72 divide-y divide-slate-100 overflow-y-auto"
               tabIndex={0}
-              aria-label="遊戯台別の収支"
+              aria-label="遊技台別の収支"
             >
               {machines.map((m) => (
                 <li
@@ -72,7 +72,7 @@ export default function BalanceSection({ summary, months, machines }: Props) {
                   className="flex items-baseline gap-3 py-2.5 text-sm"
                 >
                   <span className="min-w-0 flex-1 truncate font-medium text-slate-700">
-                    {m.name ?? <span className="text-slate-500">遊戯台 未設定</span>}
+                    {m.name ?? <span className="text-slate-500">遊技台 未設定</span>}
                   </span>
                   <span className="shrink-0 text-xs text-slate-500">
                     {m.count}件

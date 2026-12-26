@@ -65,7 +65,7 @@ export default function AddMachine() {
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:text-indigo-400">
               <FiPlusSquare className="h-5 w-5" />
             </span>
-            <h2 className="card-title">新規遊戯台の追加</h2>
+            <h2 className="card-title">新規遊技台の追加</h2>
           </div>
           <form
             onSubmit={(e) => {
@@ -97,7 +97,7 @@ export default function AddMachine() {
               </p>
             )}
             <SubmitButton
-              text="遊戯台を追加"
+              text="遊技台を追加"
               loadingText="追加中..."
               loading={isPending}
               icon={<FiPlus className="h-4 w-4" />}
@@ -110,7 +110,7 @@ export default function AddMachine() {
       {/* Right Column: Machine List */}
       <div className="lg:col-span-2">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="card-title">登録済み遊戯台一覧</h2>
+          <h2 className="card-title">登録済み遊技台一覧</h2>
           {machines && (
             <span className="badge bg-slate-100 text-slate-600">
               {machines.length} 台

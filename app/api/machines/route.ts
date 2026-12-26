@@ -12,12 +12,12 @@ export async function GET() {
     });
     return Response.json(machines);
   } catch (error) {
-    console.error("遊戯台一覧の取得に失敗しました:", error);
-    return new Response("遊戯台一覧の取得に失敗しました。", { status: 500 });
+    console.error("遊技台一覧の取得に失敗しました:", error);
+    return new Response("遊技台一覧の取得に失敗しました。", { status: 500 });
   }
 }
 
-// 遊戯台の追加は管理者のみ
+// 遊技台の追加は管理者のみ
 export async function POST(request: Request) {
   const { error } = await authorizeApi({ admin: true });
   if (error) return error;
@@ -33,12 +33,12 @@ export async function POST(request: Request) {
 
     return Response.json(newMachine, { status: 201 });
   } catch (error) {
-    console.error("遊戯台の追加に失敗しました:", error);
-    return new Response("遊戯台の追加に失敗しました。", { status: 500 });
+    console.error("遊技台の追加に失敗しました:", error);
+    return new Response("遊技台の追加に失敗しました。", { status: 500 });
   }
 }
 
-// 遊戯台の編集は管理者のみ
+// 遊技台の編集は管理者のみ
 export async function PUT(request: Request) {
   const { error } = await authorizeApi({ admin: true });
   if (error) return error;
@@ -46,7 +46,7 @@ export async function PUT(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) ?? {};
     if (typeof body.id !== "string" || !body.id) {
-      return new Response("遊戯台IDは必須です。", { status: 400 });
+      return new Response("遊技台IDは必須です。", { status: 400 });
     }
     const parsed = parseMachineInput(body);
     if (parsed.error !== undefined) {
@@ -58,11 +58,11 @@ export async function PUT(request: Request) {
       data: parsed.data,
     });
     if (count === 0) {
-      return new Response("遊戯台が見つかりません。", { status: 404 });
+      return new Response("遊技台が見つかりません。", { status: 404 });
     }
     return Response.json({ id: body.id, ...parsed.data });
   } catch (error) {
-    console.error("遊戯台の更新に失敗しました:", error);
-    return new Response("遊戯台の更新に失敗しました。", { status: 500 });
+    console.error("遊技台の更新に失敗しました:", error);
+    return new Response("遊技台の更新に失敗しました。", { status: 500 });
   }
 }
