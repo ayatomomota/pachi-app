@@ -58,5 +58,14 @@ model User {
   email       String?
   name        String?  // プレイヤー名（未設定なら null）
   role        Role     @default(USER)
+  iconUpdatedAt DateTime? // アイコン画像を設定した日時（未設定なら null）
+  icon        UserIcon?
   plays      Play[]
+}
+
+// アイコン画像（256px の JPEG）。User を読むたびに画像まで読まないよう、表を分ける
+model UserIcon {
+  userId     String   @id
+  data       Bytes
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

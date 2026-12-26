@@ -1,22 +1,31 @@
 import { FiCalendar, FiMail } from "react-icons/fi";
-import { initialOf } from "@/lib/playerName";
+import IconEditor from "./IconEditor";
 import PlayerNameEditor from "./PlayerNameEditor";
 
 type Props = {
+  id: string;
+  iconUpdatedAt: Date | null;
   name: string | null;
   email: string;
   createdDate: Date | null;
   days: number | null;
 };
 
-export default function ProfileCard({ name, email, createdDate, days }: Props) {
+export default function ProfileCard({
+  id,
+  iconUpdatedAt,
+  name,
+  email,
+  createdDate,
+  days,
+}: Props) {
   return (
     <section className="card relative overflow-hidden p-3 sm:p-6">
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-linear-to-br from-indigo-200/50 to-violet-200/50 blur-2xl" />
-      <div className="relative flex items-center gap-3 sm:gap-5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 text-lg font-bold text-white shadow-lg shadow-indigo-500/30 sm:h-16 sm:w-16 sm:rounded-2xl sm:text-2xl">
-          {initialOf(name, email)}
-        </span>
+      <div className="relative">
+        <IconEditor user={{ id, name, email, iconUpdatedAt }} />
+      </div>
+      <div className="relative mt-3 flex items-center gap-3 sm:gap-5">
         <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1.5">
           <PlayerNameEditor name={name} />
           <p className="flex items-center gap-2 text-xs text-slate-500 sm:text-sm">

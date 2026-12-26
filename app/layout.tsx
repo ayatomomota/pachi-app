@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/header/Header";
 import Footer from "./components/common/Footer";
+import { APP_SHORT_NAME, isDevelopment } from "@/lib/env";
 import { THEME_COLORS } from "@/lib/theme";
 
 const geistSans = Geist({
@@ -26,7 +27,7 @@ const devScript = `new MutationObserver(function(records){records.forEach(functi
 export const metadata: Metadata = {
   title: "パチンコ記録",
   description: "パチンコ記録用アプリです。",
-  appleWebApp: { title: "パチンコ記録", statusBarStyle: "default" },
+  appleWebApp: { title: APP_SHORT_NAME, statusBarStyle: "default" },
   formatDetection: { telephone: false }, // iOS が回転数や金額を電話番号とみなすのを防ぐ
 };
 
@@ -39,7 +40,7 @@ export default function RootLayout({
     <html lang="ja" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {process.env.NODE_ENV === "development" && (
+        {isDevelopment && (
           <script dangerouslySetInnerHTML={{ __html: devScript }} />
         )}
       </head>

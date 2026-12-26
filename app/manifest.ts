@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
+import { APP_SHORT_NAME } from "@/lib/env";
 
 // ホーム画面に追加したとき、アドレスバーのない全画面のアプリとして開くための設定
 export default function manifest(): MetadataRoute.Manifest {
   const icon = { type: "image/png", purpose: "any" } as const;
   return {
     id: "/",
-    name: "パチンコ記録",
-    short_name: "パチンコ記録",
+    name: APP_SHORT_NAME,
+    short_name: APP_SHORT_NAME,
     description: "パチンコの回転数と収支を記録するアプリです。",
     lang: "ja",
     start_url: "/play",

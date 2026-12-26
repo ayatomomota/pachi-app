@@ -3,14 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { FiFileText, FiLogOut, FiSettings, FiUser } from "react-icons/fi"; // react-iconsからアイコンをインポート
-import { initialOf } from "@/lib/playerName";
+import Avatar, { AvatarUser } from "../common/Avatar";
 import UserMenuLink from "./UserMenuLink";
 
-type MenuUser = {
-  email?: string;
-  name?: string | null;
-  isAdmin?: boolean;
-};
+type MenuUser = AvatarUser & { isAdmin?: boolean };
 
 export default function UserMenu({ user }: { user: MenuUser }) {
   const router = useRouter();
@@ -57,9 +53,10 @@ export default function UserMenu({ user }: { user: MenuUser }) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-md shadow-indigo-500/30 ring-2 ring-surface transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30"
+        aria-label="メニュー"
+        className="rounded-full shadow-md shadow-indigo-500/30 ring-2 ring-surface transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30"
       >
-        {initialOf(user.name, user.email)}
+        <Avatar user={user} className="h-9 w-9 rounded-full text-sm" />
       </button>
 
       {/* ドロップダウンメニュー */}
@@ -69,9 +66,7 @@ export default function UserMenu({ user }: { user: MenuUser }) {
           className="absolute right-0 z-10 mt-2 w-64 origin-top-right animate-pop-in rounded-2xl bg-surface/95 p-1.5 shadow-xl shadow-black/10 ring-1 ring-slate-900/5 backdrop-blur-xl"
         >
           <div className="mb-1 flex items-center gap-3 border-b border-slate-100 px-3 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-600 dark:text-indigo-400">
-              {initialOf(user.name, user.email)}
-            </span>
+            <Avatar user={user} className="h-9 w-9 rounded-full text-sm" />
             <div className="min-w-0">
               <p className="text-xs text-slate-400">ログイン中</p>
               <p className="truncate text-sm font-medium text-slate-900">

@@ -1,96 +1,64 @@
-import Link from "next/link";
-import { FiAward, FiHash, FiLayers, FiRotateCw, FiTrendingUp } from "react-icons/fi";
-import { formatDate, Summary } from "@/app/mypage/stats";
+import { Summary } from "@/app/mypage/stats";
+import { formatSigned } from "@/lib/balance";
 
-type Tile = {
-  label: string;
-  value: string;
-  unit: string;
-  icon: React.ReactNode;
-};
-
-export default function StatTiles({ summary }: { summary: Summary }) {
-  const tiles: Tile[] = [
+export default function StatTiles({ summary: s }: { summary: Summary }) {
+  const tiles = [
     {
-      label: "遊技回数",
-      value: summary.playCount.toLocaleString(),
-      unit: "回",
-      icon: <FiLayers className="h-4 w-4" />,
+      label: "勝率",
+      value: s.winRate,
+      unit: "%",
+      note: `${s.wins}勝${s.losses}敗${s.draws > 0 ? `${s.draws}分` : ""}`,
     },
     {
-      label: "記録件数",
-      value: summary.recordCount.toLocaleString(),
-      unit: "件",
-      icon: <FiHash className="h-4 w-4" />,
+      label: "1回の収支",
+      value: s.balancePerPlay === null ? null : formatSigned(s.balancePerPlay),
+      unit: "円",
+      note: "1遊技の平均",
+    },
+    {
+      label: "遊技回数",
+      value: s.playCount.toLocaleString("ja-JP"),
+      unit: "回",
+      note: `記録 ${s.recordCount.toLocaleString("ja-JP")}件`,
+    },
+    {
+      label: "平均回転数",
+      value: s.average,
+      unit: "回",
+      note: "1,000円あたり",
+    },
+    {
+      label: "ボーダー以上",
+      value: s.border.rate,
+      unit: "%",
+      note: `${s.border.count}回中 ${s.border.aboveCount}回`,
     },
     {
       label: "総回転数",
-      value: summary.totalRotations.toLocaleString(),
-      unit: "回転",
-      icon: <FiRotateCw className="h-4 w-4" />,
-    },
-    {
-      label: "通算平均回転数",
-      value: summary.overallAverage?.toLocaleString() ?? "—",
+      value: s.totalRotations.toLocaleString("ja-JP"),
       unit: "回",
-      icon: <FiTrendingUp className="h-4 w-4" />,
+      note: "記録した回転",
     },
   ];
 
-  const best = summary.best;
-
   return (
-    <section className="grid gap-2 sm:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <dl className="grid grid-cols-2 gap-2 sm:gap-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="card card-pad">
-            <div className="flex items-center justify-between gap-2">
-              <dt className="truncate text-xs font-medium text-slate-500">
-                {t.label}
-              </dt>
-              <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 sm:flex dark:text-indigo-400">
-                {t.icon}
+    <dl className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:gap-4">
+      {tiles.map(({ label, value, unit, note }) => (
+        <div key={label} className="card px-3 py-2 sm:p-5">
+          <dt className="text-xs font-medium text-slate-500">{label}</dt>
+          <dd className="whitespace-nowrap text-lg font-semibold leading-7 tracking-tight text-slate-900 sm:mt-1 sm:text-2xl">
+            {value ?? "—"}
+            {value !== null && (
+              <span className="ml-0.5 text-xs font-medium text-slate-500">
+                {unit}
               </span>
-            </div>
-            <dd className="text-xl font-semibold tabular-nums tracking-tight text-slate-900 sm:mt-3 sm:text-3xl">
-              {t.value}
-              <span className="ml-1 text-sm font-medium text-slate-400">
-                {t.unit}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      {/* ベスト記録 */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-indigo-600 to-violet-600 p-3 text-white shadow-lg shadow-indigo-500/25 sm:p-5">
-        <div className="pointer-events-none absolute -bottom-12 -right-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-white/75">
-          <FiAward className="h-4 w-4" />
-          ベスト平均回転数
-        </p>
-        {best ? (
-          <Link href={`/play/${best.id}`} className="relative mt-1 block group sm:mt-3">
-            <p className="text-3xl font-bold tabular-nums tracking-tight sm:text-5xl">
-              {best.average}
-              <span className="ml-1 text-base font-medium text-white/75">回</span>
-            </p>
-            <p className="mt-1 truncate sm:mt-3 text-sm font-medium">
-              {best.machineName ?? "遊技台 未設定"}
-            </p>
-            <p className="text-xs text-white/75">
-              {formatDate(best.date)} ・ 記録 {best.recordCount} 件
-              <span className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">
-                →
-              </span>
-            </p>
-          </Link>
-        ) : (
-          <p className="relative mt-4 text-sm text-white/75">
-            記録を追加するとここにベスト成績が表示されます。
-          </p>
-        )}
-      </div>
-    </section>
+            )}
+          </dd>
+          <dd className="text-[11px] tabular-nums text-slate-500 sm:text-xs">
+            {note}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
