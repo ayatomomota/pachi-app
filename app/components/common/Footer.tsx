@@ -5,13 +5,14 @@ const commit = process.env.NEXT_PUBLIC_COMMIT_SHA;
 const buildDate = process.env.NEXT_PUBLIC_BUILD_DATE;
 
 // 全ページ共通のフッター（アプリのバージョンを表示）
+// iPhone の画面の角の丸みで見切れないよう、左右と下は余白を広めに取る
 export default function Footer() {
   const built = buildDate
     ? new Date(buildDate).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })
     : null;
 
   return (
-    <footer className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-3 py-4 text-xs sm:py-8 text-slate-400 sm:px-6 lg:px-8">
+    <footer className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 pb-8 pt-4 text-xs sm:pt-8 text-slate-400 lg:px-8">
       <span>© パチンコ記録</span>
       <Link
         href="/release-notes"
