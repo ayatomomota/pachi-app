@@ -1,12 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { PlaySummary } from "@/types";
 import {
-  clearMoneyEdits,
-  getMoneyEdits,
-  isSameMoney,
+  clearPlayEdits,
+  getPlayEdits,
+  isSameEdit,
   NO_EDITS,
-  subscribeMoneyEdits,
-} from "../components/play/moneyEdits";
+  subscribePlayEdits,
+} from "../components/play/playEdits";
 import { whenPlayCreated } from "../components/play/playCreation";
 import { sortPlays } from "../components/play/playFilter";
 
@@ -15,23 +15,23 @@ export const usePlayList = (serverPlays: PlaySummary[]) => {
   const [addedPlays, setAddedPlays] = useState<PlaySummary[]>([]); // この画面で作成した記録
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
-  const moneyEdits = useSyncExternalStore(
-    subscribeMoneyEdits,
-    getMoneyEdits,
+  const playEdits = useSyncExternalStore(
+    subscribePlayEdits,
+    getPlayEdits,
     () => NO_EDITS
   );
 
   // サーバーの一覧に同じ値が届いたら、以後はサーバーの値を使う
   useEffect(() => {
-    clearMoneyEdits(
+    clearPlayEdits(
       serverPlays
         .filter((p) => {
-          const edit = moneyEdits.get(p.id);
-          return edit && isSameMoney(edit, p);
+          const edit = playEdits.get(p.id);
+          return edit && isSameEdit(edit, p);
         })
         .map((p) => p.id)
     );
-  }, [serverPlays, moneyEdits]);
+  }, [serverPlays, playEdits]);
 
   // サーバーの一覧に含まれるまでは、作成した記録を補う
   const plays = sortPlays(
@@ -40,7 +40,7 @@ export const usePlayList = (serverPlays: PlaySummary[]) => {
       ...addedPlays.filter((a) => !serverPlays.some((p) => p.id === a.id)),
     ]
       .filter((p) => !deletedIds.includes(p.id))
-      .map((p) => ({ ...p, ...moneyEdits.get(p.id) }))
+      .map((p) => ({ ...p, ...playEdits.get(p.id) }))
   );
 
   const addPlay = (play: PlaySummary) =>

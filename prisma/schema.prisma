@@ -23,6 +23,12 @@ model Machine {
   plays      Play[]
 }
 
+model Store {
+  id         String   @id @default(uuid())
+  name       String   @unique
+  plays      Play[]
+}
+
 model Play {
   id         String   @id @default(cuid())
   createdDate DateTime   @default(now())
@@ -31,9 +37,12 @@ model Play {
   average    Float?
   investment Int?     // 投資（円。未入力なら null）
   payout     Int?     // 回収（円。未入力なら null）
+  seatNumber Int?     // 台番号（未入力なら null）
   userId     String
   machineId  String?
   machine    Machine? @relation(fields: [machineId], references: [id])
+  storeId    String?
+  store      Store?   @relation(fields: [storeId], references: [id])
   user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   records    Record[]
 }

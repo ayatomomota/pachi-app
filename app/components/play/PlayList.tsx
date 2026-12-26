@@ -27,7 +27,7 @@ export default function PlayList({
         </p>
         <p className="text-xs text-slate-400">
           {hasOthers
-            ? "月か遊技台の条件を変えてください。"
+            ? "絞り込みの条件を変えてください。"
             : "「新しい記録」から最初の記録を作成しましょう。"}
         </p>
       </div>
@@ -35,7 +35,7 @@ export default function PlayList({
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-2 sm:space-y-3">
       {plays.map((play) => (
         <PlayListItem key={play.id} play={play} handleDelete={handleDelete} />
       ))}

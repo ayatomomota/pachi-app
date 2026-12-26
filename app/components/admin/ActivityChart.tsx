@@ -22,7 +22,7 @@ export default function ActivityChart({ days }: { days: DayStat[] }) {
   const hasData = days.some((d) => d.records > 0 || d.activeUsers > 0);
 
   return (
-    <section className="card p-5">
+    <section className="card card-pad">
       <div className="mb-6">
         <h2 className="card-title">日別の記録件数</h2>
         <p className="mt-0.5 text-xs text-slate-500">

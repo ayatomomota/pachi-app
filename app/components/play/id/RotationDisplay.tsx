@@ -36,9 +36,9 @@ export default function RotationDisplay({
   const addedCount = numbers.at(-1) ?? 0;
 
   return (
-    <div className="card relative min-h-80 min-w-0 overflow-hidden">
+    <div className="card relative min-h-64 sm:min-h-80 min-w-0 overflow-hidden">
       <div className="absolute inset-0 flex flex-col">
-        <h2 className="card-title flex items-center border-b border-slate-100 px-3 py-3 sm:px-5">
+        <h2 className="card-title flex items-center border-b border-slate-100 px-3 py-1.5 text-sm sm:px-5 sm:py-3 sm:text-base">
           記録一覧
           <span className="badge ml-2 bg-slate-100 text-slate-600">
             {addedCount}
@@ -82,7 +82,7 @@ export default function RotationDisplay({
                       <tr key={record.id} className="bg-amber-500/10">
                         <td
                           colSpan={3}
-                          className="px-2 py-2 text-center text-xs font-semibold text-slate-700"
+                          className="px-2 py-1 text-center sm:py-2 text-xs font-semibold text-slate-700"
                         >
                           <FiZap
                             className="mr-1 inline h-3.5 w-3.5 text-amber-500"
@@ -123,7 +123,7 @@ export default function RotationDisplay({
                 </tbody>
               </table>
             </div>
-            <form className="border-t border-slate-100 p-2 sm:p-3">
+            <form className="border-t border-slate-100 p-1.5 sm:p-3">
               <SubmitButton
                 text="最後の記録を削除"
                 loadingText="削除中..."

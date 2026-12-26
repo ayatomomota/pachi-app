@@ -74,10 +74,10 @@ export default function GoogleLink({
 
   return (
     <section className="card overflow-hidden">
-      <div className="border-b border-slate-100 px-5 py-4">
+      <div className="border-b border-slate-100 px-3 py-2 sm:px-5 sm:py-4">
         <h2 className="card-title">外部アカウント連携</h2>
       </div>
-      <div className="space-y-4 p-5">
+      <div className="space-y-3 p-3 sm:space-y-4 sm:p-5">
         {error && (
           <p role="alert" className="alert-error">
             <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />

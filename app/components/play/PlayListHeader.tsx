@@ -24,13 +24,13 @@ export default function PlayListHeader({
       : "—";
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-end justify-between gap-4">
+    <div className="space-y-3 sm:space-y-5">
+      <div className="flex items-center justify-between gap-4 sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+          <p className="eyebrow">
             History
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="page-title">
             遊技履歴
           </h1>
         </div>
@@ -43,38 +43,48 @@ export default function PlayListHeader({
       </div>
 
       {userId && (
-        <div className="grid grid-cols-2 gap-3">
-          <div className="card px-5 py-4">
-            <p className="text-xs font-medium text-slate-500">記録数</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-              {plays.length}
-              <span className="ml-1 text-sm font-medium text-slate-400">件</span>
-            </p>
-          </div>
-          <div className="card px-5 py-4">
-            <p className="text-xs font-medium text-slate-500">平均回転数</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums gradient-text">
-              {overallAverage}
-              <span className="ml-1 text-sm font-medium text-slate-400">回</span>
-            </p>
-          </div>
+        // 横1列に並べる。入りきらない桁数になったときは折り返す
+        <dl className="card flex flex-wrap justify-between gap-x-4 gap-y-1 px-3 py-2 sm:px-5 sm:py-4">
+          <Stat label="記録数" value={plays.length} unit="件" />
+          <Stat
+            label="平均回転数"
+            value={overallAverage}
+            unit="回"
+            className="gradient-text"
+          />
           {balance !== null && (
-            <div className="card col-span-2 flex items-baseline justify-between gap-3 px-5 py-4">
-              <p className="text-xs font-medium text-slate-500">
-                収支合計（{balanceCount}件）
-              </p>
-              <p
-                className={`text-2xl font-bold tabular-nums ${
-                  balance < 0 ? "text-rose-600" : "text-slate-900"
-                }`}
-              >
-                {formatSigned(balance)}
-                <span className="ml-1 text-sm font-medium text-slate-400">円</span>
-              </p>
-            </div>
+            <Stat
+              label={`収支合計（${balanceCount}件）`}
+              value={formatSigned(balance)}
+              unit="円"
+              className={balance < 0 ? "text-rose-600" : undefined}
+            />
           )}
-        </div>
+        </dl>
       )}
+    </div>
+  );
+}
+
+type StatProps = {
+  label: string;
+  value: string | number;
+  unit: string;
+  className?: string;
+};
+
+function Stat({ label, value, unit, className = "text-slate-900" }: StatProps) {
+  return (
+    <div>
+      <dt className="text-xs font-medium text-slate-500">{label}</dt>
+      <dd
+        className={`text-lg font-bold leading-6 tabular-nums sm:mt-1 sm:text-2xl ${className}`}
+      >
+        {value}
+        <span className="ml-0.5 text-xs font-medium text-slate-400 sm:ml-1 sm:text-sm">
+          {unit}
+        </span>
+      </dd>
     </div>
   );
 }

@@ -1,27 +1,32 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Machine, Play } from "@/types";
-import { updatePlayField } from "./rotationActions";
-import MachinePicker from "./MachinePicker";
+import { useId, useState } from "react";
+import { Machine, Play, Store } from "@/types";
+import { usePlace } from "@/app/hooks/usePlace";
+import { updatePlayFields } from "./rotationActions";
+import SearchPicker from "../../ui/SearchPicker";
 import RotationLabel from "./RotationLabel";
-import { FiCalendar, FiCpu } from "react-icons/fi";
+import { FiAlertCircle } from "react-icons/fi";
 
 type Props = {
   playId: string;
   initialPlay: Play;
   machines: Machine[];
+  stores: Store[];
   machineId: string;
   setMachineId: (machineId: string) => void;
 };
 
-// 遊技情報（遊技台、日付など）を表示するコンポーネント
+// 遊技情報（日付、店舗、台番号、遊技台）を表示するコンポーネント
 export default function RotationInfo({
   playId,
   initialPlay,
   machines,
+  stores,
   machineId,
   setMachineId,
 }: Props) {
+  const id = useId();
+  const place = usePlace(playId, initialPlay);
   const [userEnteredDate, setUserEnteredDate] = useState<string | null>(null);
 
   // --- stateの派生ロジック ---
@@ -35,37 +40,114 @@ export default function RotationInfo({
   // 空文字なら未設定に戻す
   const handleMachineChange = (value: string) => {
     setMachineId(value);
-    updatePlayField(playId, { machineId: value || null });
+    const machine = machines.find((m) => m.id === value) ?? null;
+    void updatePlayFields(playId, { machineId: machine?.id ?? null, machine });
   };
 
-  useEffect(() => {
-    // displayDateが空でない、かつDBのplayDateと異なる場合のみ更新
-    if (displayDate && displayDate !== initialDate) {
-      const convertedDate = new Date(displayDate);
-      updatePlayField(playId, { playDate: convertedDate });
-    }
-  }, [displayDate, initialDate, playId]);
+  // 空にしたときは保存しない（日付なしの保存には未対応）
+  const handleDateChange = (value: string) => {
+    setUserEnteredDate(value);
+    if (value) void updatePlayFields(playId, { playDate: new Date(value) });
+  };
 
   return (
-    // 遊技台の候補が下のカードに隠れないよう、重なり順を上げる
-    <div className="card relative z-10 grid gap-4 p-5 sm:grid-cols-[auto_1fr]">
-      <RotationLabel label="日付" icon={<FiCalendar className="h-3.5 w-3.5" />}>
-        <input
-          type="date"
-          className={`input sm:w-44 ${
-            displayDate ? "text-slate-900" : "text-slate-400"
-          }`}
-          value={displayDate}
-          onChange={(e) => setUserEnteredDate(e.target.value)}
+    // 店舗や遊技台の候補が下のカードに隠れないよう、重なり順を上げる
+    <div className="card relative z-10 grid grid-cols-1 gap-2 p-2.5 sm:grid-cols-2 sm:gap-4 sm:p-5">
+      <RotationLabel label="日付" inline>
+        <div className="flex gap-2">
+          <input
+            type="date"
+            className={`input min-w-0 flex-1 px-2 min-[360px]:px-3 ${
+              displayDate ? "text-slate-900" : "text-slate-400"
+            }`}
+            value={displayDate}
+            onChange={(e) => handleDateChange(e.target.value)}
+          />
+          <div className="relative w-24 shrink-0 min-[360px]:w-28">
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              enterKeyHint="done"
+              aria-label="台番号"
+              aria-invalid={!!place.seatError}
+              aria-describedby={place.seatError ? `${id}-seat-error` : undefined}
+              value={place.seatText}
+              placeholder="台番号"
+              onChange={(e) => place.changeSeat(e.target.value)}
+              onBlur={place.blurSeat}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.currentTarget.blur();
+                }
+              }}
+              className={`input text-right tabular-nums ${
+                place.seatText ? "pr-10" : ""
+              }`}
+            />
+            {place.seatText && (
+              <span
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500"
+                aria-hidden
+              >
+                番台
+              </span>
+            )}
+          </div>
+        </div>
+      </RotationLabel>
+      <RotationLabel label="店舗" inline>
+        <SearchPicker
+          label="店舗"
+          placeholder="店舗名で検索"
+          items={stores}
+          selectedId={place.storeId}
+          onChange={(id) =>
+            place.changeStore(stores.find((s) => s.id === id) ?? null)
+          }
         />
       </RotationLabel>
-      <RotationLabel label="遊技台" icon={<FiCpu className="h-3.5 w-3.5" />}>
-        <MachinePicker
-          machines={machines}
-          machineId={machineId}
-          onChange={handleMachineChange}
-        />
-      </RotationLabel>
+      <div className="sm:col-span-2">
+        <RotationLabel label="遊技台" inline>
+          <SearchPicker
+            label="遊技台"
+            placeholder="機種名で検索"
+            items={machines}
+            selectedId={machineId}
+            onChange={handleMachineChange}
+            renderNote={(machine) =>
+              machine.border !== null && (
+                <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                  ボーダー {machine.border}
+                </span>
+              )
+            }
+          />
+        </RotationLabel>
+      </div>
+
+      {place.seatError && (
+        <p
+          id={`${id}-seat-error`}
+          role="alert"
+          className="text-xs font-medium text-rose-600 sm:col-span-2"
+        >
+          {place.seatError}
+        </p>
+      )}
+      {place.status === "failed" && (
+        <div role="alert" className="alert-error items-center sm:col-span-2">
+          <FiAlertCircle className="h-4 w-4 shrink-0" />
+          <span className="flex-1">店舗と台番号を保存できませんでした。</span>
+          <button
+            type="button"
+            className="btn btn-danger btn-sm shrink-0"
+            onClick={() => void place.retry()}
+          >
+            再試行
+          </button>
+        </div>
+      )}
     </div>
   );
 }

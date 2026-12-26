@@ -17,5 +17,11 @@ export default async function PlayEditPage({ params }: Props) {
     notFound();
   }
 
-  return <PlayDetail play={detail.play} machines={detail.machines} />;
+  return (
+    <PlayDetail
+      play={detail.play}
+      machines={detail.machines}
+      stores={detail.stores}
+    />
+  );
 }

@@ -5,7 +5,7 @@ import { formatDate, PlayStat } from "@/app/mypage/stats";
 export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
   return (
     <section className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2 sm:px-5 sm:py-4">
         <h2 className="card-title">最近の遊技</h2>
         <Link href="/play" className="btn btn-ghost btn-sm">
           すべて見る
@@ -22,7 +22,7 @@ export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
             <li key={p.id}>
               <Link
                 href={`/play/${p.id}`}
-                className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-indigo-50/40"
+                className="group flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-5 sm:py-3.5 transition-colors hover:bg-indigo-50/40"
               >
                 <span className="w-20 shrink-0 text-xs tabular-nums text-slate-500">
                   {p.hasPlayDate ? formatDate(p.date) : "日付未設定"}

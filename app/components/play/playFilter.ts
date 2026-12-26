@@ -2,9 +2,11 @@ import { PlaySummary } from "@/types";
 import { jstDateKey } from "@/lib/date";
 
 // 遊技履歴の並び順と絞り込み。空文字は「すべて」を表す
-export type PlayFilter = { month: string; machineId: string };
+export type PlayFilter = { month: string; machineId: string; storeId: string };
 
-export const NO_MACHINE = "none"; // 遊技台が未設定の記録
+export const NO_FILTER: PlayFilter = { month: "", machineId: "", storeId: "" };
+
+const NOT_SET = "none"; // 遊技台や店舗が未設定の記録
 
 type Option = { value: string; label: string };
 
@@ -15,8 +17,6 @@ const dateKey = (play: PlaySummary) =>
     : jstDateKey(new Date(play.createdDate).getTime());
 
 const monthKey = (play: PlaySummary) => dateKey(play).slice(0, 7);
-const machineKey = (play: PlaySummary) => play.machineId ?? NO_MACHINE;
-
 // 遊技日の新しい順。同じ日なら後から作成した記録を上にする
 export const sortPlays = <T extends PlaySummary>(plays: T[]): T[] =>
   [...plays].sort(
@@ -25,7 +25,23 @@ export const sortPlays = <T extends PlaySummary>(plays: T[]): T[] =>
       new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
   );
 
-// 選択肢は、記録がある月と遊技台だけにする
+type Item = { id: string; name: string };
+
+// 記録に使われている遊技台や店舗を名前順に並べ、未設定の記録があれば最後に加える
+const buildItemOptions = (
+  items: (Item | null)[],
+  notSetLabel: string
+): Option[] => {
+  const names = new Map(items.flatMap((i) => (i ? [[i.id, i.name]] : [])));
+  const options = [...names]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "ja"));
+  return items.includes(null)
+    ? [...options, { value: NOT_SET, label: notSetLabel }]
+    : options;
+};
+
+// 選択肢は、記録がある月、遊技台、店舗だけにする
 export const buildFilterOptions = (plays: PlaySummary[]) => {
   const months: Option[] = [...new Set(plays.map(monthKey))]
     .sort()
@@ -35,18 +51,20 @@ export const buildFilterOptions = (plays: PlaySummary[]) => {
       return { value, label: `${year}年${month}月` };
     });
 
-  const names = new Map(
-    plays.flatMap((p) =>
-      p.machineId ? [[p.machineId, p.machine?.name ?? "名称不明"]] : []
-    )
-  );
-  const machines: Option[] = [...names]
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label, "ja"));
-  if (plays.some((p) => !p.machineId)) {
-    machines.push({ value: NO_MACHINE, label: "遊技台 未設定" });
-  }
-  return { months, machines };
+  return {
+    months,
+    machines: buildItemOptions(
+      plays.map((p) => p.machine),
+      "遊技台 未設定"
+    ),
+    // 店舗は、1 件でも設定した記録があるときだけ選べるようにする
+    stores: plays.some((p) => p.store)
+      ? buildItemOptions(
+          plays.map((p) => p.store),
+          "店舗 未設定"
+        )
+      : [],
+  };
 };
 
 export type FilterOptions = ReturnType<typeof buildFilterOptions>;
@@ -54,20 +72,24 @@ export type FilterOptions = ReturnType<typeof buildFilterOptions>;
 // 記録の削除などで選択肢になくなった条件は「すべて」として扱う
 export const resolveFilter = (
   filter: PlayFilter,
-  { months, machines }: FilterOptions
+  { months, machines, stores }: FilterOptions
 ): PlayFilter => ({
   month: months.some((o) => o.value === filter.month) ? filter.month : "",
   machineId: machines.some((o) => o.value === filter.machineId)
     ? filter.machineId
     : "",
+  storeId: stores.some((o) => o.value === filter.storeId)
+    ? filter.storeId
+    : "",
 });
 
 export const filterPlays = <T extends PlaySummary>(
   plays: T[],
-  { month, machineId }: PlayFilter
+  { month, machineId, storeId }: PlayFilter
 ): T[] =>
   plays.filter(
     (p) =>
       (!month || monthKey(p) === month) &&
-      (!machineId || machineKey(p) === machineId)
+      (!machineId || (p.machineId ?? NOT_SET) === machineId) &&
+      (!storeId || (p.storeId ?? NOT_SET) === storeId)
   );

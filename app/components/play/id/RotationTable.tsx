@@ -36,10 +36,10 @@ export default function RotationTable({
   } = useRotationData(playId, initialPlay, initialRecords);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       <AverageCard average={average} border={border} />
       {/* 記録を見ながら入力できるよう、スマホでも横に並べる */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
         <RotationInput
           startCount={startCount}
           setStartCount={setStartCount}

@@ -62,6 +62,9 @@ export const useNewPlay = (userId: string | null) => {
       startCount: null,
       investment: null,
       payout: null,
+      storeId: null,
+      store: null,
+      seatNumber: null,
       machine: null,
       records: [],
     };

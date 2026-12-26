@@ -24,15 +24,15 @@ export default function BalanceCard({ play }: Props) {
   const balance = balanceOf(money);
 
   return (
-    <section className="card p-5" aria-labelledby={`${id}-title`}>
-      <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
+    <section className="card card-pad" aria-labelledby={`${id}-title`}>
+      <div className="mb-1.5 flex min-h-7 sm:mb-4 sm:min-h-8 items-center justify-between gap-3">
         <h2 id={`${id}-title`} className="card-title">
           収支
         </h2>
         <p className="text-right" aria-live="polite">
           {balance !== null ? (
             <span
-              className={`text-2xl font-bold tabular-nums ${
+              className={`text-xl font-bold sm:text-2xl tabular-nums ${
                 balance < 0 ? "text-rose-600" : "text-slate-900"
               }`}
             >
@@ -47,11 +47,12 @@ export default function BalanceCard({ play }: Props) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {FIELDS.map(({ key, label, placeholder }) => (
           <div key={key}>
-            <label htmlFor={`${id}-${key}`} className="label">
-              {label}（円）
+            <div className="flex items-center gap-2">
+            <label htmlFor={`${id}-${key}`} className="label mb-0 shrink-0 tracking-normal">
+                {label}
             </label>
             <input
               id={`${id}-${key}`}
@@ -70,8 +71,9 @@ export default function BalanceCard({ play }: Props) {
                   e.currentTarget.blur();
                 }
               }}
-              className="input text-right tabular-nums"
+              className="input min-w-0 text-right tabular-nums"
             />
+            </div>
             {errors[key] && (
               <p
                 id={`${id}-${key}-error`}
@@ -85,10 +87,10 @@ export default function BalanceCard({ play }: Props) {
         ))}
       </div>
 
-      <div className="mt-3 flex min-h-5 items-center justify-between gap-3 text-xs text-slate-500">
+      <div className="mt-1.5 flex min-h-4 sm:mt-3 items-center justify-between gap-3 text-xs text-slate-500">
         <p>
           {balance === null &&
-            "両方を入力すると収支が確定します。回収がないときは0を入力してください。"}
+            "両方の入力で確定します（回収なしは0）"}
         </p>
         <p role="status" className="flex shrink-0 items-center gap-1">
           {status === "saving" && "保存中..."}

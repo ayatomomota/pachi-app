@@ -13,12 +13,12 @@ export default async function ReleaseNotesPage() {
   const releases = await getChangelog();
 
   return (
-    <div className="page max-w-3xl space-y-6">
+    <div className="page max-w-3xl space-y-3 sm:space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+        <p className="eyebrow">
           Release notes
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="page-title">
           リリースノート
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -54,7 +54,7 @@ export default async function ReleaseNotesPage() {
             ))}
           </nav>
 
-          <div className="space-y-5">
+          <div className="space-y-3 sm:space-y-5">
             {releases.map((r, i) => (
               <ReleaseCard
                 key={r.version}

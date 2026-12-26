@@ -6,7 +6,7 @@ export default function PopularMachines({ machines }: Props) {
   const max = Math.max(...machines.map((m) => m.playCount), 1);
 
   return (
-    <section className="card p-5">
+    <section className="card card-pad">
       <h2 className="card-title">よく遊ばれている遊技台</h2>
       <p className="mb-5 mt-0.5 text-xs text-slate-500">
         全期間の遊技数・上位5台

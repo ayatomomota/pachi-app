@@ -50,11 +50,11 @@ export default function AccountSettings() {
 
   return (
     <section className="card overflow-hidden">
-      <div className="border-b border-slate-100 px-5 py-4">
+      <div className="border-b border-slate-100 px-3 py-2 sm:px-5 sm:py-4">
         <h2 className="card-title">アカウント設定</h2>
       </div>
 
-      <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+      <div className="grid gap-4 p-3 sm:gap-6 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
         {/* パスワード変更 */}
         <form onSubmit={handleChangePassword} className="max-w-md space-y-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-slate-700">

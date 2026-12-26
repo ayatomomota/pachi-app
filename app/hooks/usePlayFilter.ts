@@ -32,6 +32,7 @@ export const usePlayFilter = (userId: string | null, plays: PlaySummary[]) => {
     {
       month: params.get("month") ?? "",
       machineId: params.get("machineId") ?? "",
+      storeId: params.get("storeId") ?? "",
     },
     options
   );

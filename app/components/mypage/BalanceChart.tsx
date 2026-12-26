@@ -39,7 +39,7 @@ export default function BalanceChart({ months }: { months: MonthStat[] }) {
   ]);
 
   return (
-    <section className="card p-5">
+    <section className="card card-pad">
       <div className="mb-7">
         <h2 className="card-title">月別の収支</h2>
         <p className="mt-0.5 text-xs text-slate-500">直近6か月・単位は円</p>
@@ -131,7 +131,7 @@ export default function BalanceChart({ months }: { months: MonthStat[] }) {
             ))}
           </div>
 
-          <details className="mt-4 text-sm">
+          <details className="mt-2 text-sm sm:mt-4">
             <summary className="cursor-pointer text-xs font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400">
               表で表示
             </summary>

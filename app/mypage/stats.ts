@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { Money, sumBalance } from "@/lib/balance";
+import type { Store } from "@/types";
 
 // マイページ用のデータ取得（サーバー専用）
 export const getMyPageData = async (userId: string) => {
@@ -9,6 +10,7 @@ export const getMyPageData = async (userId: string) => {
       where: { userId },
       include: {
         machine: true,
+        store: true,
         records: { select: { diff: true } },
       },
       orderBy: { createdDate: "desc" },
@@ -26,7 +28,7 @@ export const getMyPageData = async (userId: string) => {
 
 type RawPlay = Awaited<
   ReturnType<typeof prisma.play.findMany<{
-    include: { machine: true; records: { select: { diff: true } } };
+    include: { machine: true; store: true; records: { select: { diff: true } } };
   }>>
 >[number];
 
@@ -36,6 +38,7 @@ export type PlayStat = Money & {
   date: Date;
   hasPlayDate: boolean;
   machineName: string | null;
+  store: Store | null;
   recordCount: number;
   diffSum: number;
   average: number | null;
@@ -53,6 +56,7 @@ const toPlayStat = (p: RawPlay): PlayStat => {
     date: p.playDate ?? p.createdDate,
     hasPlayDate: p.playDate !== null,
     machineName: p.machine?.name ?? null,
+    store: p.store,
     recordCount: diffs.length,
     diffSum,
     average: diffs.length > 0 ? round(diffSum / diffs.length) : null,
@@ -171,6 +175,37 @@ export const buildMachineBalances = (plays: PlayStat[]): MachineBalance[] => {
         : [{ id, name: ps[0].machineName, count, balance }];
     })
     .sort((a, b) => b.balance - a.balance);
+};
+
+export type StoreStat = {
+  id: string;
+  name: string;
+  playCount: number;
+  average: number | null;
+  balance: number | null; // 確定した収支がなければ null
+};
+
+// 店舗別の成績（店舗を設定した遊技のみ。収支の高い順で、収支のない店舗は最後）
+export const buildStoreStats = (plays: PlayStat[]): StoreStat[] => {
+  const groups = new Map<string, PlayStat[]>();
+  for (const p of plays) {
+    if (!p.store) continue;
+    groups.set(p.store.id, [...(groups.get(p.store.id) ?? []), p]);
+  }
+  return [...groups.entries()]
+    .map(([id, ps]) => ({
+      id,
+      name: ps[0].store!.name,
+      playCount: ps.length,
+      average: weightedAverage(ps),
+      balance: sumBalance(ps).balance,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.balance === null) - Number(b.balance === null) ||
+        (b.balance ?? 0) - (a.balance ?? 0) ||
+        b.playCount - a.playCount
+    );
 };
 
 export const formatDate = (d: Date) =>

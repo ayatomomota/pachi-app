@@ -17,17 +17,17 @@ const Header = async () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-surface/70 backdrop-blur-xl supports-backdrop-filter:bg-surface/60">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="flex h-12 items-center sm:h-16 justify-between">
           {/* Logo/Site Title */}
           <Link
             href={user ? "/play" : "/"}
             className="group flex items-center gap-2.5"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30 transition-transform group-hover:scale-105">
-              <FiActivity className="h-5 w-5" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30 transition-transform group-hover:scale-105 sm:h-9 sm:w-9 sm:rounded-xl">
+              <FiActivity className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <span className="text-lg font-bold tracking-tight text-slate-900">
+            <span className="text-base font-bold sm:text-lg tracking-tight text-slate-900">
               パチンコ<span className="gradient-text">記録</span>
             </span>
           </Link>

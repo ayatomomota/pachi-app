@@ -12,10 +12,10 @@ type AdminMenuItem = {
 const AdminMenu = ({ menuItems }: { menuItems: AdminMenuItem[] }) => {
   return (
     <section>
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">
+      <h2 className="mb-2 text-sm sm:mb-4 font-semibold uppercase tracking-wider text-slate-500">
         管理ツール
       </h2>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:gap-4 sm:grid-cols-2">
         {menuItems.map((item) => {
           const disabled = item.href === "#";
           return (
@@ -23,7 +23,7 @@ const AdminMenu = ({ menuItems }: { menuItems: AdminMenuItem[] }) => {
               href={item.href}
               key={item.title}
               aria-disabled={disabled}
-              className={`card group relative flex flex-col gap-4 p-5 transition-all duration-200 ${
+              className={`card group relative flex flex-col gap-2 p-3 sm:gap-4 sm:p-5 transition-all duration-200 ${
                 disabled
                   ? "pointer-events-none opacity-60"
                   : "hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 hover:ring-indigo-200"

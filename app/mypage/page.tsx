@@ -4,6 +4,7 @@ import {
   buildMachineBalances,
   buildMachineStats,
   buildMonthly,
+  buildStoreStats,
   buildSummary,
   getMyPageData,
 } from "./stats";
@@ -12,6 +13,7 @@ import StatTiles from "../components/mypage/StatTiles";
 import BalanceSection from "../components/mypage/BalanceSection";
 import MonthlyChart from "../components/mypage/MonthlyChart";
 import MachineStats from "../components/mypage/MachineStats";
+import StoreStats from "../components/mypage/StoreStats";
 import RecentPlays from "../components/mypage/RecentPlays";
 import GoogleLinkSection from "../components/mypage/GoogleLinkSection";
 import AccountSettings from "../components/mypage/AccountSettings";
@@ -31,12 +33,12 @@ export default async function MyPage({ searchParams }: Props) {
   const months = buildMonthly(plays);
 
   return (
-    <div className="page space-y-6">
+    <div className="page space-y-3 sm:space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+        <p className="eyebrow">
           My page
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="page-title">
           マイページ
         </h1>
       </div>
@@ -50,7 +52,7 @@ export default async function MyPage({ searchParams }: Props) {
 
       <StatTiles summary={summary} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-2">
         <MonthlyChart
           months={months}
           overallAverage={summary.overallAverage}
@@ -63,6 +65,8 @@ export default async function MyPage({ searchParams }: Props) {
         months={months}
         machines={buildMachineBalances(plays)}
       />
+
+      <StoreStats stores={buildStoreStats(plays)} />
 
       <RecentPlays plays={plays.slice(0, 5)} />
 

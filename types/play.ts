@@ -1,5 +1,6 @@
 import { Machine } from "./machine";
 import { Record } from "./record";
+import { Store } from "./store";
 
 export type Play = {
   id: string;
@@ -11,6 +12,9 @@ export type Play = {
   startCount: number | null; // startCount can be null
   investment: number | null; // 投資（円）
   payout: number | null; // 回収（円）
+  storeId: string | null;
+  store: Store | null; // 店舗
+  seatNumber: number | null; // 台番号
   machine: Machine | null; // machine can be null
   records: Record[]; // Added records
 };
