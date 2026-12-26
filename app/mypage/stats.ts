@@ -59,7 +59,7 @@ const toPlayStat = (p: RawPlay): PlayStat => {
 
 export const round = (n: number) => Math.round(n * 10) / 10;
 
-// 記録単位の平均（各遊戯の平均の平均ではなく、全記録の回転数の平均）
+// 記録単位の平均（各遊技の平均の平均ではなく、全記録の回転数の平均）
 const weightedAverage = (plays: PlayStat[]) => {
   const count = plays.reduce((s, p) => s + p.recordCount, 0);
   const sum = plays.reduce((s, p) => s + p.diffSum, 0);
@@ -97,7 +97,7 @@ export type MonthStat = {
   yearLabel: string; // 2025年12月
   average: number | null;
   playCount: number;
-  balance: number | null; // 収支（確定した遊戯がなければ null）
+  balance: number | null; // 収支（確定した遊技がなければ null）
   balanceCount: number;
 };
 
@@ -130,7 +130,7 @@ export type MachineStat = {
   average: number;
 };
 
-// 遊戯台別の成績（記録のある台のみ、平均の高い順）
+// 遊技台別の成績（記録のある台のみ、平均の高い順）
 export const buildMachineStats = (plays: PlayStat[]): MachineStat[] => {
   const groups = new Map<string, PlayStat[]>();
   for (const p of plays) {
@@ -149,13 +149,13 @@ export const buildMachineStats = (plays: PlayStat[]): MachineStat[] => {
 };
 
 export type MachineBalance = {
-  id: string | null; // 遊戯台が未設定なら null
+  id: string | null; // 遊技台が未設定なら null
   name: string | null;
   count: number;
   balance: number;
 };
 
-// 遊戯台別の収支（確定した遊戯のみ、収支の高い順。合計が全体と一致するよう未設定も含める）
+// 遊技台別の収支（確定した遊技のみ、収支の高い順。合計が全体と一致するよう未設定も含める）
 export const buildMachineBalances = (plays: PlayStat[]): MachineBalance[] => {
   const groups = new Map<string | null, PlayStat[]>();
   for (const p of plays) {

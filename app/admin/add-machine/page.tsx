@@ -8,8 +8,8 @@ export default function AddMachinePage() {
       <div>
         <BackAdmin />
         <Header
-          title="遊戯台の管理"
-          description="新しい遊戯台の登録や、既存の台の情報を管理します。"
+          title="遊技台の管理"
+          description="新しい遊技台の登録や、既存の台の情報を管理します。"
         />
 
         <main>

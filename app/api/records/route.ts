@@ -46,12 +46,12 @@ export async function POST(req: Request) {
     return new Response("playIdは必須です。", { status: 400 });
   }
 
-  // 遊戯開始回転数は、画面で変更されたときだけ送られてくる
+  // 遊技開始回転数は、画面で変更されたときだけ送られてくる
   if (startCount !== undefined && !Number.isInteger(startCount)) {
-    return new Response("遊戯開始回転数が不正です。", { status: 400 });
+    return new Response("遊技開始回転数が不正です。", { status: 400 });
   }
 
-  // 本人の遊戯記録のみ対象。前回の値はクライアントから受け取らず DB から取得する
+  // 本人の遊技記録のみ対象。前回の値はクライアントから受け取らず DB から取得する
   const play = await prisma.play.findFirst({
     where: { id: playId, userId: user.id },
     select: {
@@ -64,13 +64,13 @@ export async function POST(req: Request) {
     },
   });
   if (!play) {
-    return new Response("遊戯記録が見つかりません。", { status: 404 });
+    return new Response("遊技記録が見つかりません。", { status: 404 });
   }
 
-  // 最初の記録は遊戯開始回転数と比較する
+  // 最初の記録は遊技開始回転数と比較する
   const prev = play.records[0]?.total ?? startCount ?? play.startCount;
   if (prev === null) {
-    return new Response("遊戯開始回転数を入力してください。", { status: 400 });
+    return new Response("遊技開始回転数を入力してください。", { status: 400 });
   }
   if (total <= prev) {
     return new Response(rotationTooSmallMessage(prev, play.records.length > 0), {

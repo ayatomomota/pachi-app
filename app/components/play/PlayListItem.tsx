@@ -48,7 +48,7 @@ export default function PlayListItem({ play, handleDelete }: Props) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-slate-900">
             {play.machine?.name ?? (
-              <span className="text-slate-400">遊戯台 未設定</span>
+              <span className="text-slate-400">遊技台 未設定</span>
             )}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">

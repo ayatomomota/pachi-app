@@ -19,8 +19,8 @@ const adminMenuItems = [
     href: "/admin/add-machine",
     icon: <FiPlusSquare className="h-5 w-5" />,
     accent: "bg-indigo-50 text-indigo-600 dark:text-indigo-400",
-    title: "遊戯台の管理",
-    description: "遊戯台の追加と、登録済みの台の確認を行います。",
+    title: "遊技台の管理",
+    description: "遊技台の追加と、登録済みの台の確認を行います。",
   },
   {
     href: "/admin/user-management",
@@ -46,7 +46,7 @@ const Admin = ({ data }: { data: DashboardData }) => {
       icon: <FiActivity className="h-4 w-4" />,
     },
     {
-      label: "総遊戯数",
+      label: "総遊技数",
       value: data.playCount.toLocaleString(),
       note: `直近7日 +${data.newPlayCount.toLocaleString()}`,
       icon: <FiLayers className="h-4 w-4" />,

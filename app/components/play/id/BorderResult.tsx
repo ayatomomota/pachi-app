@@ -13,7 +13,7 @@ const ICONS = {
   below: <FiArrowDownRight className="h-4 w-4" aria-hidden />,
 };
 
-// 平均回転数の下に、遊戯台のボーダーと比べた結果を表示する
+// 平均回転数の下に、遊技台のボーダーと比べた結果を表示する
 export default function BorderResult({ average, border }: Props) {
   if (border === null) return null;
 

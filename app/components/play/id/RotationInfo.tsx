@@ -14,7 +14,7 @@ type Props = {
   setMachineId: (machineId: string) => void;
 };
 
-// 遊戯情報（遊戯台、日付など）を表示するコンポーネント
+// 遊技情報（遊技台、日付など）を表示するコンポーネント
 export default function RotationInfo({
   playId,
   initialPlay,
@@ -47,7 +47,7 @@ export default function RotationInfo({
   }, [displayDate, initialDate, playId]);
 
   return (
-    // 遊戯台の候補が下のカードに隠れないよう、重なり順を上げる
+    // 遊技台の候補が下のカードに隠れないよう、重なり順を上げる
     <div className="card relative z-10 grid gap-4 p-5 sm:grid-cols-[auto_1fr]">
       <RotationLabel label="日付" icon={<FiCalendar className="h-3.5 w-3.5" />}>
         <input
@@ -59,7 +59,7 @@ export default function RotationInfo({
           onChange={(e) => setUserEnteredDate(e.target.value)}
         />
       </RotationLabel>
-      <RotationLabel label="遊戯台" icon={<FiCpu className="h-3.5 w-3.5" />}>
+      <RotationLabel label="遊技台" icon={<FiCpu className="h-3.5 w-3.5" />}>
         <MachinePicker
           machines={machines}
           machineId={machineId}

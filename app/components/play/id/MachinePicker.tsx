@@ -10,7 +10,7 @@ type Props = {
   onChange: (machineId: string) => void;
 };
 
-// 遊戯台を名前で検索して選ぶ入力欄
+// 遊技台を名前で検索して選ぶ入力欄
 export default function MachinePicker({ machines, machineId, onChange }: Props) {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -71,7 +71,7 @@ export default function MachinePicker({ machines, machineId, onChange }: Props) 
         ref={inputRef}
         type="text"
         role="combobox"
-        aria-label="遊戯台を検索"
+        aria-label="遊技台を検索"
         aria-expanded={isOpen}
         aria-controls={listId}
         aria-autocomplete="list"
@@ -98,7 +98,7 @@ export default function MachinePicker({ machines, machineId, onChange }: Props) 
       {selected && !isOpen && (
         <button
           type="button"
-          aria-label="遊戯台を未設定に戻す"
+          aria-label="遊技台を未設定に戻す"
           onClick={() => select("")}
           className="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg p-2.5 text-slate-400 transition-colors hover:text-slate-700"
         >
@@ -115,7 +115,7 @@ export default function MachinePicker({ machines, machineId, onChange }: Props) 
           <ul
             id={listId}
             role="listbox"
-            aria-label="遊戯台"
+            aria-label="遊技台"
             className="max-h-64 overflow-y-auto overscroll-contain p-1"
           >
             {results.map((machine, index) => (
@@ -145,8 +145,8 @@ export default function MachinePicker({ machines, machineId, onChange }: Props) 
           {results.length === 0 && (
             <p role="status" className="px-4 pb-4 pt-2 text-sm text-slate-500">
               {machines.length === 0
-                ? "遊戯台が登録されていません。"
-                : "一致する遊戯台がありません。"}
+                ? "遊技台が登録されていません。"
+                : "一致する遊技台がありません。"}
             </p>
           )}
         </div>

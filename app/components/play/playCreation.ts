@@ -1,4 +1,4 @@
-// 新しい遊戯記録は、画面を先に表示して裏で作成する。
+// 新しい遊技記録は、画面を先に表示して裏で作成する。
 // 作成が終わる前に行われた編集は、ここで完了を待ってから送信する。
 
 type Creation = {
@@ -14,7 +14,7 @@ export const newPlayId = () =>
     b.toString(16).padStart(2, "0")
   ).join("");
 
-// 遊戯記録を作成する。失敗したら false を返し、同じ ID でもう一度呼ぶと再試行する
+// 遊技記録を作成する。失敗したら false を返し、同じ ID でもう一度呼ぶと再試行する
 export const createPlay = (id: string): Promise<boolean> => {
   let creation = creations.get(id);
   if (!creation) {

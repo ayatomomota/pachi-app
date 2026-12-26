@@ -54,11 +54,11 @@ export const useRotationData = (
     setError(null); // エラーをリセット
     // 入力値のバリデーション
     if (startCount === null || inputTotal === "") {
-      setError("遊戯開始回転数と累計回転数を入力してください");
+      setError("遊技開始回転数と累計回転数を入力してください");
       return;
     }
 
-    // 累計回転数は前回（最初の記録では遊戯開始回転数）より大きい必要がある
+    // 累計回転数は前回（最初の記録では遊技開始回転数）より大きい必要がある
     const prevTotal =
       records.length === 0 ? startCount : records[records.length - 1].total;
     if (inputTotal <= prevTotal) {
@@ -74,7 +74,7 @@ export const useRotationData = (
       record: { id: PENDING_ID, total, diff: total - prevTotal, playId },
     });
 
-    // 新しいレコードをDBに追加（遊戯開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
+    // 新しいレコードをDBに追加（遊技開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
     // keepalive: 保存中に画面を離れても送信を続ける
     await whenPlayCreated(playId);
     const res = await fetch("/api/records", {
@@ -146,7 +146,7 @@ export const useRotationData = (
     play, // 現在のプレイ情報
     inputTotal, // 累計回転数の入力値
     setInputTotal, // 累計回転数入力値を設定する関数
-    startCount, // 遊戯開始回転数
+    startCount, // 遊技開始回転数
     setStartCount, // 遊技開始回転数を設定する関数
     average: isSaving ? averageOf(shownRecords) : average, // 平均回転数
     error, // エラーメッセージ

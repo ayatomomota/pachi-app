@@ -12,7 +12,7 @@ type Props = {
   setInputTotal: (value: number | "") => void;
   handleAdd: () => Promise<void>;
   average: number | null;
-  border: number | null; // 選択中の遊戯台のボーダー
+  border: number | null; // 選択中の遊技台のボーダー
   error: string | null;
   isSaving: boolean;
 };
@@ -55,7 +55,7 @@ export default function RotationInput({
           </p>
         )}
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-          <RotationLabel label="遊戯開始回転数">
+          <RotationLabel label="遊技開始回転数">
             <input
               type="number"
               inputMode="numeric"

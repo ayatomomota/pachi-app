@@ -86,7 +86,7 @@ export async function updateUserName(
   return {};
 }
 
-// ユーザーを削除する（管理者のみ。遊戯記録とログイン情報もすべて削除され、元に戻せない）
+// ユーザーを削除する（管理者のみ。遊技記録とログイン情報もすべて削除され、元に戻せない）
 export async function deleteUser(userId: string): Promise<{ error?: string }> {
   const currentUser = await requireAdmin();
 
@@ -97,7 +97,7 @@ export async function deleteUser(userId: string): Promise<{ error?: string }> {
 
   try {
     // 片方だけ残ると「ログインできるがデータがない」状態になるため、まとめて削除する
-    // （遊戯・記録は User から、Google 連携・セッションは auth.users から連鎖して消える）
+    // （遊技・記録は User から、Google 連携・セッションは auth.users から連鎖して消える）
     const result = await withAdminLock(currentUser.id, async (tx) => {
       const { count } = await tx.user.deleteMany({ where: { id: userId } });
       if (count === 0) return { error: "ユーザーが見つかりません。" };

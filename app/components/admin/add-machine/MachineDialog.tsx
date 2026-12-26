@@ -12,7 +12,7 @@ type Props = {
   onClose: () => void;
 };
 
-// 遊戯台の編集ダイアログ（開いている間だけマウントする）
+// 遊技台の編集ダイアログ（開いている間だけマウントする）
 export default function MachineDialog({ machine, onSaved, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(machine.name);
@@ -66,7 +66,7 @@ export default function MachineDialog({ machine, onSaved, onClose }: Props) {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <h2 id="machine-dialog-title" className="card-title">
-          遊戯台を編集
+          遊技台を編集
         </h2>
         <div>
           <label htmlFor="edit-machine-name" className="label">

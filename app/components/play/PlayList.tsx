@@ -16,7 +16,7 @@ export default function PlayList({ plays, handleDelete }: Props) {
           <FiInbox className="h-6 w-6" />
         </span>
         <p className="text-sm font-medium text-slate-600">
-          まだ遊戯記録がありません
+          まだ遊技記録がありません
         </p>
         <p className="text-xs text-slate-400">
           「新しい記録」から最初の記録を作成しましょう。

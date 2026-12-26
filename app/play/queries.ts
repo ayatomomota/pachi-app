@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-// ユーザーの遊戯記録一覧を取得する（サーバー専用）
+// ユーザーの遊技記録一覧を取得する（サーバー専用）
 export const getPlays = async (userId: string) => {
   return prisma.play.findMany({
     where: { userId },
@@ -9,6 +9,6 @@ export const getPlays = async (userId: string) => {
   });
 };
 
-// 遊戯台の一覧を名前順で取得する（サーバー専用）
+// 遊技台の一覧を名前順で取得する（サーバー専用）
 export const getMachines = async () =>
   prisma.machine.findMany({ orderBy: { name: "asc" } });

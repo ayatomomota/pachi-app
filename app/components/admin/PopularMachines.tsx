@@ -7,13 +7,13 @@ export default function PopularMachines({ machines }: Props) {
 
   return (
     <section className="card p-5">
-      <h2 className="card-title">よく遊ばれている遊戯台</h2>
+      <h2 className="card-title">よく遊ばれている遊技台</h2>
       <p className="mb-5 mt-0.5 text-xs text-slate-500">
-        全期間の遊戯数・上位5台
+        全期間の遊技数・上位5台
       </p>
       {machines.length === 0 ? (
         <p className="py-10 text-center text-sm text-slate-400">
-          遊戯台が設定された遊戯はまだありません。
+          遊技台が設定された遊技はまだありません。
         </p>
       ) : (
         <ol className="space-y-4">

@@ -9,7 +9,7 @@ import {
 } from "../components/play/moneyEdits";
 import { whenPlayCreated } from "../components/play/playCreation";
 
-// 遊戯記録一覧の状態（初期データはサーバーから受け取る）
+// 遊技記録一覧の状態（初期データはサーバーから受け取る）
 export const usePlayList = (serverPlays: PlaySummary[]) => {
   const [addedPlays, setAddedPlays] = useState<PlaySummary[]>([]); // この画面で作成した記録
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
