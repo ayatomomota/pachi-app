@@ -1,212 +1,281 @@
-import { prisma } from "@/lib/prisma";
-import { Money, sumBalance } from "@/lib/balance";
-import type { Store } from "@/types";
+import { balanceOf, Money, sumBalance } from "@/lib/balance";
+import { compareWithBorder } from "@/lib/machine";
+import type { Machine, Store } from "@/types";
 
-// マイページ用のデータ取得（サーバー専用）
-export const getMyPageData = async (userId: string) => {
-  const [user, plays] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId } }),
-    prisma.play.findMany({
-      where: { userId },
-      include: {
-        machine: true,
-        store: true,
-        records: { select: { diff: true } },
-      },
-      orderBy: { createdDate: "desc" },
-    }),
-  ]);
-  // 登録日からの利用日数（登録日を1日目とする）
-  const memberDays = user
-    ? Math.max(
-        1,
-        Math.floor((Date.now() - user.createdDate.getTime()) / 86_400_000) + 1
-      )
-    : null;
-  return { user, memberDays, plays: plays.map(toPlayStat) };
-};
-
-type RawPlay = Awaited<
-  ReturnType<typeof prisma.play.findMany<{
-    include: { machine: true; store: true; records: { select: { diff: true } } };
-  }>>
->[number];
-
+// マイページの集計。日付はすべて YYYY-MM-DD の文字列で扱う（画面とサーバーで共通）
 export type PlayStat = Money & {
   id: string;
-  machineId: string | null;
-  date: Date;
+  dateKey: string; // 遊技日。未設定なら作成日
   hasPlayDate: boolean;
-  machineName: string | null;
+  machine: Machine | null;
   store: Store | null;
   recordCount: number;
   diffSum: number;
-  average: number | null;
 };
 
-const toPlayStat = (p: RawPlay): PlayStat => {
-  // 大当たり後の再開（diff が null）は回転数の記録に含めない
-  const diffs = p.records.flatMap((r) => r.diff ?? []);
-  const diffSum = diffs.reduce((sum, diff) => sum + diff, 0);
+// --- 期間 ---
+
+export const PERIODS = [
+  { value: "month", label: "今月", previousLabel: "先月" },
+  { value: "last", label: "先月", previousLabel: "先々月" },
+  { value: "year", label: "今年", previousLabel: "昨年" },
+  { value: "all", label: "全期間", previousLabel: null },
+] as const;
+
+export type Period = (typeof PERIODS)[number]["value"];
+
+export const DEFAULT_PERIOD: Period = "all";
+
+export const parsePeriod = (value: string | null): Period =>
+  PERIODS.find((p) => p.value === value)?.value ?? DEFAULT_PERIOD;
+
+// dateKey の月（YYYY-MM）を offset か月ずらす
+const shiftMonth = (dateKey: string, offset: number) => {
+  const [year, month] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + offset, 1))
+    .toISOString()
+    .slice(0, 7);
+};
+
+// 期間に含まれる dateKey の先頭部分。全期間なら空文字、比べる期間がなければ null
+const periodPrefix = (period: Period, today: string, previous: boolean) => {
+  const back = previous ? 1 : 0;
+  if (period === "month") return shiftMonth(today, -back);
+  if (period === "last") return shiftMonth(today, -1 - back);
+  if (period === "year") return String(Number(today.slice(0, 4)) - back);
+  return previous ? null : "";
+};
+
+export const filterByPeriod = (
+  plays: PlayStat[],
+  period: Period,
+  today: string,
+  previous = false
+) => {
+  const prefix = periodPrefix(period, today, previous);
+  return prefix === null
+    ? []
+    : plays.filter((p) => p.dateKey.startsWith(prefix));
+};
+
+// --- 集計 ---
+
+const round = (n: number, digits = 1) => Math.round(n * 10 ** digits) / 10 ** digits;
+
+const averageOf = (plays: PlayStat[], digits?: number) => {
+  const count = plays.reduce((s, p) => s + p.recordCount, 0);
+  const sum = plays.reduce((s, p) => s + p.diffSum, 0);
+  return count > 0 ? round(sum / count, digits) : null;
+};
+
+// 記録単位の平均（各遊技の平均の平均ではなく、全記録の回転数の平均）
+export const weightedAverage = (plays: PlayStat[]) => averageOf(plays);
+
+const percent = (part: number, whole: number) =>
+  whole > 0 ? Math.round((part / whole) * 100) : null;
+
+// 収支が確定した遊技の勝敗（プラスなら勝ち、マイナスなら負け、±0 は引き分け）
+const countResults = (plays: PlayStat[]) => {
+  const balances = plays.flatMap((p) => balanceOf(p) ?? []);
+  const wins = balances.filter((b) => b > 0).length;
+  const losses = balances.filter((b) => b < 0).length;
   return {
-    id: p.id,
-    machineId: p.machineId,
-    investment: p.investment,
-    payout: p.payout,
-    date: p.playDate ?? p.createdDate,
-    hasPlayDate: p.playDate !== null,
-    machineName: p.machine?.name ?? null,
-    store: p.store,
-    recordCount: diffs.length,
-    diffSum,
-    average: diffs.length > 0 ? round(diffSum / diffs.length) : null,
+    wins,
+    losses,
+    draws: balances.length - wins - losses,
+    winRate: percent(wins, balances.length),
   };
 };
 
-export const round = (n: number) => Math.round(n * 10) / 10;
-
-// 記録単位の平均（各遊技の平均の平均ではなく、全記録の回転数の平均）
-const weightedAverage = (plays: PlayStat[]) => {
-  const count = plays.reduce((s, p) => s + p.recordCount, 0);
-  const sum = plays.reduce((s, p) => s + p.diffSum, 0);
-  return count > 0 ? round(sum / count) : null;
-};
-
-export type Summary = {
-  playCount: number;
-  recordCount: number;
-  totalRotations: number;
-  overallAverage: number | null;
-  best: PlayStat | null;
-  money: ReturnType<typeof sumBalance>;
-};
-
-export const buildSummary = (plays: PlayStat[]): Summary => {
-  const measured = plays.filter((p) => p.average !== null);
-  const best = measured.reduce<PlayStat | null>(
-    (b, p) => (b === null || p.average! > b.average! ? p : b),
-    null
+export const buildSummary = (plays: PlayStat[]) => {
+  const money = sumBalance(plays);
+  // 遊技ごとに、平均回転数がボーダー以上だったかを数える
+  const compared = plays.flatMap(
+    (p) => compareWithBorder(averageOf([p], 2), p.machine?.border) ?? []
   );
+  const aboveCount = compared.filter((r) => r.level === "above").length;
   return {
     playCount: plays.length,
     recordCount: plays.reduce((s, p) => s + p.recordCount, 0),
     totalRotations: plays.reduce((s, p) => s + p.diffSum, 0),
-    overallAverage: weightedAverage(plays),
-    best,
-    money: sumBalance(plays),
+    average: weightedAverage(plays),
+    money,
+    returnRate: percent(money.payout, money.investment), // 回収率
+    balancePerPlay:
+      money.balance === null ? null : Math.round(money.balance / money.count),
+    ...countResults(plays),
+    border: {
+      count: compared.length,
+      aboveCount,
+      rate: percent(aboveCount, compared.length),
+    },
   };
+};
+
+export type Summary = ReturnType<typeof buildSummary>;
+
+const maxBy = <T,>(items: T[], score: (item: T) => number) =>
+  items.reduce<T | null>(
+    (best, item) => (best === null || score(item) > score(best) ? item : best),
+    null
+  );
+
+// 最高・最低の収支と、最高の平均回転数を記録した遊技
+export const buildHighlights = (plays: PlayStat[]) => {
+  const settled = plays.filter((p) => balanceOf(p) !== null);
+  const bestBalance = maxBy(settled, (p) => balanceOf(p)!);
+  const worstBalance = maxBy(settled, (p) => -balanceOf(p)!);
+  return {
+    bestBalance,
+    // 1 件だけ、またはすべて同じ金額なら最高と同じになるので出さない
+    worstBalance:
+      worstBalance &&
+      bestBalance &&
+      balanceOf(worstBalance) !== balanceOf(bestBalance)
+        ? worstBalance
+        : null,
+    bestAverage: maxBy(
+      plays.filter((p) => p.recordCount > 0),
+      (p) => averageOf([p])!
+    ),
+  };
+};
+
+export type TrendPoint = { dateKey: string; balance: number; total: number };
+
+// 推移（日ごとの金額と、その日までの累計）。金額が null の遊技は含めない
+export const buildTrend = (
+  plays: PlayStat[],
+  amountOf: (p: PlayStat) => number | null = balanceOf
+): TrendPoint[] => {
+  const days = new Map<string, number>();
+  for (const p of plays) {
+    const balance = amountOf(p);
+    if (balance === null) continue;
+    days.set(p.dateKey, (days.get(p.dateKey) ?? 0) + balance);
+  }
+  let total = 0;
+  return [...days]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([dateKey, balance]) => ({ dateKey, balance, total: (total += balance) }));
 };
 
 export type MonthStat = {
   key: string; // YYYY-MM
   label: string; // 12月
-  yearLabel: string; // 2025年12月
+  fullLabel: string; // 2025年12月
   average: number | null;
   playCount: number;
   balance: number | null; // 収支（確定した遊技がなければ null）
   balanceCount: number;
 };
 
-// 直近 months か月分の月別平均（データのない月も空として含める）
-export const buildMonthly = (plays: PlayStat[], months = 6): MonthStat[] => {
-  const now = new Date();
-  const result: MonthStat[] = [];
-  for (let i = months - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    const key = d.toISOString().slice(0, 7);
-    const inMonth = plays.filter((p) => p.date.toISOString().slice(0, 7) === key);
-    const { balance, count } = sumBalance(inMonth);
-    result.push({
+const MONTHS_MIN = 6;
+const MONTHS_MAX = 12;
+
+// 月別の成績（データのない月も空として含める）。1 か月だけの期間では推移にならないので空を返す。
+// 今年なら 1 月から今月まで、全期間なら最初の記録から今月まで（6〜12 か月）
+export const buildMonthly = (
+  plays: PlayStat[],
+  period: Period,
+  today: string
+): MonthStat[] => {
+  if (period === "month" || period === "last") return [];
+  const [year, month] = today.split("-").map(Number);
+  let count = month;
+  if (period === "all") {
+    const first = plays.reduce((min, p) => (p.dateKey < min ? p.dateKey : min), today);
+    const [firstYear, firstMonth] = first.split("-").map(Number);
+    const span = (year - firstYear) * 12 + month - firstMonth + 1;
+    count = Math.min(Math.max(span, MONTHS_MIN), MONTHS_MAX);
+  }
+  if (count < 2) return [];
+  return Array.from({ length: count }, (_, i) => {
+    const key = shiftMonth(today, i - count + 1);
+    const [y, m] = key.split("-").map(Number);
+    const inMonth = plays.filter((p) => p.dateKey.startsWith(key));
+    const money = sumBalance(inMonth);
+    return {
       key,
-      label: `${d.getUTCMonth() + 1}月`,
-      yearLabel: `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月`,
+      label: `${m}月`,
+      fullLabel: `${y}年${m}月`,
       average: weightedAverage(inMonth),
       playCount: inMonth.length,
-      balance,
-      balanceCount: count,
-    });
-  }
-  return result;
+      balance: money.balance,
+      balanceCount: money.count,
+    };
+  });
 };
 
-export type MachineStat = {
-  name: string;
-  playCount: number;
-  recordCount: number;
-  average: number;
-};
+const WEEKDAYS = ["月", "火", "水", "木", "金", "土", "日"];
 
-// 遊技台別の成績（記録のある台のみ、平均の高い順）
-export const buildMachineStats = (plays: PlayStat[]): MachineStat[] => {
-  const groups = new Map<string, PlayStat[]>();
-  for (const p of plays) {
-    if (!p.machineName) continue;
-    groups.set(p.machineName, [...(groups.get(p.machineName) ?? []), p]);
-  }
-  return [...groups.entries()]
-    .map(([name, ps]) => ({
-      name,
-      playCount: ps.length,
-      recordCount: ps.reduce((s, p) => s + p.recordCount, 0),
-      average: weightedAverage(ps),
-    }))
-    .filter((m): m is MachineStat => m.average !== null)
-    .sort((a, b) => b.average - a.average);
-};
+// 曜日別の収支（月曜始まり）
+export const buildWeekdays = (plays: PlayStat[]) =>
+  WEEKDAYS.map((label, i) => {
+    const onDay = plays.filter(
+      (p) => (new Date(p.dateKey).getUTCDay() + 6) % 7 === i
+    );
+    const { balance, count } = sumBalance(onDay);
+    return { label, balance, count, winRate: countResults(onDay).winRate };
+  });
 
-export type MachineBalance = {
-  id: string | null; // 遊技台が未設定なら null
+export type GroupStat = {
+  id: string | null; // 未設定なら null
   name: string | null;
-  count: number;
-  balance: number;
-};
-
-// 遊技台別の収支（確定した遊技のみ、収支の高い順。合計が全体と一致するよう未設定も含める）
-export const buildMachineBalances = (plays: PlayStat[]): MachineBalance[] => {
-  const groups = new Map<string | null, PlayStat[]>();
-  for (const p of plays) {
-    groups.set(p.machineId, [...(groups.get(p.machineId) ?? []), p]);
-  }
-  return [...groups.entries()]
-    .flatMap(([id, ps]) => {
-      const { balance, count } = sumBalance(ps);
-      return balance === null
-        ? []
-        : [{ id, name: ps[0].machineName, count, balance }];
-    })
-    .sort((a, b) => b.balance - a.balance);
-};
-
-export type StoreStat = {
-  id: string;
-  name: string;
   playCount: number;
   average: number | null;
+  border: number | null;
   balance: number | null; // 確定した収支がなければ null
 };
 
-// 店舗別の成績（店舗を設定した遊技のみ。収支の高い順で、収支のない店舗は最後）
-export const buildStoreStats = (plays: PlayStat[]): StoreStat[] => {
-  const groups = new Map<string, PlayStat[]>();
+// 遊技台別、店舗別の成績
+const buildGroups = (
+  plays: PlayStat[],
+  itemOf: (p: PlayStat) => { id: string; name: string; border?: number | null } | null
+): GroupStat[] => {
+  const groups = new Map<string | null, PlayStat[]>();
   for (const p of plays) {
-    if (!p.store) continue;
-    groups.set(p.store.id, [...(groups.get(p.store.id) ?? []), p]);
+    const id = itemOf(p)?.id ?? null;
+    groups.set(id, [...(groups.get(id) ?? []), p]);
   }
-  return [...groups.entries()]
-    .map(([id, ps]) => ({
+  return [...groups].map(([id, ps]) => {
+    const item = itemOf(ps[0]);
+    return {
       id,
-      name: ps[0].store!.name,
+      name: item?.name ?? null,
       playCount: ps.length,
       average: weightedAverage(ps),
+      border: item?.border ?? null,
       balance: sumBalance(ps).balance,
-    }))
-    .sort(
-      (a, b) =>
-        Number(a.balance === null) - Number(b.balance === null) ||
-        (b.balance ?? 0) - (a.balance ?? 0) ||
-        b.playCount - a.playCount
-    );
+    };
+  });
 };
 
-export const formatDate = (d: Date) =>
-  `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+// 合計が全体と一致するよう、遊技台が未設定の遊技も含める
+export const buildMachineStats = (plays: PlayStat[]) =>
+  buildGroups(plays, (p) => p.machine);
+
+// 店舗を設定した遊技だけを集計する
+export const buildStoreStats = (plays: PlayStat[]) =>
+  buildGroups(
+    plays.filter((p) => p.store),
+    (p) => p.store
+  );
+
+export type GroupSort = "balance" | "average" | "playCount";
+
+// 大きい順。値のないものは最後にし、同じ値なら遊技回数の多い順にする
+export const sortGroups = (groups: GroupStat[], sort: GroupSort) =>
+  [...groups].sort(
+    (a, b) =>
+      Number(a[sort] === null) - Number(b[sort] === null) ||
+      (b[sort] ?? 0) - (a[sort] ?? 0) ||
+      b.playCount - a.playCount
+  );
+
+// 新しい順に limit 件（plays は作成の新しい順に並んでいる）
+export const latestPlays = (plays: PlayStat[], limit: number) =>
+  [...plays].sort((a, b) => b.dateKey.localeCompare(a.dateKey)).slice(0, limit);
+
+export const formatDate = (dateKey: string) =>
+  dateKey.split("-").map(Number).join("/");
