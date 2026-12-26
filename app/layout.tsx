@@ -17,6 +17,10 @@ const geistMono = Geist_Mono({
 // 描画前にテーマを適用して、読み込み時の白いちらつきを防ぐ
 const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
+// iOS の Chrome は自動入力のため、フォームや入力欄に目印の属性を足す。
+// 開発中はこれが表示の食い違いとしてエラーになるので、足されたら取り除く（本番には含めない）
+const devScript = `new MutationObserver(function(records){records.forEach(function(r){r.target.removeAttribute("__gcruniqueid")})}).observe(document,{subtree:true,attributes:true,attributeFilter:["__gcruniqueid"]})`;
+
 export const metadata: Metadata = {
   title: "パチンコ記録",
   description: "パチンコ記録用アプリです。",
@@ -31,9 +35,13 @@ export default function RootLayout({
     <html lang="ja" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {process.env.NODE_ENV === "development" && (
+          <script dangerouslySetInnerHTML={{ __html: devScript }} />
+        )}
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}
+        suppressHydrationWarning // 拡張機能が body に属性を足しても警告を出さない
       >
         <Header />
         <div className="flex flex-1 flex-col">{children}</div>
