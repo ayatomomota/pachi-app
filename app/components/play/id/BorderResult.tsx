@@ -13,21 +13,21 @@ const ICONS = {
   below: <FiArrowDownRight className="h-4 w-4" aria-hidden />,
 };
 
-// 平均回転数の下に、遊技台のボーダーと比べた結果を表示する
+// 平均回転数の右に、遊技台のボーダーと比べた結果を表示する
 export default function BorderResult({ average, border }: Props) {
   if (border === null) return null;
 
   const result = compareWithBorder(average, border);
 
   return (
-    <div className="relative mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <span className="text-sm font-medium text-white/85">
+    <div className="relative flex shrink-0 flex-col items-end gap-1 sm:gap-1.5">
+      <span className="text-xs font-medium text-white/85 sm:text-sm">
         ボーダー <span className="tabular-nums">{border}</span> 回
       </span>
       {result && (
         <span
           role="status"
-          className={`badge px-3 py-1 text-sm font-bold ${BORDER_LEVELS[result.level].panel}`}
+          className={`badge whitespace-nowrap px-2 text-sm font-bold sm:px-3 sm:py-1 ${BORDER_LEVELS[result.level].panel}`}
         >
           {ICONS[result.level]}
           <span className="tabular-nums">{result.diff}</span>

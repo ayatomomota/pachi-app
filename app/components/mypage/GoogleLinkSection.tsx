@@ -10,7 +10,7 @@ export default async function GoogleLinkSection({ errorCode, justLinked }: Props
   const { data } = await supabase.auth.getUser();
   if (!data.user) {
     return (
-      <section className="card p-5 text-sm text-slate-500">
+      <section className="card card-pad text-sm text-slate-500">
         外部アカウントの連携状態を取得できませんでした。
       </section>
     );

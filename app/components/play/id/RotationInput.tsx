@@ -32,7 +32,7 @@ export default function RotationInput({
   isSaving,
 }: Props) {
   return (
-    <div className="card min-w-0 space-y-4 p-3 sm:p-5">
+    <div className="card min-w-0 space-y-2.5 p-2.5 sm:space-y-4 sm:p-5">
       <RotationLabel label="遊技開始回転数">
         <input
           type="number"
@@ -48,7 +48,7 @@ export default function RotationInput({
       <RotationLabel label="累計回転数">
         {/* formAction を使うと送信後に React がフォームをリセットし、入力中・保存失敗時の値が消えるため onSubmit で送信する */}
         <form
-          className="space-y-2"
+          className="space-y-1.5 sm:space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
             startTransition(handleAdd);

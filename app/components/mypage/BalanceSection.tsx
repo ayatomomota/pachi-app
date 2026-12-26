@@ -16,8 +16,8 @@ export default function BalanceSection({ summary, months, machines }: Props) {
   const { balance, investment, payout, count } = summary.money;
 
   return (
-    <section className="space-y-4" aria-labelledby="balance-title">
-      <div className="card p-5">
+    <section className="space-y-3 sm:space-y-4" aria-labelledby="balance-title">
+      <div className="card card-pad">
         <h2 id="balance-title" className="card-title">
           収支
         </h2>
@@ -29,11 +29,11 @@ export default function BalanceSection({ summary, months, machines }: Props) {
             記録画面で投資と回収を入力すると、ここに集計が表示されます。
           </p>
         ) : (
-          <dl className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-3">
-            <div className="basis-full sm:basis-auto">
+          <dl className="mt-2 flex flex-wrap items-end gap-x-6 gap-y-1 sm:mt-4 sm:gap-x-8 sm:gap-y-3">
+            <div>
               <dt className="text-xs font-medium text-slate-500">収支合計</dt>
               <dd
-                className={`mt-1 text-3xl font-bold tabular-nums tracking-tight ${amountColor(balance)}`}
+                className={`text-2xl font-bold tabular-nums tracking-tight sm:mt-1 sm:text-3xl ${amountColor(balance)}`}
               >
                 {formatSigned(balance)}
                 <span className="ml-1 text-sm font-medium text-slate-500">円</span>
@@ -45,7 +45,7 @@ export default function BalanceSection({ summary, months, machines }: Props) {
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-xs font-medium text-slate-500">{label}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums text-slate-700">
+                <dd className="text-base font-semibold tabular-nums sm:mt-1 sm:text-lg text-slate-700">
                   {value.toLocaleString("ja-JP")}
                   <span className="ml-1 text-xs font-medium text-slate-500">円</span>
                 </dd>
@@ -56,20 +56,20 @@ export default function BalanceSection({ summary, months, machines }: Props) {
       </div>
 
       {balance !== null && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-2">
           <BalanceChart months={months} />
-          <section className="card p-5">
+          <section className="card card-pad">
             <h2 className="card-title">遊技台別の収支</h2>
             <p className="mt-0.5 text-xs text-slate-500">収支の高い順</p>
             <ul
-              className="mt-4 max-h-72 divide-y divide-slate-100 overflow-y-auto"
+              className="mt-2 max-h-72 sm:mt-4 divide-y divide-slate-100 overflow-y-auto"
               tabIndex={0}
               aria-label="遊技台別の収支"
             >
               {machines.map((m) => (
                 <li
                   key={m.id ?? "none"}
-                  className="flex items-baseline gap-3 py-2.5 text-sm"
+                  className="flex items-baseline gap-3 py-1.5 text-sm sm:py-2.5"
                 >
                   <span className="min-w-0 flex-1 truncate font-medium text-slate-700">
                     {m.name ?? <span className="text-slate-500">遊技台 未設定</span>}

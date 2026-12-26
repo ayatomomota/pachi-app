@@ -128,17 +128,28 @@ input[type="number"] {
 }
 
 @layer components {
-  /* レイアウト */
+  /* レイアウト（主に iPhone で使うため、スマホ幅では余白を詰めて1画面の情報を増やす） */
   .page {
-    @apply mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10 animate-fade-in;
+    @apply mx-auto w-full max-w-5xl px-3 py-3 sm:px-6 sm:py-10 animate-fade-in;
   }
   .page-wide {
-    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 animate-fade-in;
+    @apply mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-10 lg:px-8 animate-fade-in;
+  }
+
+  /* 見出し */
+  .eyebrow {
+    @apply hidden text-xs font-semibold uppercase tracking-widest text-indigo-600 sm:block dark:text-indigo-400;
+  }
+  .page-title {
+    @apply text-xl font-bold tracking-tight text-slate-900 sm:mt-1 sm:text-3xl;
   }
 
   /* カード */
   .card {
     @apply rounded-2xl bg-surface/90 shadow-sm shadow-black/5 ring-1 ring-slate-900/5 backdrop-blur-sm dark:shadow-black/30 dark:ring-white/[0.06];
+  }
+  .card-pad {
+    @apply p-3 sm:p-5;
   }
   .card-title {
     @apply text-base font-semibold tracking-tight text-slate-900;
@@ -169,11 +180,11 @@ input[type="number"] {
 
   /* フォーム */
   .label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500;
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500;
   }
   /* iOS は 16px 未満の入力欄にフォーカスすると画面を拡大するため、タッチ端末では 16px にする */
   .input {
-    @apply w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-base pointer-fine:text-sm text-slate-900 shadow-sm ring-1 ring-slate-200 transition placeholder:text-slate-400 hover:ring-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500;
+    @apply w-full rounded-xl border-0 bg-surface px-3 py-2 text-base sm:px-3.5 sm:py-2.5 pointer-fine:text-sm text-slate-900 shadow-sm ring-1 ring-slate-200 transition placeholder:text-slate-400 hover:ring-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500;
   }
 
   /* その他 */

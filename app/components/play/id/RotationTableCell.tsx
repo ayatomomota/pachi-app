@@ -6,6 +6,6 @@ type Props = {
 
 export default function RotationTableCell({ children }: Props) {
   return (
-    <td className="px-1.5 py-2.5 text-center sm:px-4 text-sm tabular-nums">{children}</td>
+    <td className="px-1.5 py-1 text-center sm:px-4 sm:py-2.5 text-sm tabular-nums">{children}</td>
   );
 }

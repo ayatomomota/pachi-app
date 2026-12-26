@@ -30,7 +30,7 @@ export default function MonthlyChart({ months, overallAverage }: Props) {
   const y = (v: number) => (v / top) * PLOT_HEIGHT;
 
   return (
-    <section className="card p-5">
+    <section className="card card-pad">
       <div className="mb-5">
         <h2 className="card-title">月別の平均回転数</h2>
         <p className="mt-0.5 text-xs text-slate-500">直近6か月・記録単位の平均</p>
@@ -135,7 +135,7 @@ export default function MonthlyChart({ months, overallAverage }: Props) {
           </div>
 
           {/* 表での表示 */}
-          <details className="mt-4 text-sm">
+          <details className="mt-2 text-sm sm:mt-4">
             <summary className="cursor-pointer text-xs font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400">
               表で表示
             </summary>

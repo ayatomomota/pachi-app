@@ -57,10 +57,10 @@ export default function AddMachine() {
     );
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
       {/* Left Column: Add Form */}
       <div className="lg:col-span-1">
-        <div className="card p-6 lg:sticky lg:top-24">
+        <div className="card p-3 sm:p-6 lg:sticky lg:top-24">
           <div className="mb-5 flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:text-indigo-400">
               <FiPlusSquare className="h-5 w-5" />

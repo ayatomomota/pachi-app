@@ -11,7 +11,7 @@ export default function Footer() {
     : null;
 
   return (
-    <footer className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-8 text-xs text-slate-400 sm:px-6 lg:px-8">
+    <footer className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-3 py-4 text-xs sm:py-8 text-slate-400 sm:px-6 lg:px-8">
       <span>© パチンコ記録</span>
       <Link
         href="/release-notes"

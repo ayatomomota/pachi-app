@@ -23,7 +23,7 @@ export default function RestartForm({ handleRestart, isSaving }: Props) {
     return (
       <button
         type="button"
-        className="btn btn-secondary w-full gap-1 whitespace-normal px-1 text-xs sm:gap-2 sm:text-sm"
+        className="btn btn-secondary w-full py-2 gap-1 whitespace-normal px-1 text-xs sm:gap-2 sm:text-sm"
         disabled={isSaving}
         onClick={() => setIsOpen(true)}
       >

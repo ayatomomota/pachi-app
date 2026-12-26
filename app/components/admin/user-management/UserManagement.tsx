@@ -70,7 +70,7 @@ const UserManagement = ({ users }: PropsType) => {
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-slate-100 p-3 sm:flex-row sm:p-5 sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <h2 className="card-title">ユーザー一覧</h2>
           <span className="badge bg-slate-100 text-slate-600">
@@ -96,7 +96,7 @@ const UserManagement = ({ users }: PropsType) => {
       </div>
 
       {error && (
-        <div className="p-5 pb-0">
+        <div className="p-3 pb-0 sm:p-5 sm:pb-0">
           <p role="alert" className="alert-error">
             <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
