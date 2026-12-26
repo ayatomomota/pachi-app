@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { FiTrash2 } from "react-icons/fi";
+import { FiMapPin, FiTrash2 } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import LinkPendingIcon from "./LinkPendingIcon";
 import PlaySubmitButton from "./PlaySubmitButton";
@@ -20,22 +20,22 @@ export default function PlayListItem({ play, handleDelete }: Props) {
   const date = play.playDate ? new Date(play.playDate) : null;
 
   return (
-    <li className="card group flex items-center gap-2 p-2 pr-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-200">
+    <li className="card group flex items-center gap-1 p-1 pr-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-200 sm:gap-2 sm:p-2 sm:pr-3">
       <Link
         href={`/play/${play.id}`}
-        className="flex min-w-0 flex-1 items-center gap-4 rounded-xl p-2"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 sm:gap-4 sm:p-2"
       >
         {/* 日付ブロック */}
-        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-linear-to-br from-indigo-50 to-violet-50 ring-1 ring-indigo-100">
+        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-linear-to-br from-indigo-50 to-violet-50 leading-tight ring-1 ring-indigo-100 sm:h-14 sm:w-14 sm:rounded-xl">
           {date ? (
             <>
+              <span className="text-[10px] text-slate-500 tabular-nums">
+                {date.getFullYear()}
+              </span>
+              <span className="text-sm font-bold text-slate-900 tabular-nums sm:text-base">
+                {date.getMonth() + 1}/{date.getDate()}
+              </span>
               <span className="text-[10px] font-semibold text-indigo-500 dark:text-indigo-400">
-                {date.getMonth() + 1}月
-              </span>
-              <span className="text-xl font-bold leading-none text-slate-900 tabular-nums">
-                {date.getDate()}
-              </span>
-              <span className="text-[10px] text-slate-400">
                 {WEEKDAYS[date.getDay()]}
               </span>
             </>
@@ -46,12 +46,23 @@ export default function PlayListItem({ play, handleDelete }: Props) {
 
         {/* 情報 */}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-slate-900">
+          <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
             {play.machine?.name ?? (
               <span className="text-slate-400">遊技台 未設定</span>
             )}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {(play.store || play.seatNumber !== null) && (
+            <p className="flex items-center gap-1 text-xs sm:mt-0.5 text-slate-500">
+              <FiMapPin className="h-3 w-3 shrink-0" aria-hidden />
+              {play.store && <span className="truncate">{play.store.name}</span>}
+              {play.seatNumber !== null && (
+                <span className="shrink-0 tabular-nums">
+                  {play.seatNumber}番台
+                </span>
+              )}
+            </p>
+          )}
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:mt-1 sm:gap-x-2">
             <span className="badge bg-indigo-50 text-indigo-700">
               平均 {play.average ?? "—"} 回
             </span>
@@ -65,11 +76,6 @@ export default function PlayListItem({ play, handleDelete }: Props) {
               </span>
             )}
             <BalanceBadge money={play} />
-            {date && (
-              <span className="text-xs text-slate-400">
-                {date.getFullYear()}
-              </span>
-            )}
           </div>
         </div>
 

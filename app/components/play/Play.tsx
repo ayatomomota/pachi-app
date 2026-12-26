@@ -10,15 +10,16 @@ import Loading from "@/app/components/common/loading";
 import { useNewPlay } from "@/app/hooks/useNewPlay";
 import { usePlayFilter } from "@/app/hooks/usePlayFilter";
 import { usePlayList } from "@/app/hooks/usePlayList";
-import { Machine, PlaySummary } from "@/types";
+import { Machine, PlaySummary, Store } from "@/types";
 
 type Props = {
   userId: string | null;
   serverPlays: PlaySummary[];
   machines: Machine[];
+  stores: Store[];
 };
 
-const Play = ({ userId, serverPlays, machines }: Props) => {
+const Play = ({ userId, serverPlays, machines, stores }: Props) => {
   const { plays, addPlay, handleDelete } = usePlayList(serverPlays);
   const { options, filter, setFilter, filteredPlays } = usePlayFilter(
     userId,
@@ -37,12 +38,13 @@ const Play = ({ userId, serverPlays, machines }: Props) => {
         key={openPlay.id}
         play={openPlay}
         machines={machines}
+        stores={stores}
         notice={
           failed && (
             // 入力中にスクロールしていても見えるよう、ヘッダーの下に固定する
             <div
               role="alert"
-              className="sticky top-20 z-40 rounded-xl bg-surface shadow-lg"
+              className="sticky top-14 sm:top-20 z-40 rounded-xl bg-surface shadow-lg"
             >
               <div className="alert-error items-center">
                 <FiAlertCircle className="h-4 w-4 shrink-0" />
@@ -66,7 +68,7 @@ const Play = ({ userId, serverPlays, machines }: Props) => {
   if (isMissing) return <Loading />;
 
   return (
-    <div className="page space-y-6">
+    <div className="page space-y-3 sm:space-y-6">
       <PlayListHeader
         userId={userId}
         plays={filteredPlays}

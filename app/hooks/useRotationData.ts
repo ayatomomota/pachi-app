@@ -6,6 +6,7 @@ import {
   rotationTooSmallMessage,
 } from "@/lib/rotation";
 import { whenPlayCreated } from "../components/play/playCreation";
+import { setPlayEdit } from "../components/play/playEdits";
 
 // 保存中の変更（サーバーの応答を待たずに画面へ反映する）
 type PendingChange =
@@ -92,6 +93,7 @@ export const useRotationData = (
     }
 
     const { record, average: newAverage } = await res.json();
+    setPlayEdit(playId, { average: newAverage }); // 一覧にも反映する
     startTransition(() => {
       setPlay((prev) => ({ ...prev, startCount }));
       setRecords([...records, record]); // stateを更新
@@ -154,6 +156,7 @@ export const useRotationData = (
     }
 
     const { average: newAverage } = await res.json();
+    setPlayEdit(playId, { average: newAverage }); // 一覧にも反映する
     startTransition(() => {
       setRecords(records.filter((r) => r.id !== recordId)); // stateを更新
       setAverage(newAverage); // 平均回転数を更新
