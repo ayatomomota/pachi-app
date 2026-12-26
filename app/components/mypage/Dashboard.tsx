@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FiBarChart2 } from "react-icons/fi";
 import {
+  buildExpected,
   buildMachineStats,
   buildMonthly,
   buildStoreStats,
@@ -21,6 +22,7 @@ import { formatSigned, sumBalance } from "@/lib/balance";
 import BalanceOverview from "./BalanceOverview";
 import { yenAxisLabel } from "./chartScale";
 import ColumnChart from "./ColumnChart";
+import ExpectedValue from "./ExpectedValue";
 import GroupStats from "./GroupStats";
 import Highlights from "./Highlights";
 import RecentPlays from "./RecentPlays";
@@ -105,6 +107,7 @@ export default function Dashboard({ plays: allPlays, today }: Props) {
             }
           />
           <StatTiles summary={summary} />
+          <ExpectedValue key={`expected-${period}`} stat={buildExpected(plays)} />
           <Highlights plays={plays} />
 
           {/* グラフが奇数個なら、最後の 1 つを横いっぱいに広げる */}

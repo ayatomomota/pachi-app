@@ -4,10 +4,11 @@ import BorderResult from "./BorderResult";
 type Props = {
   average: number | null;
   border: number | null; // 選択中の遊技台のボーダー
+  expected: number | null; // 期待値（円）
 };
 
 // 平均回転数（左）と、ボーダーとの比較（右）を表示する
-export default function AverageCard({ average, border }: Props) {
+export default function AverageCard({ average, border, expected }: Props) {
   return (
     <div className="card relative flex items-center justify-between gap-3 overflow-hidden bg-linear-to-br from-indigo-600 via-indigo-600 to-violet-600 px-3 py-2 text-white sm:px-5 sm:py-5">
       <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
@@ -24,7 +25,7 @@ export default function AverageCard({ average, border }: Props) {
           <span className="text-sm font-medium text-white/75">回</span>
         </p>
       </div>
-      <BorderResult average={average} border={border} />
+      <BorderResult average={average} border={border} expected={expected} />
     </div>
   );
 }

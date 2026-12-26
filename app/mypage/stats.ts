@@ -1,5 +1,5 @@
 import { balanceOf, Money, sumBalance } from "@/lib/balance";
-import { compareWithBorder } from "@/lib/machine";
+import { compareWithBorder, expectedValue } from "@/lib/machine";
 import type { Machine, Store } from "@/types";
 
 // マイページの集計。日付はすべて YYYY-MM-DD の文字列で扱う（画面とサーバーで共通）
@@ -159,6 +159,28 @@ export const buildTrend = (
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([dateKey, balance]) => ({ dateKey, balance, total: (total += balance) }));
 };
+
+const expectedOf = (p: PlayStat) =>
+  expectedValue(p.diffSum, p.recordCount, p.machine?.border);
+
+// 期待値と実際の収支の比較。同じ条件で比べるため、両方がそろった遊技だけを集計する
+export const buildExpected = (plays: PlayStat[]) => {
+  const both = plays.filter(
+    (p) => expectedOf(p) !== null && balanceOf(p) !== null
+  );
+  const expected = both.reduce((sum, p) => sum + expectedOf(p)!, 0);
+  const balance = both.reduce((sum, p) => sum + balanceOf(p)!, 0);
+  return {
+    count: both.length,
+    expected,
+    balance,
+    diff: balance - expected,
+    expectedTrend: buildTrend(both, expectedOf),
+    balanceTrend: buildTrend(both),
+  };
+};
+
+export type ExpectedStat = ReturnType<typeof buildExpected>;
 
 export type MonthStat = {
   key: string; // YYYY-MM

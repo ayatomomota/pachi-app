@@ -5,6 +5,7 @@ import BalanceCard from "./BalanceCard";
 import RotationInput from "./RotationInput";
 import RotationDisplay from "./RotationDisplay";
 import { Play, Record } from "@/types";
+import { expectedValue } from "@/lib/machine";
 import { isRestart } from "@/lib/rotation";
 
 type Props = {
@@ -35,9 +36,17 @@ export default function RotationTable({
     handleDeleteLast,
   } = useRotationData(playId, initialPlay, initialRecords);
 
+  // 大当たり後の再開は、回転数の記録に含めない
+  const added = records.filter((r) => !isRestart(r));
+  const rotations = added.reduce((sum, r) => sum + (r.diff ?? 0), 0);
+
   return (
     <div className="space-y-2 sm:space-y-4">
-      <AverageCard average={average} border={border} />
+      <AverageCard
+        average={average}
+        border={border}
+        expected={expectedValue(rotations, added.length, border)}
+      />
       {/* 記録を見ながら入力できるよう、スマホでも横に並べる */}
       <div className="grid grid-cols-2 gap-2 sm:gap-4">
         <RotationInput
@@ -58,10 +67,7 @@ export default function RotationTable({
           handleDeleteLast={handleDeleteLast}
         />
       </div>
-      <BalanceCard
-        play={initialPlay}
-        addedCount={records.filter((r) => !isRestart(r)).length}
-      />
+      <BalanceCard play={initialPlay} addedCount={added.length} />
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { YEN_PER_RECORD } from "./balance";
+
 export const MACHINE_NAME_MAX = 100;
 export const BORDER_MAX = 100;
 
@@ -49,3 +51,14 @@ export const compareWithBorder = (
     ? { level: "above", diff: `+${diff.toFixed(1)}` }
     : { level: "below", diff: `−${Math.abs(diff).toFixed(1)}` };
 };
+
+// 期待値（円）。回した分をボーダーどおりの台で回すのにかかる金額と、実際にかかった金額の差。
+// rotations は回転数の合計、count は「追加」した回数。ボーダーか記録がなければ計算しない
+export const expectedValue = (
+  rotations: number,
+  count: number,
+  border: number | null | undefined
+): number | null =>
+  !border || count === 0
+    ? null
+    : Math.round(YEN_PER_RECORD * (rotations / border - count));
