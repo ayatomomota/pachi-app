@@ -10,7 +10,7 @@ import {
   NoriuchiMemberView,
   NoriuchiView,
 } from "@/lib/noriuchi";
-import ConfirmDialog from "./ConfirmDialog";
+import ConfirmDialog from "../ui/ConfirmDialog";
 import ErrorAlert from "./ErrorAlert";
 import InviteCard from "./InviteCard";
 import ManualMemberDialog from "./ManualMemberDialog";

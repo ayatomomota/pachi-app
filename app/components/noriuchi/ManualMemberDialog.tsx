@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { parseYen } from "@/lib/balance";
 import { NoriuchiMemberView, parseManualMember } from "@/lib/noriuchi";
-import Dialog from "./Dialog";
+import Dialog from "../ui/Dialog";
 import ErrorAlert from "./ErrorAlert";
 
 type Props = {

@@ -6,7 +6,7 @@ import PlayListItem from "./PlayListItem";
 type Props = {
   plays: PlaySummary[];
   hasOthers: boolean; // 絞り込みで隠れている記録があるか
-  handleDelete: (playId: string) => void;
+  handleDelete: (playId: string) => Promise<void>;
 };
 
 export default function PlayList({

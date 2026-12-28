@@ -1,16 +1,17 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { FiMapPin, FiTrash2, FiUsers } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import LinkPendingIcon from "./LinkPendingIcon";
-import PlaySubmitButton from "./PlaySubmitButton";
+import ConfirmDialog from "../ui/ConfirmDialog";
 import BalanceBadge from "./BalanceBadge";
 import { compareWithBorder } from "@/lib/machine";
 import { BORDER_LEVELS } from "./borderLevels";
 
 type Props = {
   play: PlaySummary;
-  handleDelete: (playId: string) => void;
+  handleDelete: (playId: string) => Promise<void>;
 };
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -18,6 +19,17 @@ const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 export default function PlayListItem({ play, handleDelete }: Props) {
   const result = compareWithBorder(play.average, play.machine?.border);
   const date = play.playDate ? new Date(play.playDate) : null;
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // 作成中の記録は完了を待つため時間がかかる。待つ間も操作できるよう、先に閉じる。
+  // 成功すると一覧から消え、失敗した理由は一覧の上に表示する
+  const handleConfirm = async () => {
+    setIsConfirming(false);
+    setIsDeleting(true);
+    await handleDelete(play.id);
+    setIsDeleting(false);
+  };
 
   return (
     <li className="card group flex items-center gap-1 p-1 pr-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-200 sm:gap-2 sm:p-2 sm:pr-3">
@@ -89,16 +101,32 @@ export default function PlayListItem({ play, handleDelete }: Props) {
         <LinkPendingIcon />
       </Link>
 
-      <form>
-        <PlaySubmitButton
-          text=""
-          loadingText=""
-          ariaLabel="この記録を削除"
-          icon={<FiTrash2 className="h-4 w-4" />}
-          className="btn-ghost btn-icon text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-          formAction={() => handleDelete(play.id)}
+      <button
+        type="button"
+        aria-label="この記録を削除"
+        className="btn btn-ghost btn-icon text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+        disabled={isDeleting}
+        onClick={() => setIsConfirming(true)}
+      >
+        {isDeleting ? (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        ) : (
+          <FiTrash2 className="h-4 w-4" />
+        )}
+      </button>
+      {isConfirming && (
+        <ConfirmDialog
+          title="この記録を削除しますか？"
+          text={`${date ? `${date.getMonth() + 1}/${date.getDate()}の` : ""}「${
+            play.machine?.name ?? "遊技台 未設定"
+          }」の記録を、回転数や収支も含めて削除します。元に戻せません。`}
+          submitLabel="削除する"
+          isDanger
+          isBusy={false}
+          onSubmit={() => void handleConfirm()}
+          onClose={() => setIsConfirming(false)}
         />
-      </form>
+      )}
     </li>
   );
 }

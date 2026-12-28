@@ -22,7 +22,7 @@ export default function ConfirmDialog({
 }: Props) {
   return (
     <Dialog title={title} isBusy={isBusy} onClose={onClose}>
-      <p className="text-sm text-slate-700">{text}</p>
+      <p className="wrap-anywhere text-sm text-slate-700">{text}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button
           type="button"
