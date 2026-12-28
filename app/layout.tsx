@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/header/Header";
+import BottomNav from "./components/common/BottomNav";
 import Footer from "./components/common/Footer";
 import { APP_SHORT_NAME, isDevelopment } from "@/lib/env";
 import { THEME_COLORS } from "@/lib/theme";
@@ -31,6 +32,9 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false }, // iOS が回転数や金額を電話番号とみなすのを防ぐ
 };
 
+// 画面の端まで使う。ホームバーやカメラと重なる部分は、env(safe-area-inset-*) で余白を取る
+export const viewport: Viewport = { viewportFit: "cover" };
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -51,6 +55,7 @@ export default function RootLayout({
         <Header />
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
+        <BottomNav />
       </body>
     </html>
   );

@@ -21,7 +21,7 @@ const Header = async () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b bg-surface/70 backdrop-blur-xl supports-backdrop-filter:bg-surface/60 ${
+      className={`sticky top-0 z-50 w-full border-b pt-[env(safe-area-inset-top)] bg-surface/70 backdrop-blur-xl supports-backdrop-filter:bg-surface/60 ${
         isDevelopment ? "border-amber-400" : "border-slate-200/60"
       }`}
     >
