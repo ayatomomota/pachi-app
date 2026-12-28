@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import type { Permission } from "@prisma/client";
 import { Machine, Play, Store } from "@/types";
-import { usePlace } from "@/app/hooks/usePlace";
+import type { PlaceState } from "@/app/hooks/usePlace";
 import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
 import { updatePlayFields } from "./rotationActions";
 import { rememberMachine, rememberStore } from "../addedPlaces";
@@ -18,6 +18,8 @@ type Props = {
   stores: Store[];
   machineId: string;
   setMachineId: (machineId: string) => void;
+  place: PlaceState;
+  changeStore: (store: Store | null) => void;
   noriuchi: PlayNoriuchiState;
   permissions: Permission[]; // ログイン中のユーザーが持つ権限
 };
@@ -30,11 +32,12 @@ export default function RotationInfo({
   stores,
   machineId,
   setMachineId,
+  place,
+  changeStore,
   noriuchi,
   permissions,
 }: Props) {
   const id = useId();
-  const place = usePlace(playId, initialPlay);
   const [userEnteredDate, setUserEnteredDate] = useState<string | null>(null);
 
   const [adding, setAdding] = useState<"machine" | "store" | null>(null); // 追加のダイアログ
@@ -116,7 +119,7 @@ export default function RotationInfo({
           items={stores}
           selectedId={place.storeId}
           onChange={(id) =>
-            place.changeStore(stores.find((s) => s.id === id) ?? null)
+            changeStore(stores.find((s) => s.id === id) ?? null)
           }
           onAdd={
             permissions.includes("STORE_CREATE")
@@ -163,7 +166,7 @@ export default function RotationInfo({
           }}
           onStoreAdded={(store) => {
             rememberStore(store);
-            place.changeStore(store);
+            changeStore(store);
             setAdding(null);
           }}
           onClose={() => setAdding(null)}

@@ -37,7 +37,7 @@ export const getUsage = async (kind: Kind): Promise<Record<string, number>> => {
   return Object.fromEntries(rows.map((r) => [r.storeId ?? "", r._count]));
 };
 
-type RemoveResult = "ok" | "notFound" | "inUse";
+type RemoveResult = "ok" | "notFound" | "inUse" | "hasBalls";
 
 // 削除する。mergeInto があれば、記録をそちらへ移してから削除する
 const remove = (kind: Kind, id: string, mergeInto: string | null) =>
@@ -75,9 +75,26 @@ const remove = (kind: Kind, id: string, mergeInto: string | null) =>
           where: { storeId: id },
           data: { storeId: mergeInto },
         });
+        // 貯玉の残高も、まとめる先に足す
+        await tx.$executeRaw`
+          INSERT INTO "SavedBalls" ("userId", "storeId", base)
+          SELECT "userId", ${mergeInto}, base FROM "SavedBalls" WHERE "storeId" = ${id}
+          ON CONFLICT ("userId", "storeId")
+          DO UPDATE SET base = "SavedBalls".base + EXCLUDED.base`;
+        // まとめる先に換金率がなければ引き継ぐ
+        const { exchangeRate } = await tx.store.findUniqueOrThrow({ where: { id } });
+        await tx.store.updateMany({
+          where: { id: mergeInto, exchangeRate: null },
+          data: { exchangeRate },
+        });
       } else if (await tx.play.count({ where: { storeId: id } })) {
         return "inUse";
+      } else if (
+        await tx.savedBalls.count({ where: { storeId: id, base: { not: 0 } } })
+      ) {
+        return "hasBalls";
       }
+      await tx.savedBalls.deleteMany({ where: { storeId: id } });
       await tx.store.delete({ where: { id } });
     }
     return "ok";
@@ -113,6 +130,11 @@ export const handleRemove = async (kind: Kind, request: Request) => {
         "記録で使われているため削除できません。画面を読み込み直してください。",
         { status: 409 }
       );
+    }
+    if (result === "hasBalls") {
+      return new Response("貯玉の残高が登録されているため削除できません。", {
+        status: 409,
+      });
     }
     return Response.json({ id });
   } catch (err) {

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { jstDateKey } from "@/lib/date";
 import { getAdjustments } from "@/lib/noriuchiData";
+import { getSavedBalls } from "@/lib/savedBallsData";
 import { attachPlace, getMachines, getStores } from "../play/queries";
 import type { PlayStat } from "./stats";
 
@@ -8,14 +9,14 @@ import type { PlayStat } from "./stats";
 export const getMyPageData = async (userId: string) => {
   // 回転数は DB で合計し、記録を 1 件ずつ読み込まない。
   // 大当たり後の再開は diff が null なので、件数にも合計にも入らない
-  const [user, plays, totals, machines, stores, adjustments] = await Promise.all([
+  const [user, plays, totals, machines, stores, adjustments, savedBalls] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),
     prisma.play.findMany({
       where: { userId },
       orderBy: { createdDate: "desc" },
     }),
     prisma.record.groupBy({
-      by: ["playId"],
+      by: ["playId", "source"],
       where: { play: { userId } },
       _count: { diff: true },
       _sum: { diff: true },
@@ -23,6 +24,7 @@ export const getMyPageData = async (userId: string) => {
     getMachines(),
     getStores(),
     getAdjustments(userId),
+    getSavedBalls(userId),
   ]);
   const now = Date.now();
   // 登録日からの利用日数（登録日を1日目とする）
@@ -30,9 +32,14 @@ export const getMyPageData = async (userId: string) => {
     ? Math.max(1, Math.floor((now - user.createdDate.getTime()) / 86_400_000) + 1)
     : null;
 
-  const totalOf = new Map(totals.map((t) => [t.playId, t]));
+  const totalsOf = new Map<string, typeof totals>();
+  for (const t of totals) {
+    totalsOf.set(t.playId, [...(totalsOf.get(t.playId) ?? []), t]);
+  }
   const stats = attachPlace(plays, machines, stores).map((p): PlayStat => {
-    const total = totalOf.get(p.id);
+    const rows = totalsOf.get(p.id) ?? [];
+    const countOf = (items: typeof rows) =>
+      items.reduce((sum, t) => sum + t._count.diff, 0);
     return {
       id: p.id,
       // 遊技日は UTC の 0 時で保存している。未設定なら作成日（日本時間）を使う
@@ -44,8 +51,9 @@ export const getMyPageData = async (userId: string) => {
       store: p.store,
       investment: p.investment,
       payout: p.payout,
-      recordCount: total?._count.diff ?? 0,
-      diffSum: total?._sum.diff ?? 0,
+      recordCount: countOf(rows),
+      ballCount: countOf(rows.filter((t) => t.source !== "CASH")),
+      diffSum: rows.reduce((sum, t) => sum + (t._sum.diff ?? 0), 0),
     };
   });
   return {
@@ -53,6 +61,8 @@ export const getMyPageData = async (userId: string) => {
     memberDays,
     plays: stats,
     adjustments,
+    stores,
+    savedBalls,
     today: jstDateKey(now),
   };
 };

@@ -1,6 +1,7 @@
 import { authorizeApi } from "@/lib/auth";
 import { isValidYen } from "@/lib/balance";
 import { respond, updatePlay } from "@/lib/noriuchiData";
+import { isValidBalls, isValidRate } from "@/lib/savedBalls";
 import { isValidSeatNumber } from "@/lib/store";
 import { NextResponse } from "next/server";
 
@@ -18,6 +19,9 @@ const pickUpdatableFields = (body: Record<string, unknown>) => {
     average?: number | null;
     investment?: number | null;
     payout?: number | null;
+    savedUsed?: number | null;
+    savedAdded?: number | null;
+    ballRate?: number | null;
     storeId?: string | null;
     seatNumber?: number | null;
   } = {};
@@ -52,6 +56,16 @@ const pickUpdatableFields = (body: Record<string, unknown>) => {
     const v = body[key];
     if (!isValidYen(v)) return null;
     data[key] = v;
+  }
+  for (const key of ["savedUsed", "savedAdded"] as const) {
+    if (!(key in body)) continue;
+    const v = body[key];
+    if (!isValidBalls(v)) return null;
+    data[key] = v;
+  }
+  if ("ballRate" in body) {
+    if (!isValidRate(body.ballRate)) return null;
+    data.ballRate = body.ballRate;
   }
   if ("seatNumber" in body) {
     if (!isValidSeatNumber(body.seatNumber)) return null;

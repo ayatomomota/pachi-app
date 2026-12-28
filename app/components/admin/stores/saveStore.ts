@@ -1,5 +1,5 @@
 import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
-import { parseStoreName } from "@/lib/store";
+import { parseStoreInput } from "@/lib/store";
 import { Store } from "@/types";
 
 type Result =
@@ -10,14 +10,15 @@ type Result =
 export const saveStore = async (input: {
   id?: string;
   name: string;
+  exchangeRate: string; // 空文字なら未登録
 }): Promise<Result> => {
-  const { name, error } = parseStoreName(input.name);
+  const { data, error } = parseStoreInput(input);
   if (error !== undefined) return { error };
 
   const res = await fetch("/api/stores", {
     method: input.id ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: input.id, name }),
+    body: JSON.stringify({ id: input.id, ...data }),
   }).catch(() => null);
   // 未ログインだとログイン画面へ転送されるため、転送された応答は成功とみなさない
   if (res?.ok && !res.redirected) return { store: await res.json() };

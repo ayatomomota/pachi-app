@@ -3,7 +3,9 @@ import { startTransition } from "react";
 import SubmitButton from "../../ui/SubmitButton";
 import RotationLabel from "./RotationLabel";
 import RestartForm from "./RestartForm";
+import SourceToggle from "./SourceToggle";
 import { FiPlus } from "react-icons/fi";
+import type { RecordSource } from "@prisma/client";
 import { Record } from "@/types";
 import { baseLabel } from "@/lib/rotation";
 
@@ -13,6 +15,8 @@ type Props = {
   inputTotal: number | "";
   setInputTotal: (value: number | "") => void;
   handleAdd: () => Promise<void>;
+  source: RecordSource;
+  setSource: (value: RecordSource) => void;
   handleRestart: (total: number | "") => Promise<boolean>;
   lastRecord: Record | undefined;
   error: string | null;
@@ -26,6 +30,8 @@ export default function RotationInput({
   inputTotal,
   setInputTotal,
   handleAdd,
+  source,
+  setSource,
   handleRestart,
   lastRecord,
   error,
@@ -73,6 +79,7 @@ export default function RotationInput({
               回
             </p>
           )}
+          <SourceToggle value={source} onChange={setSource} />
           <SubmitButton
             text="追加"
             loadingText="保存中..."

@@ -5,11 +5,26 @@ import { FiList, FiRotateCcw, FiZap } from "react-icons/fi";
 import RotationTableHeader from "./RotationTableHeader";
 import RotationTableCell from "./RotationTableCell";
 import SubmitButton from "../../ui/SubmitButton";
+import { SOURCES } from "./SourceToggle";
 
 type Props = {
   records: Record[];
   isSaving: boolean;
   handleDeleteLast: () => void;
+};
+
+// 持ち玉か貯玉で打った記録に付ける印
+const SourceMark = ({ source: value }: Pick<Record, "source">) => {
+  const source = SOURCES.find((s) => s.value === value);
+  return source?.mark ? (
+    <span
+      title={source.label}
+      className="ml-0.5 rounded bg-emerald-500/15 px-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"
+    >
+      <span aria-hidden>{source.mark}</span>
+      <span className="sr-only">{source.label}</span>
+    </span>
+  ) : null;
 };
 
 // 記録一覧。高さは横に並ぶ入力欄に合わせ、入りきらない分は中でスクロールする
@@ -101,6 +116,7 @@ export default function RotationDisplay({
                           <span className="text-slate-400">
                             {numbers[index]}
                           </span>
+                          <SourceMark source={record.source} />
                         </RotationTableCell>
                         <RotationTableCell>
                           <span className="font-medium text-slate-900">

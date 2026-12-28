@@ -552,7 +552,14 @@ export const updatePlay = async (
   userId: string,
   data: Prisma.PlayUncheckedUpdateManyInput
 ) => {
-  const isGuarded = ["investment", "payout", "playDate"].some((k) => k in data);
+  const isGuarded = [
+    "investment",
+    "payout",
+    "savedUsed",
+    "savedAdded",
+    "ballRate",
+    "playDate",
+  ].some((k) => k in data);
   // ほとんどの記録はノリ打ちと関係ないので、まず 1 回の更新で済ませる
   const { count } = await prisma.play.updateMany({
     where: { id, userId, ...(isGuarded && { noriuchiId: null }) },

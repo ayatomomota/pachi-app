@@ -7,6 +7,7 @@ import { STORE_NAME_MAX } from "@/lib/store";
 import type { ImportedStore } from "@/lib/storeImport";
 import { Store } from "@/types";
 import PageImport from "../PageImport";
+import RateField from "./RateField";
 import { saveStore } from "./saveStore";
 
 type Props = {
@@ -24,6 +25,7 @@ export default function StoreForm({
   onSavingChange,
 }: Props) {
   const [name, setName] = useState("");
+  const [rate, setRate] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -36,11 +38,12 @@ export default function StoreForm({
     setError(null);
     setIsSaving(true);
     onSavingChange?.(true);
-    const { store, error } = await saveStore({ name });
+    const { store, error } = await saveStore({ name, exchangeRate: rate });
     setIsSaving(false);
     onSavingChange?.(false);
     if (error !== undefined) return setError(error);
     setName("");
+    setRate("");
     onAdded(store);
   };
 
@@ -85,8 +88,10 @@ export default function StoreForm({
               </output>
             )}
           </div>
-          {existing && (
+          {existing ? (
             <p className="text-sm text-slate-500">この店舗は登録済みです。</p>
+          ) : (
+            <RateField id="storeRate" value={rate} onChange={setRate} />
           )}
           {error && (
             <p role="alert" className="alert-error">

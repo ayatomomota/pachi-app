@@ -5,7 +5,7 @@ import {
   restartInvalidMessage,
   rotationTooSmallMessage,
 } from "@/lib/rotation";
-import type { Prisma } from "@prisma/client";
+import { RecordSource, type Prisma } from "@prisma/client";
 
 // 平均回転数を記録から計算し直して保存する（DB との往復を 1 回で済ませる）
 // 大当たり後の再開は diff が null なので、AVG の対象にならない
@@ -23,12 +23,15 @@ export async function POST(req: Request) {
   const { user, error } = await authorizeApi();
   if (error) return error;
 
-  const { totalRotation, playId, startCount, restart } = await req
+  const { totalRotation, playId, startCount, restart, source } = await req
     .json()
     .catch(() => ({}));
 
   // restart なら、大当たり後の回転数を次の記録の起点として保存する
   if (restart !== undefined && typeof restart !== "boolean") {
+    return new Response("入力内容が不正です。", { status: 400 });
+  }
+  if (source !== undefined && !Object.hasOwn(RecordSource, source)) {
     return new Response("入力内容が不正です。", { status: 400 });
   }
   if (restart && !isValidRestart(totalRotation)) {
@@ -90,6 +93,7 @@ export async function POST(req: Request) {
         total, // 累計回転数（再開なら大当たり後の回転数）
         diff, // 当該回転数（再開なら null）
         playId,
+        source: restart ? undefined : source, // 省略すると現金
       },
     });
     return { record, average: await refreshAverage(tx, playId) };

@@ -12,6 +12,9 @@ export type Play = {
   startCount: number | null; // startCount can be null
   investment: number | null; // 投資（円）
   payout: number | null; // 回収（円）
+  savedUsed: number | null; // 使った貯玉（玉）
+  savedAdded: number | null; // 預けた玉
+  ballRate: number | null; // 貯玉を円に直すときに使った換金率（null なら等価）
   storeId: string | null;
   store: Store | null; // 店舗
   seatNumber: number | null; // 台番号
