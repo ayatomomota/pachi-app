@@ -20,7 +20,17 @@ import Settlement from "./Settlement";
 
 export default function NoriuchiDetail({ initial }: { initial: NoriuchiView }) {
   const router = useRouter();
-  const { view, error, isBusy, reload, request, run } = useNoriuchi(initial);
+  const {
+    view,
+    error,
+    isBusy,
+    isGone,
+    isRefreshing,
+    reload,
+    refresh,
+    request,
+    run,
+  } = useNoriuchi(initial);
   const [editing, setEditing] = useState<NoriuchiMemberView | "new" | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
   const { members, isSettled, isOwner } = view;
@@ -36,6 +46,20 @@ export default function NoriuchiDetail({ initial }: { initial: NoriuchiView }) {
     else setIsLeaving(false);
   };
 
+  if (isGone) {
+    return (
+      <div className="card card-pad space-y-3 text-center">
+        <h1 className="card-title">このノリ打ちは開けません</h1>
+        <p role="alert" className="text-sm text-slate-700">
+          作成した人が削除したか、参加者から外れています。自分の遊技の記録は残っています。
+        </p>
+        <Link href="/noriuchi" className="btn btn-secondary">
+          ノリ打ちの一覧へ
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2 sm:space-y-4">
       <div className="flex items-end justify-between gap-3">
@@ -46,11 +70,14 @@ export default function NoriuchiDetail({ initial }: { initial: NoriuchiView }) {
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          disabled={isBusy}
-          onClick={() => void reload()}
+          disabled={isBusy || isRefreshing}
+          onClick={() => void refresh()}
         >
-          <FiRefreshCw className="h-3.5 w-3.5" aria-hidden />
-          最新にする
+          <FiRefreshCw
+            className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+            aria-hidden
+          />
+          {isRefreshing ? "更新中..." : "最新にする"}
         </button>
       </div>
 

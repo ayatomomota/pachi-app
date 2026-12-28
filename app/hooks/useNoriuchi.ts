@@ -7,15 +7,28 @@ export const useNoriuchi = (initial: NoriuchiView) => {
   const [view, setView] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [isGone, setIsGone] = useState(false); // 削除されたか、参加者ではなくなった
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const running = useRef(false); // 操作中に届いた古い内容で上書きしないためのフラグ
   const endpoint = `/api/noriuchi/${initial.id}`;
 
-  // 最新の内容にする（ほかの参加者の入力を反映する）
+  // 最新の内容にする（ほかの参加者の入力を反映する）。成功したら null、失敗したら理由を返す
   const reload = useCallback(async () => {
-    if (running.current) return;
-    const { data } = await send<NoriuchiView>(endpoint);
-    if (data && !running.current) setView(data);
+    if (running.current) return null;
+    const { data, error, status } = await send<NoriuchiView>(endpoint);
+    if (running.current) return null;
+    if (data) setView(data);
+    if (status === 404) setIsGone(true);
+    return error ?? null;
   }, [endpoint]);
+
+  // 「最新にする」ボタン。自動の更新と違い、失敗したら理由を表示する
+  const refresh = async () => {
+    setError(null);
+    setIsRefreshing(true);
+    setError(await reload());
+    setIsRefreshing(false);
+  };
 
   // 記録画面や別のアプリから戻ったときに、最新の内容にする
   useEffect(() => {
@@ -48,5 +61,15 @@ export const useNoriuchi = (initial: NoriuchiView) => {
     return message === null;
   };
 
-  return { view, error, isBusy, reload, request, run };
+  return {
+    view,
+    error,
+    isBusy,
+    isGone,
+    isRefreshing,
+    reload,
+    refresh,
+    request,
+    run,
+  };
 };

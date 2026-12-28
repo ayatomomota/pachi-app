@@ -1,9 +1,11 @@
 "use client";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { parseCode } from "@/lib/noriuchi";
+import { extractCode, formatCode } from "@/lib/noriuchi";
 import ErrorAlert from "./ErrorAlert";
 import { send } from "./send";
+
+const PASTED_LENGTH = 12; // これより長ければ、コードの入力ではなく文章の貼り付けとみなす
 
 // ノリ打ちを始める、または招待コードで参加する
 export default function NoriuchiStart({ today }: { today: string }) {
@@ -23,13 +25,22 @@ export default function NoriuchiStart({ today }: { today: string }) {
     setBusy(null);
   };
 
+  // 招待の文章やリンクを貼り付けたら、コードだけを残す
+  const handleCodeChange = (text: string) => {
+    const found = text.length > PASTED_LENGTH ? extractCode(text) : null;
+    setCode(found ? formatCode(found) : text);
+  };
+
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!parseCode(code)) {
-      setError("招待コードは、8 文字の英数字で入力してください。");
+    const found = extractCode(code);
+    if (!found) {
+      setError(
+        "招待コードが見つかりません。8 文字の英数字か、招待リンクを入力してください。"
+      );
       return;
     }
-    void submit("join", "/api/noriuchi/join", { code });
+    void submit("join", "/api/noriuchi/join", { code: found });
   };
 
   return (
@@ -67,9 +78,12 @@ export default function NoriuchiStart({ today }: { today: string }) {
         </div>
       </form>
       <form className="card card-pad" onSubmit={handleJoin} noValidate>
-        <label htmlFor={`${id}-code`} className="card-title mb-2 block">
+        <label htmlFor={`${id}-code`} className="card-title block">
           招待コードで参加
         </label>
+        <p className="mb-2 mt-0.5 text-xs text-slate-500">
+          届いた招待の文章やリンクを、そのまま貼り付けても参加できます。
+        </p>
         <div className="flex gap-2">
           <input
             id={`${id}-code`}
@@ -81,7 +95,7 @@ export default function NoriuchiStart({ today }: { today: string }) {
             spellCheck={false}
             enterKeyHint="go"
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => handleCodeChange(e.target.value)}
           />
           <button
             type="submit"

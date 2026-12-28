@@ -23,6 +23,17 @@ export const parseCode = (input: unknown): string | null => {
   return CODE_PATTERN.test(code) ? code : null;
 };
 
+// 貼り付けた文章から招待コードを取り出す（コードだけ、招待リンク、招待の文章のどれでもよい）
+export const extractCode = (input: string): string | null => {
+  const text = input.normalize("NFKC").toUpperCase();
+  const chars = `[${CODE_CHARS}]`;
+  const found =
+    // 1 行の入力欄に貼ると改行が消え、コードのすぐ後ろに文字が続くことがあるので、リンクを先に見る
+    text.match(new RegExp(`/JOIN/(${chars}{${CODE_LENGTH}})(?![A-Z0-9])`))?.[1] ??
+    text.match(new RegExp(`(?<![A-Z0-9])${chars}{4}-${chars}{4}(?![A-Z0-9])`))?.[0];
+  return parseCode(found ?? input);
+};
+
 // 読みやすいように 4 文字ずつ区切る
 export const formatCode = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;
 
@@ -124,6 +135,7 @@ export type NoriuchiView = {
   id: string;
   code: string | null; // 精算後は招待できないので null
   dateKey: string;
+  day: NoriuchiDay;
   isSettled: boolean;
   isOwner: boolean;
   balance: number;
@@ -132,6 +144,12 @@ export type NoriuchiView = {
   version: string; // 見ている内容のまま精算されることを確かめるための値
   ownPlays: (NoriuchiPlay & { included: boolean; elsewhere: boolean })[]; // 自分のその日の記録
 };
+
+// 今日から見た遊技日。新しい記録が自動で含まれるのは、今日のノリ打ちだけ
+export type NoriuchiDay = "past" | "today" | "future";
+
+export const compareDay = (dateKey: string, today: string): NoriuchiDay =>
+  dateKey === today ? "today" : dateKey < today ? "past" : "future";
 
 // 遊技履歴や一覧に出す、ノリ打ちの要約
 export type NoriuchiSummary = Pick<

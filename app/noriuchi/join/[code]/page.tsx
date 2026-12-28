@@ -42,7 +42,9 @@ export default async function JoinPage({ params }: Props) {
             <ul className="list-disc space-y-1 pl-5 text-xs text-slate-500">
               <li>参加した全員の収支を合計し、均等に分けます。</li>
               <li>
-                参加後に作成したこの日の記録は、自動で含まれます（1 件ずつ外せます）。
+                {invite.day === "past"
+                  ? "この日の自分の記録は、参加したあとに、含めるものを選びます。"
+                  : "参加後に作成したこの日の記録は、自動で含まれます（1 件ずつ外せます）。"}
               </li>
               <li>
                 含めた記録の台、回転数、収支と、プレイヤー名が、ほかの参加者に見えます。

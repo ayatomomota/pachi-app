@@ -8,9 +8,16 @@ import PlayFacts from "./PlayFacts";
 import { send } from "./send";
 import Switch from "./Switch";
 
+// 記録が自動で含まれるかの案内
+const DAY_NOTES = {
+  past: "過去の日のノリ打ちなので、自動では含まれません。記録を追加するには、日付をこの日に変えてから、ここでオンにしてください。",
+  today: "これから作成する記録は、自動で含まれます。",
+  future: "この日になってから作成する記録は、自動で含まれます。",
+};
+
 type Props = {
   view: NoriuchiView;
-  reload: () => Promise<void>;
+  reload: () => Promise<unknown>;
 };
 
 // 自分のその日の記録。1 件ずつ、ノリ打ちに含めるかを選ぶ
@@ -39,7 +46,7 @@ export default function OwnPlays({ view, reload }: Props) {
           : view.isSettled
             ? "精算済みのため、変更できません。"
             : "オンにした記録だけを、収支の合計に含めます。"}
-        {!view.isSettled && "これから作成する記録は、自動で含まれます。"}
+        {!view.isSettled && DAY_NOTES[view.day]}
       </p>
       {view.ownPlays.length > 0 && (
         <ul className="mt-2 divide-y divide-slate-100">
