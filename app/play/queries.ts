@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getAdjustments, getNoriuchiSummaries } from "@/lib/noriuchiData";
 import type { Machine, Store } from "@/types";
 
 // 遊技台の一覧を名前順で取得する（サーバー専用）
@@ -29,10 +30,18 @@ export const attachPlace = <
 
 // 遊技履歴に必要なデータを取得する（サーバー専用。並び順は画面側で決める）
 export const getPlayList = async (userId: string) => {
-  const [plays, machines, stores] = await Promise.all([
+  const [plays, machines, stores, noriuchis, adjustments] = await Promise.all([
     prisma.play.findMany({ where: { userId } }),
     getMachines(),
     getStores(),
+    getNoriuchiSummaries(userId, { openOnly: true }),
+    getAdjustments(userId),
   ]);
-  return { plays: attachPlace(plays, machines, stores), machines, stores };
+  return {
+    plays: attachPlace(plays, machines, stores),
+    machines,
+    stores,
+    noriuchis, // 精算していないノリ打ち
+    adjustments,
+  };
 };

@@ -4,6 +4,7 @@ import AverageCard from "./AverageCard";
 import BalanceCard from "./BalanceCard";
 import RotationInput from "./RotationInput";
 import RotationDisplay from "./RotationDisplay";
+import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
 import { Play, Record } from "@/types";
 import { expectedValue } from "@/lib/machine";
 import { isRestart } from "@/lib/rotation";
@@ -13,6 +14,7 @@ type Props = {
   initialPlay: Play;
   initialRecords: Record[];
   border: number | null;
+  noriuchi: PlayNoriuchiState;
 };
 
 export default function RotationTable({
@@ -20,6 +22,7 @@ export default function RotationTable({
   initialPlay,
   initialRecords,
   border,
+  noriuchi,
 }: Props) {
   const {
     records,
@@ -65,7 +68,11 @@ export default function RotationTable({
           handleDeleteLast={handleDeleteLast}
         />
       </div>
-      <BalanceCard play={initialPlay} addedCount={added.length} />
+      <BalanceCard
+        play={initialPlay}
+        addedCount={added.length}
+        noriuchi={noriuchi}
+      />
     </div>
   );
 }

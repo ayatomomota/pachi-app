@@ -47,8 +47,11 @@ model Play {
   store      Store?   @relation(fields: [storeId], references: [id])
   user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   records    Record[]
+  noriuchiId String?  // 収支を分けるノリ打ち（含めないなら null）
+  noriuchi   Noriuchi? @relation(fields: [noriuchiId], references: [id])
 
   @@index([userId])
+  @@index([noriuchiId])
 }
 
 // 一般ユーザーに個別に付ける権限（管理者は、付けなくてもすべての操作ができる）
@@ -76,6 +79,8 @@ model User {
   iconUpdatedAt DateTime? // アイコン画像を設定した日時（未設定なら null）
   icon        UserIcon?
   plays      Play[]
+  noriuchis  Noriuchi[]
+  noriuchiMembers NoriuchiMember[]
 }
 
 // アイコン画像（256px の JPEG）。User を読むたびに画像まで読まないよう、表を分ける
@@ -83,4 +88,34 @@ model UserIcon {
   userId     String   @id
   data       Bytes
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ノリ打ち（複数人の収支を合計し、均等に分ける）
+model Noriuchi {
+  id         String   @id @default(cuid())
+  code       String   @unique // 招待コード（精算するまで有効）
+  playDate   DateTime // 遊技日（Play.playDate と同じく、その日付の UTC 0 時）
+  createdAt  DateTime @default(now())
+  settledAt  DateTime? // 精算した日時（精算前なら null）
+  ownerId    String?  // 作成したユーザー（退会したら null）
+  owner      User?    @relation(fields: [ownerId], references: [id])
+  members    NoriuchiMember[]
+  plays      Play[]
+}
+
+// ノリ打ちの参加者。userId があればアプリのユーザー、なければ手入力（または退会したユーザー）
+model NoriuchiMember {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  noriuchiId String
+  noriuchi   Noriuchi @relation(fields: [noriuchiId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  name       String?  // 手入力した名前（アプリのユーザーなら null）
+  investment Int?     // 手入力した投資。アプリのユーザーは、精算したときの合計を入れる
+  payout     Int?     // 回収（投資と同じ）
+  share      Int?     // 精算で決まった取り分（精算前なら null）
+
+  @@unique([noriuchiId, userId])
+  @@index([userId])
 }

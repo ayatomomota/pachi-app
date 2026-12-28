@@ -1,7 +1,8 @@
 "use client";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { FiAlertCircle, FiCheck, FiEdit3 } from "react-icons/fi";
 import { useBalance } from "@/app/hooks/useBalance";
+import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
 import {
   balanceOf,
   formatSigned,
@@ -9,10 +10,12 @@ import {
   YEN_PER_RECORD,
 } from "@/lib/balance";
 import { Play } from "@/types";
+import NoriuchiSwitch from "./NoriuchiSwitch";
 
 type Props = {
   play: Play;
   addedCount: number; // 「追加」した件数（大当たり後の再開は含めない）
+  noriuchi: PlayNoriuchiState;
 };
 
 const FIELDS = [
@@ -21,16 +24,22 @@ const FIELDS = [
 ] as const;
 
 // 投資と回収を入力し、収支を表示する（入力内容は自動で保存する）
-export default function BalanceCard({ play, addedCount }: Props) {
+export default function BalanceCard({ play, addedCount, noriuchi }: Props) {
   const id = useId();
   const { texts, errors, money, status, change, fill, blur, retry } = useBalance(
     play.id,
     play
   );
   const balance = balanceOf(money);
+  const { isLocked, reload } = noriuchi;
   // 記録から計算した投資額。すでに同じ金額なら案内しない
   const recorded = addedCount * YEN_PER_RECORD;
-  const canFill = recorded > 0 && money.investment !== recorded;
+  const canFill = !isLocked && recorded > 0 && money.investment !== recorded;
+
+  // 入力している間に、ほかの参加者が精算したのかもしれない
+  useEffect(() => {
+    if (status === "failed") void reload();
+  }, [status, reload]);
 
   return (
     <section className="card card-pad" aria-labelledby={`${id}-title`}>
@@ -70,6 +79,7 @@ export default function BalanceCard({ play, addedCount }: Props) {
               autoComplete="off"
               enterKeyHint="done"
               value={texts[key]}
+              disabled={isLocked}
               placeholder={placeholder}
               aria-invalid={!!errors[key]}
               aria-describedby={errors[key] ? `${id}-${key}-error` : undefined}
@@ -125,16 +135,23 @@ export default function BalanceCard({ play, addedCount }: Props) {
       {status === "failed" && (
         <div role="alert" className="alert-error mt-3 items-center">
           <FiAlertCircle className="h-4 w-4 shrink-0" />
-          <span className="flex-1">収支を保存できませんでした。</span>
-          <button
-            type="button"
-            className="btn btn-danger btn-sm shrink-0"
-            onClick={() => void retry()}
-          >
-            再試行
-          </button>
+          <span className="flex-1">
+            {isLocked
+              ? "ノリ打ちが精算済みになったため、いまの入力は保存されていません。"
+              : "収支を保存できませんでした。"}
+          </span>
+          {!isLocked && (
+            <button
+              type="button"
+              className="btn btn-danger btn-sm shrink-0"
+              onClick={() => void retry()}
+            >
+              再試行
+            </button>
+          )}
         </div>
       )}
+      <NoriuchiSwitch state={noriuchi} />
     </section>
   );
 }

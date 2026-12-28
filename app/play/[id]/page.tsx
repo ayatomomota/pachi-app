@@ -22,6 +22,7 @@ export default async function PlayEditPage({ params }: Props) {
       play={detail.play}
       machines={detail.machines}
       stores={detail.stores}
+      noriuchi={detail.noriuchi}
     />
   );
 }

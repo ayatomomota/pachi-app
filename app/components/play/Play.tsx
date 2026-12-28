@@ -5,12 +5,18 @@ import { FiAlertCircle, FiLogIn } from "react-icons/fi";
 import PlayListHeader from "@/app/components/play/PlayListHeader";
 import PlayFilterBar from "@/app/components/play/PlayFilterBar";
 import PlayList from "@/app/components/play/PlayList";
+import NoriuchiLink from "@/app/components/noriuchi/NoriuchiLink";
+import ErrorAlert from "@/app/components/noriuchi/ErrorAlert";
 import PlayDetail from "@/app/components/play/id/PlayDetail";
 import Loading from "@/app/components/common/loading";
-import { latestStoreOfToday } from "@/app/components/play/playFilter";
+import {
+  filterAdjustments,
+  latestStoreOfToday,
+} from "@/app/components/play/playFilter";
 import { useNewPlay } from "@/app/hooks/useNewPlay";
 import { usePlayFilter } from "@/app/hooks/usePlayFilter";
 import { usePlayList } from "@/app/hooks/usePlayList";
+import type { Adjustment, NoriuchiSummary } from "@/lib/noriuchi";
 import { Machine, PlaySummary, Store } from "@/types";
 
 type Props = {
@@ -18,10 +24,19 @@ type Props = {
   serverPlays: PlaySummary[];
   machines: Machine[];
   stores: Store[];
+  noriuchis: NoriuchiSummary[]; // 精算していないノリ打ち
+  adjustments: Adjustment[]; // ノリ打ちの精算
 };
 
-const Play = ({ userId, serverPlays, machines, stores }: Props) => {
-  const { plays, addPlay, handleDelete } = usePlayList(serverPlays);
+const Play = ({
+  userId,
+  serverPlays,
+  machines,
+  stores,
+  noriuchis,
+  adjustments,
+}: Props) => {
+  const { plays, addPlay, handleDelete, deleteError } = usePlayList(serverPlays);
   const { options, filter, setFilter, filteredPlays } = usePlayFilter(
     userId,
     plays
@@ -74,8 +89,13 @@ const Play = ({ userId, serverPlays, machines, stores }: Props) => {
       <PlayListHeader
         userId={userId}
         plays={filteredPlays}
+        adjustments={filterAdjustments(adjustments, filter)}
         handleCreate={handleCreate}
       />
+      {noriuchis.map((item) => (
+        <NoriuchiLink key={item.id} item={item} />
+      ))}
+      <ErrorAlert message={deleteError} />
       {plays.length > 0 && (
         <PlayFilterBar
           options={options}

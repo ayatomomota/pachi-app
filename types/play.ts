@@ -15,6 +15,7 @@ export type Play = {
   storeId: string | null;
   store: Store | null; // 店舗
   seatNumber: number | null; // 台番号
+  noriuchiId: string | null; // 含めているノリ打ち
   machine: Machine | null; // machine can be null
   records: Record[]; // Added records
 };

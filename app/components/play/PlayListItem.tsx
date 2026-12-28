@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { FiMapPin, FiTrash2 } from "react-icons/fi";
+import { FiMapPin, FiTrash2, FiUsers } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import LinkPendingIcon from "./LinkPendingIcon";
 import PlaySubmitButton from "./PlaySubmitButton";
@@ -76,6 +76,13 @@ export default function PlayListItem({ play, handleDelete }: Props) {
               </span>
             )}
             <BalanceBadge money={play} />
+            {play.noriuchiId && (
+              <FiUsers
+                className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400"
+                role="img"
+                aria-label="ノリ打ち"
+              />
+            )}
           </div>
         </div>
 

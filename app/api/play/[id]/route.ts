@@ -1,13 +1,10 @@
-import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
 import { isValidYen } from "@/lib/balance";
+import { respond, updatePlay } from "@/lib/noriuchiData";
 import { isValidSeatNumber } from "@/lib/store";
 import { NextResponse } from "next/server";
 
 type Params = { params: Promise<{ id: string }> };
-
-const notFound = () =>
-  NextResponse.json({ error: "遊技記録が見つかりません。" }, { status: 404 });
 
 const isNullableNumber = (v: unknown): v is number | null =>
   v === null || (typeof v === "number" && Number.isFinite(v));
@@ -77,16 +74,8 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "入力内容が不正です。" }, { status: 400 });
   }
 
-  try {
-    const { count } = await prisma.play.updateMany({
-      where: { id, userId: user.id },
-      data,
-    });
-    if (count === 0) return notFound();
-
-    return NextResponse.json({ id });
-  } catch (err) {
-    console.error("更新エラー", err);
-    return NextResponse.json({ error: "更新に失敗しました" }, { status: 500 });
-  }
+  return respond(async () => {
+    await updatePlay(id, user.id, data);
+    return { id };
+  });
 }

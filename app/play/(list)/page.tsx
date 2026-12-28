@@ -9,9 +9,9 @@ export default async function PlayListPage() {
   const userId = (await getCurrentUser())?.id ?? null;
 
   // 遊技台と店舗は「新しい記録」を押した直後に記録画面を表示するために使う
-  const { plays, machines, stores } = userId
+  const { plays, machines, stores, noriuchis, adjustments } = userId
     ? await getPlayList(userId)
-    : { plays: [], machines: [], stores: [] };
+    : { plays: [], machines: [], stores: [], noriuchis: [], adjustments: [] };
 
   return (
     <Play
@@ -19,6 +19,8 @@ export default async function PlayListPage() {
       serverPlays={plays}
       machines={machines}
       stores={stores}
+      noriuchis={noriuchis}
+      adjustments={adjustments}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { jstDateKey } from "@/lib/date";
+import { getAdjustments } from "@/lib/noriuchiData";
 import { attachPlace, getMachines, getStores } from "../play/queries";
 import type { PlayStat } from "./stats";
 
@@ -7,7 +8,7 @@ import type { PlayStat } from "./stats";
 export const getMyPageData = async (userId: string) => {
   // 回転数は DB で合計し、記録を 1 件ずつ読み込まない。
   // 大当たり後の再開は diff が null なので、件数にも合計にも入らない
-  const [user, plays, totals, machines, stores] = await Promise.all([
+  const [user, plays, totals, machines, stores, adjustments] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),
     prisma.play.findMany({
       where: { userId },
@@ -21,6 +22,7 @@ export const getMyPageData = async (userId: string) => {
     }),
     getMachines(),
     getStores(),
+    getAdjustments(userId),
   ]);
   const now = Date.now();
   // 登録日からの利用日数（登録日を1日目とする）
@@ -46,5 +48,11 @@ export const getMyPageData = async (userId: string) => {
       diffSum: total?._sum.diff ?? 0,
     };
   });
-  return { user, memberDays, plays: stats, today: jstDateKey(now) };
+  return {
+    user,
+    memberDays,
+    plays: stats,
+    adjustments,
+    today: jstDateKey(now),
+  };
 };

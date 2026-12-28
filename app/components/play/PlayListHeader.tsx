@@ -1,12 +1,15 @@
 "use client";
-import { FiPlus } from "react-icons/fi";
+import Link from "next/link";
+import { FiPlus, FiUsers } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import { formatSigned, sumBalance } from "@/lib/balance";
 import { averageBorderDiff } from "@/lib/machine";
+import { Adjustment, sumAdjustments } from "@/lib/noriuchi";
 
 type Props = {
   userId: string | null;
   plays?: PlaySummary[];
+  adjustments: Adjustment[]; // 合計に含めるノリ打ちの精算
   handleCreate: () => void;
 };
 
@@ -20,14 +23,19 @@ const DIFF_COLORS = {
 export default function PlayListHeader({
   userId,
   plays = [],
+  adjustments,
   handleCreate,
 }: Props) {
   const borderDiff = averageBorderDiff(plays);
-  const { balance, count: balanceCount } = sumBalance(plays);
+  const { balance: ownBalance, count: balanceCount } = sumBalance(plays);
+  const hasNoriuchi = adjustments.length > 0;
+  const balance = hasNoriuchi
+    ? (ownBalance ?? 0) + sumAdjustments(adjustments)
+    : ownBalance;
 
   return (
     <div className="space-y-3 sm:space-y-5">
-      <div className="flex items-center justify-between gap-4 sm:items-end">
+      <div className="flex items-center justify-between gap-2 sm:items-end">
         <div>
           <p className="eyebrow">
             History
@@ -37,10 +45,20 @@ export default function PlayListHeader({
           </h1>
         </div>
         {userId && (
-          <button type="button" className="btn btn-primary" onClick={handleCreate}>
-            <FiPlus className="h-4 w-4" />
-            新しい記録
-          </button>
+          <div className="flex gap-2">
+            <Link href="/noriuchi" className="btn btn-secondary px-3 sm:px-4">
+              <FiUsers className="hidden h-4 w-4 min-[360px]:block" aria-hidden />
+              ノリ打ち
+            </Link>
+            <button
+              type="button"
+              className="btn btn-primary px-3 sm:px-4"
+              onClick={handleCreate}
+            >
+              <FiPlus className="hidden h-4 w-4 min-[360px]:block" />
+              新しい記録
+            </button>
+          </div>
         )}
       </div>
 
@@ -56,7 +74,9 @@ export default function PlayListHeader({
           />
           {balance !== null && (
             <Stat
-              label={`収支合計（${balanceCount}件）`}
+              label={
+                hasNoriuchi ? "収支合計（精算込み）" : `収支合計（${balanceCount}件）`
+              }
               value={formatSigned(balance)}
               unit="円"
               className={balance < 0 ? "text-rose-600" : undefined}

@@ -1,19 +1,30 @@
 import { Summary, TrendPoint } from "@/app/mypage/stats";
-import { formatSigned, sumBalance } from "@/lib/balance";
+import { formatSigned } from "@/lib/balance";
 import TrendChart from "./TrendChart";
 
 type Props = {
   summary: Summary;
+  balance: number | null; // ノリ打ちの精算を含めた収支
+  adjustment: number | null; // ノリ打ちの精算（なければ null）
   trend: TrendPoint[];
-  previous: { label: string; money: ReturnType<typeof sumBalance> } | null;
+  previous: {
+    label: string;
+    money: { balance: number | null; count: number };
+  } | null;
 };
 
 const amountColor = (yen: number) =>
   yen < 0 ? "text-rose-600" : "text-slate-900";
 
 // 収支のまとめ（投資と回収の両方を入力した遊技だけを集計する）
-export default function BalanceOverview({ summary, trend, previous }: Props) {
-  const { balance, investment, payout, count } = summary.money;
+export default function BalanceOverview({
+  summary,
+  balance,
+  adjustment,
+  trend,
+  previous,
+}: Props) {
+  const { investment, payout, count } = summary.money;
 
   return (
     <section className="card card-pad" aria-labelledby="balance-title">
@@ -51,6 +62,10 @@ export default function BalanceOverview({ summary, trend, previous }: Props) {
               ["投資", investment.toLocaleString("ja-JP"), "円"],
               ["回収", payout.toLocaleString("ja-JP"), "円"],
               ["回収率", summary.returnRate?.toLocaleString("ja-JP") ?? "—", "%"],
+              // 投資と回収は自分が打った分なので、合計との差をここで示す
+              ...(adjustment === null
+                ? []
+                : [["ノリ打ちの精算", formatSigned(adjustment), "円"]]),
             ].map(([label, value, unit]) => (
               <div key={label} className="flex items-baseline gap-1.5">
                 <dt className="text-xs text-slate-500">{label}</dt>

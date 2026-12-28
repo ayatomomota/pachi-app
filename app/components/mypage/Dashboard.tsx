@@ -17,8 +17,10 @@ import {
   Period,
   PERIODS,
   PlayStat,
+  totalBalance,
 } from "@/app/mypage/stats";
-import { formatSigned, sumBalance } from "@/lib/balance";
+import { balanceOf, formatSigned } from "@/lib/balance";
+import { Adjustment, sumAdjustments } from "@/lib/noriuchi";
 import BalanceOverview from "./BalanceOverview";
 import { yenAxisLabel } from "./chartScale";
 import ColumnChart from "./ColumnChart";
@@ -30,13 +32,18 @@ import StatTiles from "./StatTiles";
 
 type Props = {
   plays: PlayStat[]; // 作成の新しい順
+  adjustments: Adjustment[]; // ノリ打ちの精算
   today: string; // 日本時間の今日（YYYY-MM-DD）
 };
 
 const formatYen = (yen: number) => `${formatSigned(yen)}円`;
 
 // 遊技の成績。選んだ期間に合わせて、すべての集計とグラフを切り替える
-export default function Dashboard({ plays: allPlays, today }: Props) {
+export default function Dashboard({
+  plays: allPlays,
+  adjustments: allAdjustments,
+  today,
+}: Props) {
   // 記録を開いて戻ったときや再読み込みのあとも残るよう、期間は URL に持つ
   const searchParams = useSearchParams();
   const period = parsePeriod(searchParams.get("period"));
@@ -50,12 +57,13 @@ export default function Dashboard({ plays: allPlays, today }: Props) {
   };
 
   const plays = filterByPeriod(allPlays, period, today);
+  const adjustments = filterByPeriod(allAdjustments, period, today);
   const { previousLabel } = PERIODS.find((p) => p.value === period)!;
   const summary = buildSummary(plays);
-  const months = buildMonthly(plays, period, today);
+  const months = buildMonthly(plays, adjustments, period, today);
   const monthsText =
     period === "year" ? "今年の1月から" : `直近${months.length}か月`;
-  const hasBalance = summary.money.balance !== null;
+  const { balance } = totalBalance(plays, adjustments);
 
   return (
     <div className="space-y-3 sm:space-y-6">
@@ -81,7 +89,7 @@ export default function Dashboard({ plays: allPlays, today }: Props) {
         ))}
       </div>
 
-      {plays.length === 0 ? (
+      {plays.length === 0 && adjustments.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-10 text-center">
           <FiBarChart2 className="h-6 w-6 text-slate-400" aria-hidden />
           <p className="text-sm text-slate-500">
@@ -98,11 +106,18 @@ export default function Dashboard({ plays: allPlays, today }: Props) {
           <BalanceOverview
             key={period}
             summary={summary}
-            trend={buildTrend(plays)}
+            balance={balance}
+            adjustment={
+              adjustments.length > 0 ? sumAdjustments(adjustments) : null
+            }
+            trend={buildTrend(plays, balanceOf, adjustments)}
             previous={
               previousLabel && {
                 label: previousLabel,
-                money: sumBalance(filterByPeriod(allPlays, period, today, true)),
+                money: totalBalance(
+                  filterByPeriod(allPlays, period, today, true),
+                  filterByPeriod(allAdjustments, period, today, true)
+                ),
               }
             }
           />
@@ -145,16 +160,19 @@ export default function Dashboard({ plays: allPlays, today }: Props) {
                 tableHeaders={["月", "平均", "遊技回数"]}
               />
             )}
-            {hasBalance && (
+            {balance !== null && (
               <ColumnChart
                 title="曜日別の収支"
                 description="遊技した曜日ごとの合計・単位は円"
-                columns={buildWeekdays(plays).map((d) => ({
+                columns={buildWeekdays(plays, adjustments).map((d) => ({
                   key: d.label,
                   label: d.label,
                   fullLabel: `${d.label}曜日`,
                   value: d.balance,
-                  note: `${d.count}件・勝率${d.winRate}%`,
+                  note:
+                    d.winRate === null
+                      ? `${d.count}件`
+                      : `${d.count}件・勝率${d.winRate}%`,
                 }))}
                 format={formatYen}
                 axisLabel={yenAxisLabel}
