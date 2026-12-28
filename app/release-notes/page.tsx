@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FiFileText } from "react-icons/fi";
 import ReleaseCard from "../components/release-notes/ReleaseCard";
+import ReleaseFilter from "../components/release-notes/ReleaseFilter";
 import { getChangelog } from "./changelog";
 
 export const metadata: Metadata = {
@@ -40,31 +41,19 @@ export default async function ReleaseNotesPage() {
           </p>
         </div>
       ) : (
-        <>
-          {/* バージョンへのジャンプ */}
-          <nav aria-label="バージョン一覧" className="flex flex-wrap gap-2">
-            {releases.map((r) => (
-              <a
-                key={r.version}
-                href={`#v${r.version}`}
-                className="badge bg-surface py-1 font-mono text-slate-600 ring-1 ring-slate-200 transition-colors hover:text-indigo-600 hover:ring-indigo-200 dark:hover:text-indigo-400"
-              >
-                v{r.version}
-              </a>
-            ))}
-          </nav>
-
-          <div className="space-y-3 sm:space-y-5">
-            {releases.map((r, i) => (
+        <ReleaseFilter
+          items={releases.map((r, i) => ({
+            version: r.version,
+            label: `v${r.version}${r.date ? `（${r.date}）` : ""}`,
+            card: (
               <ReleaseCard
-                key={r.version}
                 release={r}
                 isLatest={i === 0}
                 isCurrent={r.version === currentVersion}
               />
-            ))}
-          </div>
-        </>
+            ),
+          }))}
+        />
       )}
     </div>
   );
