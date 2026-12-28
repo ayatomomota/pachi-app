@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { FiCheck, FiSearch, FiX } from "react-icons/fi";
+import { FiCheck, FiPlus, FiSearch, FiX } from "react-icons/fi";
 import { searchByName } from "@/lib/search";
 
 type Item = { id: string; name: string };
@@ -12,6 +12,7 @@ type Props<T extends Item> = {
   selectedId: string; // 未設定なら空文字
   onChange: (id: string) => void;
   renderNote?: (item: T) => React.ReactNode; // 候補の右側に添える内容
+  onAdd?: () => void; // 一覧にないものを追加する画面を開く。渡さなければ追加できない
 };
 
 // 登録済みの一覧から、名前で検索して選ぶ入力欄
@@ -22,6 +23,7 @@ export default function SearchPicker<T extends Item>({
   selectedId,
   onChange,
   renderNote,
+  onAdd,
 }: Props<T>) {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +59,12 @@ export default function SearchPicker<T extends Item>({
     inputRef.current?.blur(); // スマホのキーボードを閉じる
   };
 
+  const add = () => {
+    close();
+    inputRef.current?.blur(); // 追加の画面を閉じたときに、候補が開き直さないようにする
+    onAdd?.();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.nativeEvent.isComposing) return; // 日本語の変換中は何もしない
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -76,7 +84,13 @@ export default function SearchPicker<T extends Item>({
   };
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      // 「追加」のボタンへ移動したときは閉じない
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) close();
+      }}
+    >
       <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
       <input
         ref={inputRef}
@@ -97,7 +111,6 @@ export default function SearchPicker<T extends Item>({
         placeholder={(isOpen && selected?.name) || placeholder}
         onFocus={open}
         onClick={open}
-        onBlur={close}
         onChange={(e) => {
           setIsOpen(true);
           setQuery(e.target.value);
@@ -123,6 +136,17 @@ export default function SearchPicker<T extends Item>({
           onMouseDown={(e) => e.preventDefault()}
           className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl bg-surface shadow-xl ring-1 ring-slate-200"
         >
+          {onAdd && (
+            // キーボードに隠れないよう、候補の上に置く
+            <button
+              type="button"
+              onClick={add}
+              className="flex w-full items-center gap-2 border-b border-slate-100 px-4 py-3 text-left text-sm font-medium text-indigo-600 hover:bg-slate-50 dark:text-indigo-400"
+            >
+              <FiPlus className="h-4 w-4 shrink-0" />
+              一覧にない{label}を追加
+            </button>
+          )}
           <ul
             id={listId}
             role="listbox"

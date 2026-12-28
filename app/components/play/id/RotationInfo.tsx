@@ -1,10 +1,13 @@
 "use client";
 import { useId, useState } from "react";
+import type { Permission } from "@prisma/client";
 import { Machine, Play, Store } from "@/types";
 import { usePlace } from "@/app/hooks/usePlace";
 import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
 import { updatePlayFields } from "./rotationActions";
+import { rememberMachine, rememberStore } from "../addedPlaces";
 import SearchPicker from "../../ui/SearchPicker";
+import AddPlaceDialog from "./AddPlaceDialog";
 import RotationLabel from "./RotationLabel";
 import { FiAlertCircle } from "react-icons/fi";
 
@@ -16,6 +19,7 @@ type Props = {
   machineId: string;
   setMachineId: (machineId: string) => void;
   noriuchi: PlayNoriuchiState;
+  permissions: Permission[]; // ログイン中のユーザーが持つ権限
 };
 
 // 遊技情報（日付、店舗、台番号、遊技台）を表示するコンポーネント
@@ -27,10 +31,13 @@ export default function RotationInfo({
   machineId,
   setMachineId,
   noriuchi,
+  permissions,
 }: Props) {
   const id = useId();
   const place = usePlace(playId, initialPlay);
   const [userEnteredDate, setUserEnteredDate] = useState<string | null>(null);
+
+  const [adding, setAdding] = useState<"machine" | "store" | null>(null); // 追加のダイアログ
 
   // --- stateの派生ロジック ---
   const initialDate = initialPlay?.playDate
@@ -40,10 +47,9 @@ export default function RotationInfo({
   const displayDate = userEnteredDate !== null ? userEnteredDate : initialDate;
   // ---
 
-  // 空文字なら未設定に戻す
-  const handleMachineChange = (value: string) => {
-    setMachineId(value);
-    const machine = machines.find((m) => m.id === value) ?? null;
+  // null なら未設定に戻す
+  const changeMachine = (machine: Machine | null) => {
+    setMachineId(machine?.id ?? "");
     void updatePlayFields(playId, { machineId: machine?.id ?? null, machine });
   };
 
@@ -112,6 +118,11 @@ export default function RotationInfo({
           onChange={(id) =>
             place.changeStore(stores.find((s) => s.id === id) ?? null)
           }
+          onAdd={
+            permissions.includes("STORE_CREATE")
+              ? () => setAdding("store")
+              : undefined
+          }
         />
       </RotationLabel>
       <div className="sm:col-span-2">
@@ -121,7 +132,14 @@ export default function RotationInfo({
             placeholder="機種名で検索"
             items={machines}
             selectedId={machineId}
-            onChange={handleMachineChange}
+            onChange={(id) =>
+              changeMachine(machines.find((m) => m.id === id) ?? null)
+            }
+            onAdd={
+              permissions.includes("MACHINE_CREATE")
+                ? () => setAdding("machine")
+                : undefined
+            }
             renderNote={(machine) =>
               machine.border !== null && (
                 <span className="shrink-0 text-xs tabular-nums text-slate-500">
@@ -133,6 +151,24 @@ export default function RotationInfo({
         </RotationLabel>
       </div>
 
+      {adding && (
+        <AddPlaceDialog
+          kind={adding}
+          machines={machines}
+          stores={stores}
+          onMachineAdded={(machine) => {
+            rememberMachine(machine);
+            changeMachine(machine);
+            setAdding(null);
+          }}
+          onStoreAdded={(store) => {
+            rememberStore(store);
+            place.changeStore(store);
+            setAdding(null);
+          }}
+          onClose={() => setAdding(null)}
+        />
+      )}
       {place.seatError && (
         <p
           id={`${id}-seat-error`}
