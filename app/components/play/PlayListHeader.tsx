@@ -2,6 +2,7 @@
 import { FiPlus } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import { formatSigned, sumBalance } from "@/lib/balance";
+import { averageBorderDiff } from "@/lib/machine";
 
 type Props = {
   userId: string | null;
@@ -9,19 +10,20 @@ type Props = {
   handleCreate: () => void;
 };
 
+// 回転数は台によって基準が違うため、そのままの平均ではなくボーダーとの差で比べる
+const DIFF_COLORS = {
+  above: "text-emerald-600",
+  even: "text-slate-900",
+  below: "text-rose-600",
+};
+
 export default function PlayListHeader({
   userId,
   plays = [],
   handleCreate,
 }: Props) {
-  const averages = plays
-    .map((p) => p.average)
-    .filter((a): a is number => typeof a === "number" && a > 0);
+  const borderDiff = averageBorderDiff(plays);
   const { balance, count: balanceCount } = sumBalance(plays);
-  const overallAverage =
-    averages.length > 0
-      ? (averages.reduce((sum, a) => sum + a, 0) / averages.length).toFixed(1)
-      : "—";
 
   return (
     <div className="space-y-3 sm:space-y-5">
@@ -47,10 +49,10 @@ export default function PlayListHeader({
         <dl className="card flex flex-wrap justify-between gap-x-4 gap-y-1 px-3 py-2 sm:px-5 sm:py-4">
           <Stat label="記録数" value={plays.length} unit="件" />
           <Stat
-            label="平均回転数"
-            value={overallAverage}
+            label={`ボーダー差の平均${borderDiff ? `（${borderDiff.count}件）` : ""}`}
+            value={borderDiff?.diff ?? "—"}
             unit="回"
-            className="gradient-text"
+            className={borderDiff ? DIFF_COLORS[borderDiff.level] : undefined}
           />
           {balance !== null && (
             <Stat

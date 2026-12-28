@@ -39,17 +39,34 @@ export type BorderResult = {
   diff: string; // 符号付きの差（例: +1.5）
 };
 
+// 差を小数第1位までの符号付きの文字列にする
+const toBorderResult = (rawDiff: number): BorderResult => {
+  const diff = Math.round(rawDiff * 10) / 10;
+  if (diff === 0) return { level: "even", diff: "±0" };
+  return diff > 0
+    ? { level: "above", diff: `+${diff.toFixed(1)}` }
+    : { level: "below", diff: `−${Math.abs(diff).toFixed(1)}` };
+};
+
 // 平均回転数とボーダーの差（小数第1位まで）。どちらかがなければ判定しない
 export const compareWithBorder = (
   average: number | null | undefined,
   border: number | null | undefined
 ): BorderResult | null => {
   if (!average || !border) return null;
-  const diff = Math.round((average - border) * 10) / 10;
-  if (diff === 0) return { level: "even", diff: "±0" };
-  return diff > 0
-    ? { level: "above", diff: `+${diff.toFixed(1)}` }
-    : { level: "below", diff: `−${Math.abs(diff).toFixed(1)}` };
+  return toBorderResult(average - border);
+};
+
+// 遊技ごとの「平均回転数とボーダーの差」の平均。両方がそろった遊技だけを数え、1 件もなければ null
+export const averageBorderDiff = (
+  plays: { average: number | null; machine: { border: number | null } | null }[]
+): (BorderResult & { count: number }) | null => {
+  const diffs = plays.flatMap(({ average, machine }) =>
+    average && machine?.border ? average - machine.border : []
+  );
+  if (diffs.length === 0) return null;
+  const sum = diffs.reduce((total, diff) => total + diff, 0);
+  return { ...toBorderResult(sum / diffs.length), count: diffs.length };
 };
 
 // 期待値（円）。回した分をボーダーどおりの台で回すのにかかる金額と、実際にかかった金額の差。
