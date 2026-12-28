@@ -6,6 +6,7 @@ import { FiRefreshCw, FiUserPlus } from "react-icons/fi";
 import { useNoriuchi } from "@/app/hooks/useNoriuchi";
 import {
   formatDateKey,
+  memberName,
   MEMBERS_MAX,
   NoriuchiMemberView,
   NoriuchiView,
@@ -32,6 +33,7 @@ export default function NoriuchiDetail({ initial }: { initial: NoriuchiView }) {
     run,
   } = useNoriuchi(initial);
   const [editing, setEditing] = useState<NoriuchiMemberView | "new" | null>(null);
+  const [removing, setRemoving] = useState<NoriuchiMemberView | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
   const { members, isSettled, isOwner } = view;
   const canInvite = view.code !== null && members.length < MEMBERS_MAX;
@@ -122,6 +124,11 @@ export default function NoriuchiDetail({ initial }: { initial: NoriuchiView }) {
                   ? () => setEditing(member)
                   : null
               }
+              onRemove={
+                isOwner && member.kind === "user" && !member.isMe && !isSettled
+                  ? () => setRemoving(member)
+                  : null
+              }
             />
           ))}
         </ul>
@@ -152,6 +159,20 @@ export default function NoriuchiDetail({ initial }: { initial: NoriuchiView }) {
             setEditing(null);
           }}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={`${memberName(removing)}さんを外しますか？`}
+          text="この人の記録がノリ打ちから外れます。遊技の記録は残ります。招待コードを使えば、もう一度参加できます。"
+          submitLabel="外す"
+          isDanger
+          isBusy={isBusy}
+          onSubmit={async () => {
+            await run("/members", "DELETE", { memberId: removing.id });
+            setRemoving(null);
+          }}
+          onClose={() => setRemoving(null)}
         />
       )}
       {isLeaving && (

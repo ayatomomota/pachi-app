@@ -9,6 +9,7 @@ import {
   CODE_CHARS,
   CODE_LENGTH,
   compareDay,
+  countEmpty,
   countPending,
   ManualMember,
   MEMBERS_MAX,
@@ -94,6 +95,7 @@ const calculate = (row: NoriuchiRow, userId: string) => {
       payout,
       balance: payout - investment,
       pending: countPending(items),
+      empty: m.userId && !isSettled ? countEmpty(plays) : 0,
       entered: m.userId ? null : { investment: m.investment, payout: m.payout },
       share: 0,
       plays: plays.map(toPlay),
@@ -112,7 +114,7 @@ const calculate = (row: NoriuchiRow, userId: string) => {
 
 const versionOf = (members: NoriuchiMemberView[]) =>
   members
-    .map((m) => [m.id, m.investment, m.payout, m.pending].join(":"))
+    .map((m) => [m.id, m.investment, m.payout, m.pending, m.empty].join(":"))
     .join("|");
 
 // 参加しているノリ打ちの詳細。参加していなければ null
@@ -324,11 +326,31 @@ export const saveManualMember = (
     if (count === 0) throw new NoriuchiError(404, "参加者が見つかりません。");
   });
 
-export const removeManualMember = (id: string, userId: string, memberId: string) =>
-  changeOpen(id, userId, async (tx) => {
-    await tx.noriuchiMember.deleteMany({
-      where: { id: memberId, noriuchiId: id, userId: null },
-    });
+// 参加者を抜き、その人の記録をノリ打ちから外す
+const removeUser = async (tx: Tx, id: string, userId: string) => {
+  await tx.play.updateMany({
+    where: { noriuchiId: id, userId },
+    data: { noriuchiId: null },
+  });
+  await tx.noriuchiMember.deleteMany({ where: { noriuchiId: id, userId } });
+};
+
+// 参加者を外す。手入力の参加者は誰でも、アプリのユーザーは作成した人だけが外せる
+export const removeMember = (id: string, userId: string, memberId: string) =>
+  changeOpen(id, userId, async (tx, row) => {
+    const member = row.members.find((m) => m.id === memberId);
+    if (!member) return; // すでに外れている
+    if (!member.userId) {
+      await tx.noriuchiMember.delete({ where: { id: memberId } });
+      return;
+    }
+    if (row.ownerId !== userId) {
+      throw new NoriuchiError(409, "ほかの参加者を外せるのは、作成した人だけです。");
+    }
+    if (member.userId === userId) {
+      throw new NoriuchiError(409, "作成した人は抜けられません。");
+    }
+    await removeUser(tx, id, member.userId);
   });
 
 // 抜ける（作成した人は抜けられないので、削除する）
@@ -337,11 +359,7 @@ export const leaveNoriuchi = (id: string, userId: string) =>
     if (row.ownerId === userId) {
       throw new NoriuchiError(409, "作成した人は抜けられません。");
     }
-    await tx.play.updateMany({
-      where: { noriuchiId: id, userId },
-      data: { noriuchiId: null },
-    });
-    await tx.noriuchiMember.deleteMany({ where: { noriuchiId: id, userId } });
+    await removeUser(tx, id, userId);
   });
 
 export const deleteNoriuchi = (id: string, userId: string) =>
@@ -352,15 +370,21 @@ export const deleteNoriuchi = (id: string, userId: string) =>
     await tx.noriuchi.delete({ where: { id } });
   });
 
-// 精算する。version は画面に表示していた内容で、変わっていれば精算しない
-export const settleNoriuchi = (id: string, userId: string, version: unknown) =>
+// 精算する。version は画面に表示していた内容で、変わっていれば精算しない。
+// skipEmpty なら、投資も回収も空の記録をノリ打ちから外して精算する
+export const settleNoriuchi = (
+  id: string,
+  userId: string,
+  version: unknown,
+  skipEmpty: boolean
+) =>
   change(id, userId, async (tx, row) => {
     if (row.settledAt) return;
     const { members } = calculate(row, userId);
     if (members.length < 2) {
       throw new NoriuchiError(409, "参加者が 1 人だけのため、精算できません。");
     }
-    if (members.some((m) => m.pending > 0)) {
+    if (members.some((m) => m.pending > (skipEmpty ? m.empty : 0))) {
       throw new NoriuchiError(409, "投資か回収が未入力のため、精算できません。");
     }
     if (versionOf(members) !== version) {
@@ -369,6 +393,10 @@ export const settleNoriuchi = (id: string, userId: string, version: unknown) =>
         "金額か参加者が変わりました。内容を確かめてから、もう一度精算してください。"
       );
     }
+    await tx.play.updateMany({
+      where: { noriuchiId: id, investment: null, payout: null },
+      data: { noriuchiId: null },
+    });
     for (const { id: memberId, investment, payout, share } of members) {
       await tx.noriuchiMember.update({
         where: { id: memberId },

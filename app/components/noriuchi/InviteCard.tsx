@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { FiShare } from "react-icons/fi";
 import { formatCode, formatDateKey, invitePath } from "@/lib/noriuchi";
+import { shareText } from "./shareText";
 
 // 招待リンクと招待コード
 export default function InviteCard({
@@ -18,18 +19,12 @@ export default function InviteCard({
     const url = `${location.origin}${invitePath(code)}?openExternalBrowser=1`;
     const text = `${formatDateKey(dateKey)}のノリ打ちに参加してください。\n招待コード: ${formatCode(code)}\n${url}`;
     setMessage(null);
-    try {
-      if (navigator.share) {
-        await navigator.share({ text });
-        return;
-      }
-      await navigator.clipboard.writeText(text);
-      setMessage("招待の文章をコピーしました。");
-    } catch (err) {
-      // 共有の画面を閉じただけなら、何も表示しない
-      if ((err as Error)?.name === "AbortError") return;
-      setMessage("共有できませんでした。招待コードを相手に伝えてください。");
-    }
+    setMessage(
+      await shareText(text, {
+        copied: "招待の文章をコピーしました。",
+        failed: "共有できませんでした。招待コードを相手に伝えてください。",
+      })
+    );
   };
 
   return (

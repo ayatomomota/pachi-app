@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { FiArrowRight, FiCheck, FiRotateCcw } from "react-icons/fi";
+import { FiArrowRight, FiCheck, FiRotateCcw, FiShare } from "react-icons/fi";
 import { formatSigned } from "@/lib/balance";
-import { memberName, NoriuchiView } from "@/lib/noriuchi";
+import { buildResultText, memberName, NoriuchiView } from "@/lib/noriuchi";
 import ConfirmDialog from "../ui/ConfirmDialog";
+import { shareText } from "./shareText";
 
 type Props = {
   view: NoriuchiView;
@@ -15,19 +16,39 @@ type Props = {
 export default function Settlement({ view, isBusy, run }: Props) {
   // 確認している間に内容が変わっても、見ていた内容で精算するか判断できるよう版を持つ
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [shareMessage, setShareMessage] = useState<string | null>(null);
   const { balance, members, transfers, isSettled } = view;
   const nameOf = new Map(members.map((m) => [m.id, memberName(m)]));
   const share = members.find((m) => m.isMe)?.share ?? 0;
   const blocked =
     members.length < 2
       ? "ほかの参加者を招待するか、手入力で追加してください。"
-      : members.some((m) => m.pending > 0)
-        ? "全員の投資と回収がそろうと、精算できます。"
+      : members.some((m) => m.pending > m.empty)
+        ? "投資と回収の片方だけを入力した記録と、手入力の参加者の金額がそろうと、精算できます。"
         : null;
+  // 投資も回収も空の記録（外して精算する）。例: 「たろう 2件、はなこ 1件」
+  const emptyText = members
+    .filter((m) => m.empty > 0)
+    .map((m) => `${memberName(m)} ${m.empty}件`)
+    .join("、");
 
   const submit = async (action: "settle" | "reopen") => {
-    await run("", "POST", { action, version: confirming });
+    await run("", "POST", {
+      action,
+      version: confirming,
+      skipEmpty: emptyText !== "",
+    });
     setConfirming(null);
+  };
+
+  const handleShare = async () => {
+    setShareMessage(null);
+    setShareMessage(
+      await shareText(buildResultText(view), {
+        copied: "結果の文章をコピーしました。",
+        failed: "共有できませんでした。",
+      })
+    );
   };
 
   return (
@@ -83,24 +104,41 @@ export default function Settlement({ view, isBusy, run }: Props) {
 
       <div className="mt-3">
         {isSettled ? (
-          <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-1 text-sm font-semibold text-emerald-600">
-              <FiCheck className="h-4 w-4" aria-hidden />
-              精算済み
-            </p>
+          <>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={isBusy}
-              onClick={() => setConfirming(view.version)}
+              className="btn btn-primary mb-3 w-full"
+              onClick={() => void handleShare()}
             >
-              <FiRotateCcw className="h-3.5 w-3.5" aria-hidden />
-              精算を取り消す
+              <FiShare className="h-4 w-4" aria-hidden />
+              結果を送る
             </button>
-          </div>
+            <p role="status" className="mb-2 text-xs text-slate-500 empty:hidden">
+              {shareMessage}
+            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-1 text-sm font-semibold text-emerald-600">
+                <FiCheck className="h-4 w-4" aria-hidden />
+                精算済み
+              </p>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={isBusy}
+                onClick={() => setConfirming(view.version)}
+              >
+                <FiRotateCcw className="h-3.5 w-3.5" aria-hidden />
+                精算を取り消す
+              </button>
+            </div>
+          </>
         ) : (
           <>
-            {blocked && <p className="mb-2 text-xs text-slate-500">{blocked}</p>}
+            {(blocked || emptyText) && (
+              <p className="mb-2 text-xs text-slate-500">
+                {blocked ?? `収支が空の記録（${emptyText}）は、外して精算します。`}
+              </p>
+            )}
             <button
               type="button"
               className="btn btn-primary w-full"
@@ -126,7 +164,10 @@ export default function Settlement({ view, isBusy, run }: Props) {
         ) : (
           <ConfirmDialog
             title="精算済みにしますか？"
-            text="金額を確定し、含めた記録の投資・回収・日付を変えられないようにします。参加者それぞれの遊技履歴とマイページの合計に、取り分が反映されます。あとから取り消せます。"
+            text={`${
+              emptyText &&
+              `収支が空の記録（${emptyText}）を外して精算します。入力し忘れがないか確かめてください。`
+            }金額を確定し、含めた記録の投資・回収・日付を変えられないようにします。参加者それぞれの遊技履歴とマイページの合計に、取り分が反映されます。あとから取り消せます。`}
             submitLabel="精算済みにする"
             isBusy={isBusy}
             onSubmit={() => void submit("settle")}
