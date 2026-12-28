@@ -20,7 +20,7 @@
 - `email`: String? (メールアドレス, オプション)
 - `name`: String? (プレイヤー名, オプション。20文字以内、重複可)
 - `role`: Role (`USER` / `ADMIN`, デフォルトは `USER`)
-- `permissions`: Permission[] (一般ユーザーに個別に付ける権限, デフォルトは空。`MACHINE_CREATE` / `MACHINE_EDIT` / `MACHINE_DELETE` / `STORE_CREATE` / `STORE_EDIT` / `STORE_DELETE`)
+- `permissions`: Permission[] (一般ユーザーに個別に付ける権限, デフォルトは`MACHINE_CREATE`と`STORE_CREATE`。`MACHINE_CREATE` / `MACHINE_EDIT` / `MACHINE_DELETE` / `STORE_CREATE` / `STORE_EDIT` / `STORE_DELETE`)
 - `iconUpdatedAt`: DateTime? (アイコン画像を設定した日時。未設定ならnull)
 - `icon`: UserIcon? (アイコン画像)
 - `plays`: Play[] (関連するPlayレコードのリスト)
@@ -219,7 +219,7 @@ Supabaseを通じてユーザー認証が行われます。ログイン、サイ
 `User.role` が `ADMIN` のユーザーが管理者です（判定は `lib/auth.ts`）。
 - 管理者は `/admin/user-management` で他のユーザーに割り当て・解除できます。
 - 管理者が一人もいなくなるのを防ぐため、自分自身の権限変更と削除はできません。
-- 一般ユーザーには、`User.permissions` で遊技台と店舗の「追加」「編集」「削除」を個別に許可できます（一覧は `lib/permissions.ts`）。変更はすぐに反映されます。
+- 一般ユーザーには、`User.permissions` で遊技台と店舗の「追加」「編集」「削除」を個別に許可できます（一覧は `lib/permissions.ts`）。変更はすぐに反映されます。新規登録したユーザーには「追加」だけを付けます（DB の初期値）。
 - 管理者は個別の権限がなくてもすべての操作ができます。管理者にすると、個別の権限は消えます。
 - ユーザー管理と統計、遊技台・店舗の統合（1つにまとめる）は管理者だけが使えます。
 - 新しい環境で最初の管理者を登録するときは、そのユーザーで新規登録したあと、DB で次の SQL を実行します。
