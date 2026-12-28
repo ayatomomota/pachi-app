@@ -11,6 +11,7 @@ export type PlayStat = Money & {
   machine: Machine | null;
   store: Store | null;
   recordCount: number;
+  ballCount: number; // そのうち、持ち玉と貯玉で打った件数
   diffSum: number;
 };
 
@@ -179,7 +180,12 @@ export const buildTrend = (
 };
 
 const expectedOf = (p: PlayStat) =>
-  expectedValue(p.diffSum, p.recordCount, p.machine?.border);
+  expectedValue(
+    p.diffSum,
+    { cash: p.recordCount - p.ballCount, balls: p.ballCount },
+    p.machine?.border,
+    p.store?.exchangeRate
+  );
 
 // 期待値と実際の収支の比較。同じ条件で比べるため、両方がそろった遊技だけを集計する
 export const buildExpected = (plays: PlayStat[]) => {

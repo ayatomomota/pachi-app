@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useId } from "react";
-import { FiAlertCircle, FiCheck, FiEdit3 } from "react-icons/fi";
-import { useBalance } from "@/app/hooks/useBalance";
+import { useEffect, useId, useState } from "react";
+import { FiAlertCircle, FiCheck, FiEdit3, FiPlus } from "react-icons/fi";
+import type { BalanceState } from "@/app/hooks/useBalance";
 import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
 import {
   balanceOf,
@@ -9,32 +9,58 @@ import {
   isPending,
   YEN_PER_RECORD,
 } from "@/lib/balance";
-import { Play } from "@/types";
+import { BALLS_PER_RECORD } from "@/lib/savedBalls";
+import { Store } from "@/types";
+import BalanceInput from "./BalanceInput";
 import NoriuchiSwitch from "./NoriuchiSwitch";
+import SavedBallsFields from "./SavedBallsFields";
 
 type Props = {
-  play: Play;
-  addedCount: number; // 「追加」した件数（大当たり後の再開は含めない）
+  balance: BalanceState;
+  counts: { cash: number; balls: number; saved: number }; // 「追加」した件数（大当たり後の再開は含めない）
+  store: Store | null; // 選択中の店舗
+  remaining: number; // その店舗の貯玉の残高（この記録の分を含む）
   noriuchi: PlayNoriuchiState;
 };
 
 const FIELDS = [
-  { key: "investment", label: "投資", placeholder: "例：10,000" },
-  { key: "payout", label: "回収", placeholder: "例：15,000" },
+  { field: "investment", label: "投資", placeholder: "例：10,000" },
+  { field: "payout", label: "回収", placeholder: "例：15,000" },
 ] as const;
 
 // 投資と回収を入力し、収支を表示する（入力内容は自動で保存する）
-export default function BalanceCard({ play, addedCount, noriuchi }: Props) {
+export default function BalanceCard({
+  balance: state,
+  counts,
+  store,
+  remaining,
+  noriuchi,
+}: Props) {
   const id = useId();
-  const { texts, errors, money, status, change, fill, blur, retry } = useBalance(
-    play.id,
-    play
-  );
+  const [isOpen, setIsOpen] = useState(false);
+  const { money, cash, savedUsed, savedAdded, status, fill, retry } = state;
   const balance = balanceOf(money);
   const { isLocked, reload } = noriuchi;
-  // 記録から計算した投資額。すでに同じ金額なら案内しない
-  const recorded = addedCount * YEN_PER_RECORD;
-  const canFill = !isLocked && recorded > 0 && money.investment !== recorded;
+
+  // 記録から計算した投資額と、使った貯玉。すでに同じなら案内しない
+  const recorded = counts.cash * YEN_PER_RECORD;
+  const usedBalls = counts.saved * BALLS_PER_RECORD;
+  const fillsCash =
+    counts.cash + counts.balls + counts.saved > 0 && cash !== recorded;
+  const fillsSaved = !!store && usedBalls > 0 && savedUsed !== usedBalls;
+  const canFill = !isLocked && (fillsCash || fillsSaved);
+  const fillText = [
+    fillsCash && `投資に${recorded.toLocaleString("ja-JP")}円`,
+    fillsSaved && `貯玉に${usedBalls.toLocaleString("ja-JP")}玉`,
+  ]
+    .filter(Boolean)
+    .join("、");
+  const fillCount =
+    (fillsCash ? counts.cash : 0) + (fillsSaved ? counts.saved : 0);
+
+  // 貯玉を使わない人の画面を広く保つため、関係があるときだけ開いておく
+  const showsSaved =
+    isOpen || !!savedUsed || !!savedAdded || counts.saved > 0 || remaining !== 0;
 
   // 入力している間に、ほかの参加者が精算したのかもしれない
   useEffect(() => {
@@ -66,43 +92,13 @@ export default function BalanceCard({ play, addedCount, noriuchi }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        {FIELDS.map(({ key, label, placeholder }) => (
-          <div key={key}>
-            <div className="flex items-center gap-2">
-            <label htmlFor={`${id}-${key}`} className="label mb-0 shrink-0 tracking-normal">
-                {label}
-            </label>
-            <input
-              id={`${id}-${key}`}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              enterKeyHint="done"
-              value={texts[key]}
-              disabled={isLocked}
-              placeholder={placeholder}
-              aria-invalid={!!errors[key]}
-              aria-describedby={errors[key] ? `${id}-${key}-error` : undefined}
-              onChange={(e) => change(key, e.target.value)}
-              onBlur={() => blur(key)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                  e.currentTarget.blur();
-                }
-              }}
-              className="input min-w-0 text-right tabular-nums"
-            />
-            </div>
-            {errors[key] && (
-              <p
-                id={`${id}-${key}-error`}
-                role="alert"
-                className="mt-1.5 text-xs font-medium text-rose-600"
-              >
-                {errors[key]}
-              </p>
-            )}
-          </div>
+        {FIELDS.map((field) => (
+          <BalanceInput
+            key={field.field}
+            {...field}
+            balance={state}
+            disabled={isLocked}
+          />
         ))}
       </div>
 
@@ -111,11 +107,16 @@ export default function BalanceCard({ play, addedCount, noriuchi }: Props) {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => fill("investment", recorded)}
+            onClick={() =>
+              fill({
+                ...(fillsCash && { investment: recorded }),
+                ...(fillsSaved && { savedUsed: usedBalls }),
+              })
+            }
           >
             <FiEdit3 className="h-3.5 w-3.5" aria-hidden />
             <span className="tabular-nums">
-              投資に{recorded.toLocaleString("ja-JP")}円を入力（{addedCount}件分）
+              {fillText}を入力{fillCount > 0 && `（${fillCount}件分）`}
             </span>
           </button>
         ) : (
@@ -131,6 +132,26 @@ export default function BalanceCard({ play, addedCount, noriuchi }: Props) {
           )}
         </p>
       </div>
+
+      {showsSaved ? (
+        <SavedBallsFields
+          balance={state}
+          store={store}
+          remaining={remaining}
+          isLocked={isLocked}
+        />
+      ) : (
+        !isLocked && (
+          <button
+            type="button"
+            className="mt-1 inline-flex items-center gap-1 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400"
+            onClick={() => setIsOpen(true)}
+          >
+            <FiPlus className="h-3.5 w-3.5" aria-hidden />
+            貯玉を使った・預けた
+          </button>
+        )
+      )}
 
       {status === "failed" && (
         <div role="alert" className="alert-error mt-3 items-center">

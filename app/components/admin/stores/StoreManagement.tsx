@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { FiEdit2, FiMapPin, FiTrash2 } from "react-icons/fi";
 import { forgetPlace } from "@/app/components/play/addedPlaces";
+import { formatRate } from "@/lib/savedBalls";
 import { Store } from "@/types";
 import RemoveDialog from "../RemoveDialog";
 import { useUsage } from "../useUsage";
@@ -80,6 +81,11 @@ export default function StoreManagement({
                 <FiMapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
                 <span className="min-w-0 flex-1 wrap-anywhere font-medium text-slate-900">
                   {store.name}
+                  {store.exchangeRate !== null && (
+                    <span className="block text-xs font-normal text-slate-500">
+                      {formatRate(store.exchangeRate)}
+                    </span>
+                  )}
                   {canDelete && (
                     <span className="block text-xs font-normal text-slate-500">
                       {usageOf(store.id) > 0

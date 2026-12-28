@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
-import { parseStoreName } from "@/lib/store";
+import { parseStoreInput } from "@/lib/store";
 import { handleRemove, saveFailure } from "@/lib/masterData";
 
 // 店舗の追加（権限が必要）
@@ -9,13 +9,13 @@ export async function POST(request: Request) {
   if (error) return error;
 
   const body = (await request.json().catch(() => null)) ?? {};
-  const parsed = parseStoreName(body.name);
+  const parsed = parseStoreInput(body);
   if (parsed.error !== undefined) {
     return new Response(parsed.error, { status: 400 });
   }
 
   try {
-    const store = await prisma.store.create({ data: { name: parsed.name } });
+    const store = await prisma.store.create({ data: parsed.data });
     return Response.json(store, { status: 201 });
   } catch (err) {
     return saveFailure("store", "追加", err);
@@ -31,7 +31,7 @@ export async function PUT(request: Request) {
   if (typeof body.id !== "string" || !body.id) {
     return new Response("店舗IDは必須です。", { status: 400 });
   }
-  const parsed = parseStoreName(body.name);
+  const parsed = parseStoreInput(body);
   if (parsed.error !== undefined) {
     return new Response(parsed.error, { status: 400 });
   }
@@ -39,12 +39,12 @@ export async function PUT(request: Request) {
   try {
     const { count } = await prisma.store.updateMany({
       where: { id: body.id },
-      data: { name: parsed.name },
+      data: parsed.data,
     });
     if (count === 0) {
       return new Response("店舗が見つかりません。", { status: 404 });
     }
-    return Response.json({ id: body.id, name: parsed.name });
+    return Response.json(await prisma.store.findUnique({ where: { id: body.id } }));
   } catch (err) {
     return saveFailure("store", "更新", err);
   }

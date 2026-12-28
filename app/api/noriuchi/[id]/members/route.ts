@@ -3,7 +3,7 @@ import { parseManualMember } from "@/lib/noriuchi";
 import {
   getNoriuchi,
   NoriuchiError,
-  removeManualMember,
+  removeMember,
   respond,
   saveManualMember,
 } from "@/lib/noriuchiData";
@@ -29,7 +29,7 @@ export async function PUT(req: Request, { params }: Params) {
   });
 }
 
-// 手入力の参加者を外す
+// 参加者を外す（アプリのユーザーを外せるのは、作成した人だけ）
 export async function DELETE(req: Request, { params }: Params) {
   const { user, error } = await authorizeApi();
   if (error) return error;
@@ -40,7 +40,7 @@ export async function DELETE(req: Request, { params }: Params) {
     if (typeof memberId !== "string") {
       throw new NoriuchiError(400, "参加者が正しくありません。");
     }
-    await removeManualMember(id, user.id, memberId);
+    await removeMember(id, user.id, memberId);
     return getNoriuchi(id, user.id);
   });
 }

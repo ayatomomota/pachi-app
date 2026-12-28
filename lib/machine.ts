@@ -1,5 +1,6 @@
 import { YEN_PER_RECORD } from "./balance";
 import { normalizeName } from "./normalizeName";
+import { yenPerBallRecord } from "./savedBalls";
 
 export const MACHINE_NAME_MAX = 100;
 export const BORDER_MAX = 100;
@@ -70,13 +71,19 @@ export const averageBorderDiff = (
   return { ...toBorderResult(sum / diffs.length), count: diffs.length };
 };
 
-// 期待値（円）。回した分をボーダーどおりの台で回すのにかかる金額と、実際にかかった金額の差。
-// rotations は回転数の合計、count は「追加」した回数。ボーダーか記録がなければ計算しない
+// 期待値（円）。出る玉の価値の見込みから、かかった金額を引いたもの。
+// rotations は回転数の合計、counts は「追加」した回数。現金は 1 回 1,000 円、
+// 持ち玉と貯玉は換金したときの金額で数える。ボーダー（等価）か記録がなければ計算しない
 export const expectedValue = (
   rotations: number,
-  count: number,
-  border: number | null | undefined
-): number | null =>
-  !border || count === 0
-    ? null
-    : Math.round(YEN_PER_RECORD * (rotations / border - count));
+  counts: { cash: number; balls: number },
+  border: number | null | undefined,
+  exchangeRate: number | null | undefined
+): number | null => {
+  const count = counts.cash + counts.balls;
+  if (!border || count === 0) return null;
+  const yen = yenPerBallRecord(exchangeRate ?? null);
+  // 等価でなければ、現金で買った玉は、換金すると安くなる
+  const loss = counts.cash * (YEN_PER_RECORD - yen);
+  return Math.round(yen * (rotations / border - count) - loss);
+};

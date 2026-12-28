@@ -25,6 +25,7 @@ export default async function PlayEditPage({ params }: Props) {
       play={detail.play}
       machines={detail.machines}
       stores={detail.stores}
+      savedBalls={detail.savedBalls}
       permissions={permissions}
       noriuchi={detail.noriuchi}
     />

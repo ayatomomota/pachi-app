@@ -1,4 +1,4 @@
-import { FiEdit2 } from "react-icons/fi";
+import { FiEdit2, FiUserMinus } from "react-icons/fi";
 import { formatSigned } from "@/lib/balance";
 import { memberName, NoriuchiMemberView } from "@/lib/noriuchi";
 import PlayFacts from "./PlayFacts";
@@ -6,10 +6,11 @@ import PlayFacts from "./PlayFacts";
 type Props = {
   member: NoriuchiMemberView;
   onEdit: (() => void) | null; // 手入力の参加者を編集できるとき
+  onRemove: (() => void) | null; // アプリのユーザーを外せるとき
 };
 
 // 参加者 1 人の投資・回収・収支と、含めた記録
-export default function MemberItem({ member, onEdit }: Props) {
+export default function MemberItem({ member, onEdit, onRemove }: Props) {
   const { investment, payout, balance, pending, plays, kind } = member;
 
   return (
@@ -57,6 +58,16 @@ export default function MemberItem({ member, onEdit }: Props) {
             onClick={onEdit}
           >
             <FiEdit2 className="h-4 w-4" />
+          </button>
+        )}
+        {onRemove && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon shrink-0 hover:bg-rose-50 hover:text-rose-600"
+            aria-label={`${memberName(member)}を外す`}
+            onClick={onRemove}
+          >
+            <FiUserMinus className="h-4 w-4" />
           </button>
         )}
       </div>

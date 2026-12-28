@@ -10,23 +10,30 @@ export default async function PlayListPage() {
   const userId = user?.id ?? null;
 
   // 遊技台と店舗は「新しい記録」を押した直後に記録画面を表示するために使う
-  const [{ plays, machines, stores, noriuchis, adjustments }, permissions] =
-    await Promise.all([
-      userId
-        ? getPlayList(userId)
-        : { plays: [], machines: [], stores: [], noriuchis: [], adjustments: [] },
-      getPermissions(user),
-    ]);
+  const [list, permissions] = await Promise.all([
+    userId
+      ? getPlayList(userId)
+      : {
+          plays: [],
+          machines: [],
+          stores: [],
+          savedBalls: {},
+          noriuchis: [],
+          adjustments: [],
+        },
+    getPermissions(user),
+  ]);
 
   return (
     <Play
       userId={userId}
-      serverPlays={plays}
-      machines={machines}
-      stores={stores}
+      serverPlays={list.plays}
+      machines={list.machines}
+      stores={list.stores}
+      savedBalls={list.savedBalls}
       permissions={permissions}
-      noriuchis={noriuchis}
-      adjustments={adjustments}
+      noriuchis={list.noriuchis}
+      adjustments={list.adjustments}
     />
   );
 }

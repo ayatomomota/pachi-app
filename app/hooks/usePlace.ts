@@ -47,3 +47,5 @@ export const usePlace = (
     retry: flush,
   };
 };
+
+export type PlaceState = ReturnType<typeof usePlace>;

@@ -12,6 +12,7 @@ model Record {
   createdAt  DateTime @default(now())
   total      Int      // 累計回転数
   diff       Int?     // 今回の回転数（差分）。null なら大当たり後の再開で、total がその回転数
+  source     RecordSource @default(CASH) // 何で打ったか
   playId     String
   play       Play     @relation(fields: [playId], references: [id], onDelete: Cascade)     // 遊技開始回転数（最初のみ）
 
@@ -28,7 +29,28 @@ model Machine {
 model Store {
   id         String   @id @default(uuid())
   name       String   @unique
+  exchangeRate Float? // 換金率（100円あたりの玉数。未登録なら null で、等価とみなす）
   plays      Play[]
+  savedBalls SavedBalls[]
+}
+
+// 店舗ごとの貯玉。残高は、base に遊技ごとの「預けた玉 − 使った玉」を足したもの
+model SavedBalls {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeId    String
+  store      Store    @relation(fields: [storeId], references: [id])
+  base       Int      // 実際の残高に合わせるための玉数（負にもなる）
+
+  @@id([userId, storeId])
+  @@index([storeId])
+}
+
+// CASH は現金、BALLS は持ち玉（その日に出した玉）、SAVED は貯玉
+enum RecordSource {
+  CASH
+  BALLS
+  SAVED
 }
 
 model Play {
@@ -39,6 +61,10 @@ model Play {
   average    Float?
   investment Int?     // 投資（円。未入力なら null）
   payout     Int?     // 回収（円。未入力なら null）
+  // 貯玉。investment と payout には、ballRate で円に直した分を含めて保存する
+  savedUsed  Int?     // 使った貯玉（玉）
+  savedAdded Int?     // 預けた玉
+  ballRate   Float?   // 円に直すときに使った換金率（100円あたりの玉数。null なら等価）
   seatNumber Int?     // 台番号（未入力なら null）
   userId     String
   machineId  String?
@@ -81,6 +107,7 @@ model User {
   plays      Play[]
   noriuchis  Noriuchi[]
   noriuchiMembers NoriuchiMember[]
+  savedBalls SavedBalls[]
 }
 
 // アイコン画像（256px の JPEG）。User を読むたびに画像まで読まないよう、表を分ける

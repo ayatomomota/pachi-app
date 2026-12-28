@@ -1,4 +1,5 @@
 import { startTransition, useOptimistic, useState } from "react";
+import type { RecordSource } from "@prisma/client";
 import { Record, Play } from "@/types";
 import {
   isValidRestart,
@@ -45,6 +46,10 @@ export const useRotationData = (
   const [play, setPlay] = useState<Play>(initialPlay); // 現在のプレイ情報
   const [inputTotal, setInputTotal] = useState<number | "">(""); // 累計回転数入力値
   const [startCount, setStartCount] = useState<number | null>(initialPlay.startCount); // 遊技開始回転数
+  // 何で打った分を追加するか。最後の記録から引き継ぐ
+  const [source, setSource] = useState<RecordSource>(
+    initialRecords.findLast((r) => r.diff !== null)?.source ?? "CASH"
+  );
   const [average, setAverage] = useState<number | null>(initialPlay.average); // 平均回転数
   const [error, setError] = useState<string | null>(null); // エラーメッセージ
 
@@ -61,7 +66,7 @@ export const useRotationData = (
     setIsSaving(true);
     applyPending({
       type: "add",
-      record: { id: PENDING_ID, total, diff, playId },
+      record: { id: PENDING_ID, total, diff, playId, source },
       savedCount: records.length,
     });
 
@@ -74,6 +79,7 @@ export const useRotationData = (
         totalRotation: total,
         playId,
         restart: diff === null ? true : undefined,
+        source,
         startCount:
           startCount !== null && play.startCount !== startCount
             ? startCount
@@ -176,6 +182,8 @@ export const useRotationData = (
     play, // 現在のプレイ情報
     inputTotal, // 累計回転数の入力値
     setInputTotal, // 累計回転数入力値を設定する関数
+    source, // 何で打った分を追加するか
+    setSource,
     startCount, // 遊技開始回転数
     setStartCount, // 遊技開始回転数を設定する関数
     average: isSaving ? averageOf(shownRecords) : average, // 平均回転数

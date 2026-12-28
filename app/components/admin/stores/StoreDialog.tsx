@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiAlertCircle } from "react-icons/fi";
 import { STORE_NAME_MAX } from "@/lib/store";
 import { Store } from "@/types";
+import RateField from "./RateField";
 import { saveStore } from "./saveStore";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 export default function StoreDialog({ store, onSaved, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(store.name);
+  const [rate, setRate] = useState(store.exchangeRate?.toString() ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -28,7 +30,11 @@ export default function StoreDialog({ store, onSaved, onClose }: Props) {
     e.preventDefault();
     setError(null);
     setIsSaving(true);
-    const result = await saveStore({ id: store.id, name });
+    const result = await saveStore({
+      id: store.id,
+      name,
+      exchangeRate: rate,
+    });
     setIsSaving(false);
     if (result.error !== undefined) return setError(result.error);
     onSaved(result.store);
@@ -64,6 +70,7 @@ export default function StoreDialog({ store, onSaved, onClose }: Props) {
             className="input"
           />
         </div>
+        <RateField id="edit-store-rate" value={rate} onChange={setRate} />
         {error && (
           <p role="alert" className="alert-error">
             <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />

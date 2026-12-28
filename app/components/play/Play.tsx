@@ -17,6 +17,7 @@ import { useNewPlay } from "@/app/hooks/useNewPlay";
 import { usePlayFilter } from "@/app/hooks/usePlayFilter";
 import { usePlayList } from "@/app/hooks/usePlayList";
 import type { Permission } from "@prisma/client";
+import type { SavedBallsMap } from "@/lib/savedBalls";
 import type { Adjustment, NoriuchiSummary } from "@/lib/noriuchi";
 import { Machine, PlaySummary, Store } from "@/types";
 
@@ -25,6 +26,7 @@ type Props = {
   serverPlays: PlaySummary[];
   machines: Machine[];
   stores: Store[];
+  savedBalls: SavedBallsMap; // 店舗ごとの貯玉の残高
   permissions: Permission[]; // ログイン中のユーザーが持つ権限
   noriuchis: NoriuchiSummary[]; // 精算していないノリ打ち
   adjustments: Adjustment[]; // ノリ打ちの精算
@@ -35,6 +37,7 @@ const Play = ({
   serverPlays,
   machines,
   stores,
+  savedBalls,
   permissions,
   noriuchis,
   adjustments,
@@ -59,6 +62,7 @@ const Play = ({
         play={openPlay}
         machines={machines}
         stores={stores}
+        savedBalls={savedBalls}
         permissions={permissions}
         notice={
           failed && (

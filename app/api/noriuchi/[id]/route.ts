@@ -30,11 +30,12 @@ export async function POST(req: Request, { params }: Params) {
   if (error) return error;
 
   const { id } = await params;
-  const { action, version } = (await req.json().catch(() => null)) ?? {};
+  const { action, version, skipEmpty } = (await req.json().catch(() => null)) ?? {};
   return respond(async () => {
     if (action === "leave") return leaveNoriuchi(id, user.id);
-    if (action === "settle") await settleNoriuchi(id, user.id, version);
-    else if (action === "reopen") await reopenNoriuchi(id, user.id);
+    if (action === "settle") {
+      await settleNoriuchi(id, user.id, version, skipEmpty === true);
+    } else if (action === "reopen") await reopenNoriuchi(id, user.id);
     else throw new NoriuchiError(400, "操作が正しくありません。");
     return getNoriuchi(id, user.id);
   });

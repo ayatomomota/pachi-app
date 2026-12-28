@@ -5,7 +5,9 @@ import BalanceCard from "./BalanceCard";
 import RotationInput from "./RotationInput";
 import RotationDisplay from "./RotationDisplay";
 import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
-import { Play, Record } from "@/types";
+import type { RecordSource } from "@prisma/client";
+import { Play, Record, Store } from "@/types";
+import type { BalanceState } from "@/app/hooks/useBalance";
 import { expectedValue } from "@/lib/machine";
 import { isRestart } from "@/lib/rotation";
 
@@ -15,6 +17,9 @@ type Props = {
   initialRecords: Record[];
   border: number | null;
   noriuchi: PlayNoriuchiState;
+  store: Store | null; // 選択中の店舗
+  balance: BalanceState;
+  remaining: number; // その店舗の貯玉の残高（この記録の分を含む）
 };
 
 export default function RotationTable({
@@ -22,6 +27,9 @@ export default function RotationTable({
   initialPlay,
   initialRecords,
   border,
+  store,
+  balance,
+  remaining,
   noriuchi,
 }: Props) {
   const {
@@ -31,6 +39,8 @@ export default function RotationTable({
     setInputTotal,
     startCount,
     setStartCount,
+    source,
+    setSource,
     average,
     error,
     handleAdd,
@@ -42,12 +52,25 @@ export default function RotationTable({
   const added = records.filter((r) => !isRestart(r));
   const rotations = added.reduce((sum, r) => sum + (r.diff ?? 0), 0);
 
+  const countOf = (value: RecordSource) =>
+    added.filter((r) => r.source === value).length;
+  const counts = {
+    cash: countOf("CASH"),
+    balls: countOf("BALLS"),
+    saved: countOf("SAVED"),
+  };
+
   return (
     <div className="space-y-2 sm:space-y-4">
       <AverageCard
         average={average}
         border={border}
-        expected={expectedValue(rotations, added.length, border)}
+        expected={expectedValue(
+          rotations,
+          { cash: counts.cash, balls: counts.balls + counts.saved },
+          border,
+          store?.exchangeRate
+        )}
       />
       {/* 記録を見ながら入力できるよう、スマホでも横に並べる */}
       <div className="grid grid-cols-2 gap-2 sm:gap-4">
@@ -57,6 +80,8 @@ export default function RotationTable({
           inputTotal={inputTotal}
           setInputTotal={setInputTotal}
           handleAdd={handleAdd}
+          source={source}
+          setSource={setSource}
           handleRestart={handleRestart}
           lastRecord={records.at(-1)}
           error={error}
@@ -69,8 +94,10 @@ export default function RotationTable({
         />
       </div>
       <BalanceCard
-        play={initialPlay}
-        addedCount={added.length}
+        balance={balance}
+        counts={counts}
+        store={store}
+        remaining={remaining}
         noriuchi={noriuchi}
       />
     </div>
