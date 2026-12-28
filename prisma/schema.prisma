@@ -66,6 +66,7 @@ model Play {
   savedAdded Int?     // 預けた玉
   ballRate   Float?   // 円に直すときに使った換金率（100円あたりの玉数。null なら等価）
   seatNumber Int?     // 台番号（未入力なら null）
+  memo       String?  // メモ（本人だけが見られる。未入力なら null）
   userId     String
   machineId  String?
   machine    Machine? @relation(fields: [machineId], references: [id])

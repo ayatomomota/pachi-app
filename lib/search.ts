@@ -8,19 +8,26 @@ const normalizeForSearch = (text: string) =>
     )
     .replace(/[\s・\-‐－~〜!！?？.,、。]/g, "");
 
-// 空白で区切ったすべての語を名前に含むものを返す（空なら全件）
-export const searchByName = <T extends { name: string }>(
-  items: T[],
-  query: string
-): T[] => {
+// 空白で区切ったすべての語を含むかを調べる関数を返す（空なら、すべて当てはまる）
+export const createMatcher = (query: string) => {
   const words = query
     .normalize("NFKC")
     .split(/\s+/)
     .map(normalizeForSearch)
     .filter(Boolean);
-  if (words.length === 0) return query.trim() ? [] : items;
-  return items.filter((item) => {
-    const name = normalizeForSearch(item.name);
-    return words.every((word) => name.includes(word));
-  });
+  const isEmpty = !query.trim();
+  return (text: string) => {
+    if (words.length === 0) return isEmpty;
+    const target = normalizeForSearch(text);
+    return words.every((word) => target.includes(word));
+  };
+};
+
+// 名前に当てはまるものを返す（空なら全件）
+export const searchByName = <T extends { name: string }>(
+  items: T[],
+  query: string
+): T[] => {
+  const matches = createMatcher(query);
+  return items.filter((item) => matches(item.name));
 };

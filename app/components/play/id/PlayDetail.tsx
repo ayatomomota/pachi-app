@@ -10,6 +10,7 @@ import { usePlayNoriuchi } from "@/app/hooks/usePlayNoriuchi";
 import type { PlayNoriuchi } from "@/lib/noriuchi";
 import { savedDelta, type SavedBallsMap } from "@/lib/savedBalls";
 import { Machine, Play, Store } from "@/types";
+import MemoCard from "./MemoCard";
 import RotationInfo from "./RotationInfo";
 import RotationTable from "./RotationTable";
 
@@ -92,6 +93,7 @@ export default function PlayDetail({
         remaining={remaining}
         noriuchi={noriuchi}
       />
+      <MemoCard play={play} />
     </div>
   );
 }

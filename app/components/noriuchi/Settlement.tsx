@@ -99,6 +99,11 @@ export default function Settlement({ view, isBusy, run }: Props) {
               ))}
             </ul>
           )}
+          {members.some((m) => m.saved) && (
+            <p className="mt-1.5 text-xs text-slate-500">
+              貯玉は、円に直して本人の投資と回収に含めています。受け渡しは、上の金額を現金で行ってください。
+            </p>
+          )}
         </div>
       )}
 

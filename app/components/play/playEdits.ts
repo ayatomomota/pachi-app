@@ -18,6 +18,7 @@ export type PlayEdit = Partial<
     | "storeId"
     | "store"
     | "seatNumber"
+    | "memo"
   >
 >;
 type Edits = ReadonlyMap<string, PlayEdit>;

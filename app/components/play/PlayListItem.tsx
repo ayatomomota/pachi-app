@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { FiMapPin, FiTrash2, FiUsers } from "react-icons/fi";
+import { FiFileText, FiMapPin, FiTrash2, FiUsers } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import LinkPendingIcon from "./LinkPendingIcon";
 import ConfirmDialog from "../ui/ConfirmDialog";
@@ -96,6 +96,12 @@ export default function PlayListItem({ play, handleDelete }: Props) {
               />
             )}
           </div>
+          {play.memo && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+              <FiFileText className="h-3 w-3 shrink-0" role="img" aria-label="メモ" />
+              <span className="truncate">{play.memo}</span>
+            </p>
+          )}
         </div>
 
         <LinkPendingIcon />

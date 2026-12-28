@@ -1,11 +1,22 @@
 import { PlaySummary, Store } from "@/types";
 import { jstDateKey, todayAsPlayDate } from "@/lib/date";
 import type { Adjustment } from "@/lib/noriuchi";
+import { createMatcher } from "@/lib/search";
 
 // 遊技履歴の並び順と絞り込み。空文字は「すべて」を表す
-export type PlayFilter = { month: string; machineId: string; storeId: string };
+export type PlayFilter = {
+  month: string;
+  machineId: string;
+  storeId: string;
+  memo: string; // メモに含まれる語（空白で区切る）
+};
 
-export const NO_FILTER: PlayFilter = { month: "", machineId: "", storeId: "" };
+export const NO_FILTER: PlayFilter = {
+  month: "",
+  machineId: "",
+  storeId: "",
+  memo: "",
+};
 
 const NOT_SET = "none"; // 遊技台や店舗が未設定の記録
 
@@ -74,6 +85,7 @@ export const buildFilterOptions = (plays: PlaySummary[]) => {
           "店舗 未設定"
         )
       : [],
+    hasMemo: plays.some((p) => p.memo), // メモのある記録がなければ、検索欄を出さない
   };
 };
 
@@ -82,7 +94,7 @@ export type FilterOptions = ReturnType<typeof buildFilterOptions>;
 // 記録の削除などで選択肢になくなった条件は「すべて」として扱う
 export const resolveFilter = (
   filter: PlayFilter,
-  { months, machines, stores }: FilterOptions
+  { months, machines, stores, hasMemo }: FilterOptions
 ): PlayFilter => ({
   month: months.some((o) => o.value === filter.month) ? filter.month : "",
   machineId: machines.some((o) => o.value === filter.machineId)
@@ -91,24 +103,28 @@ export const resolveFilter = (
   storeId: stores.some((o) => o.value === filter.storeId)
     ? filter.storeId
     : "",
+  memo: hasMemo ? filter.memo : "",
 });
 
-// ノリ打ちの精算は 1 日分の合計なので、遊技台や店舗で絞り込んだときは含めない
+// ノリ打ちの精算は 1 日分の合計なので、遊技台や店舗、メモで絞り込んだときは含めない
 export const filterAdjustments = (
   adjustments: Adjustment[],
-  { month, machineId, storeId }: PlayFilter
+  { month, machineId, storeId, memo }: PlayFilter
 ) =>
-  machineId || storeId
+  machineId || storeId || memo.trim()
     ? []
     : adjustments.filter((a) => a.dateKey.startsWith(month));
 
 export const filterPlays = <T extends PlaySummary>(
   plays: T[],
-  { month, machineId, storeId }: PlayFilter
-): T[] =>
-  plays.filter(
+  { month, machineId, storeId, memo }: PlayFilter
+): T[] => {
+  const matches = createMatcher(memo);
+  return plays.filter(
     (p) =>
       (!month || monthKey(p) === month) &&
       (!machineId || (p.machineId ?? NOT_SET) === machineId) &&
-      (!storeId || (p.storeId ?? NOT_SET) === storeId)
+      (!storeId || (p.storeId ?? NOT_SET) === storeId) &&
+      matches(p.memo ?? "")
   );
+};

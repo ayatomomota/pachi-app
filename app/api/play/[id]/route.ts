@@ -1,5 +1,6 @@
 import { authorizeApi } from "@/lib/auth";
 import { isValidYen } from "@/lib/balance";
+import { parseMemo } from "@/lib/memo";
 import { respond, updatePlay } from "@/lib/noriuchiData";
 import { isValidBalls, isValidRate } from "@/lib/savedBalls";
 import { isValidSeatNumber } from "@/lib/store";
@@ -24,6 +25,7 @@ const pickUpdatableFields = (body: Record<string, unknown>) => {
     ballRate?: number | null;
     storeId?: string | null;
     seatNumber?: number | null;
+    memo?: string | null;
   } = {};
 
   for (const key of ["machineId", "storeId"] as const) {
@@ -70,6 +72,11 @@ const pickUpdatableFields = (body: Record<string, unknown>) => {
   if ("seatNumber" in body) {
     if (!isValidSeatNumber(body.seatNumber)) return null;
     data.seatNumber = body.seatNumber;
+  }
+  if ("memo" in body) {
+    const { value } = parseMemo(body.memo);
+    if (value === undefined) return null;
+    data.memo = value;
   }
   return data;
 };

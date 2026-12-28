@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { sumBalance } from "@/lib/balance";
+import { balanceOf, sumBalance } from "@/lib/balance";
 import { jstDateKey, todayAsPlayDate } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import {
@@ -19,6 +19,7 @@ import {
   PlayNoriuchi,
   splitEvenly,
 } from "@/lib/noriuchi";
+import { sumSavedPart } from "@/lib/savedBalls";
 
 // ノリ打ちの読み書き（サーバー専用）。
 // 内容を見たり変えたりできるのは参加者だけ。変更は必ず change() を通し、
@@ -46,6 +47,9 @@ const playSelect = {
   userId: true,
   investment: true,
   payout: true,
+  savedUsed: true,
+  savedAdded: true,
+  ballRate: true,
   average: true,
   noriuchiId: true,
   machine: { select: { name: true, border: true } },
@@ -72,6 +76,7 @@ const toPlay = (p: PlayRow) => ({
   border: p.machine?.border ?? null,
   investment: p.investment,
   payout: p.payout,
+  saved: sumSavedPart([p]),
 });
 
 // 今日から見た遊技日
@@ -93,6 +98,8 @@ const calculate = (row: NoriuchiRow, userId: string) => {
       isMe: m.userId === userId,
       investment,
       payout,
+      // 投資と回収の合計と同じく、両方を入力した記録だけを数える
+      saved: sumSavedPart(plays.filter((p) => balanceOf(p) !== null)),
       balance: payout - investment,
       pending: countPending(items),
       empty: m.userId && !isSettled ? countEmpty(plays) : 0,

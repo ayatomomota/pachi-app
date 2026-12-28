@@ -1,6 +1,7 @@
 import { FiEdit2, FiUserMinus } from "react-icons/fi";
 import { formatSigned } from "@/lib/balance";
 import { memberName, NoriuchiMemberView } from "@/lib/noriuchi";
+import { formatSavedPart } from "@/lib/savedBalls";
 import PlayFacts from "./PlayFacts";
 
 type Props = {
@@ -34,6 +35,11 @@ export default function MemberItem({ member, onEdit, onRemove }: Props) {
             投資 {investment.toLocaleString("ja-JP")}・回収{" "}
             {payout.toLocaleString("ja-JP")}
           </p>
+          {member.saved && (
+            <p className="text-xs tabular-nums text-slate-500">
+              {formatSavedPart(member.saved)}
+            </p>
+          )}
           {pending > 0 && (
             <p className="text-xs font-medium text-rose-600">
               {kind === "user"

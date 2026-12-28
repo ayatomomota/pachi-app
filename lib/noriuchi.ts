@@ -1,5 +1,6 @@
 import { balanceOf, formatSigned, isValidYen, Money } from "./balance";
 import { parsePlayerName } from "./playerName";
+import { formatSavedPart, type SavedPart } from "./savedBalls";
 
 // ノリ打ちの計算と入力の検証（画面とサーバーで共通）
 
@@ -115,6 +116,7 @@ export type NoriuchiPlay = Money & {
   machine: string | null;
   average: number | null;
   border: number | null;
+  saved: SavedPart | null; // 投資と回収に含まれる貯玉の分
 };
 
 export type NoriuchiMemberView = {
@@ -124,6 +126,7 @@ export type NoriuchiMemberView = {
   isMe: boolean;
   investment: number; // 投資と回収の両方を入力した分の合計
   payout: number;
+  saved: SavedPart | null; // そのうち貯玉の分（手入力と、退会したユーザーは分からないので null）
   balance: number;
   pending: number; // 投資か回収が未入力の件数
   empty: number; // そのうち、投資も回収も空の記録の件数（外して精算できる）
@@ -197,12 +200,12 @@ export const buildResultText = ({
     `${formatDateKey(dateKey)}のノリ打ちの結果`,
     `合計 ${formatSigned(balance)}円（${members.length}人）`,
     "",
-    ...members.map(
-      (m) =>
-        `${memberName(m)}: 収支 ${formatSigned(m.balance)}円 → 取り分 ${formatSigned(m.share)}円`
-    ),
+    ...members.flatMap((m) => [
+      `${memberName(m)}: 収支 ${formatSigned(m.balance)}円 → 取り分 ${formatSigned(m.share)}円`,
+      ...(m.saved ? [`（${formatSavedPart(m.saved)}）`] : []),
+    ]),
     "",
-    "お金の受け渡し",
+    members.some((m) => m.saved) ? "お金の受け渡し（現金）" : "お金の受け渡し",
     ...(transfers.length === 0
       ? ["なし"]
       : transfers.map(

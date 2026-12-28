@@ -82,3 +82,38 @@ export const totalSavedYen = (
   balls: SavedBallsMap
 ) =>
   stores.reduce((sum, s) => sum + ballsToYen(balls[s.id] ?? 0, s.exchangeRate), 0);
+
+// 投資と回収に含まれる貯玉の分（玉数と、円に直した金額）
+export type SavedPart = {
+  usedBalls: number;
+  usedYen: number;
+  addedBalls: number;
+  addedYen: number;
+};
+
+// 記録ごとの換金率で円に直して合計する。貯玉がなければ null
+export const sumSavedPart = (
+  plays: (Saved & { ballRate: number | null })[]
+): SavedPart | null => {
+  const part = { usedBalls: 0, usedYen: 0, addedBalls: 0, addedYen: 0 };
+  for (const { savedUsed, savedAdded, ballRate } of plays) {
+    part.usedBalls += savedUsed ?? 0;
+    part.usedYen += ballsToYen(savedUsed ?? 0, ballRate);
+    part.addedBalls += savedAdded ?? 0;
+    part.addedYen += ballsToYen(savedAdded ?? 0, ballRate);
+  }
+  return part.usedBalls || part.addedBalls ? part : null;
+};
+
+// 例: うち貯玉 投資 1,786円（500玉）・回収 3,571円（1,000玉）
+export const formatSavedPart = (part: SavedPart) => {
+  const item = (label: string, yen: number, balls: number) =>
+    balls > 0 &&
+    `${label} ${yen.toLocaleString("ja-JP")}円（${balls.toLocaleString("ja-JP")}玉）`;
+  return `うち貯玉 ${[
+    item("投資", part.usedYen, part.usedBalls),
+    item("回収", part.addedYen, part.addedBalls),
+  ]
+    .filter(Boolean)
+    .join("・")}`;
+};
