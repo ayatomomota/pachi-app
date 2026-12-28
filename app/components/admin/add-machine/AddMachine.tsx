@@ -6,6 +6,7 @@ import { Machine } from "@/types";
 import { parseMachineInput } from "@/lib/machine";
 import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
 import BorderField from "./BorderField";
+import MachineImport from "./MachineImport";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import { FiAlertCircle, FiPlus, FiPlusSquare } from "react-icons/fi";
 
@@ -95,6 +96,13 @@ export default function AddMachine({
               </span>
               <h2 className="card-title">新規遊技台の追加</h2>
             </div>
+            <MachineImport
+              onImported={(machine) => {
+                setError(null);
+                setMachineName(machine.name);
+                setBorder(machine.border?.toString() ?? "");
+              }}
+            />
             <form
               onSubmit={(e) => {
                 e.preventDefault();
