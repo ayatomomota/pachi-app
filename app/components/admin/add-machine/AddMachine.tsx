@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
-import Loading from "@/app/components/common/loading";
+import { useState, useTransition } from "react";
+import { useUsage } from "../useUsage";
 import MachineTable from "./MachineTable";
 import { Machine } from "@/types";
 import { parseMachineInput } from "@/lib/machine";
@@ -12,23 +12,29 @@ import { FiAlertCircle, FiPlus, FiPlusSquare } from "react-icons/fi";
 const sortByName = (machines: Machine[]) =>
   [...machines].sort((a, b) => a.name.localeCompare(b.name, "ja"));
 
-type Props = { canAdd: boolean; canEdit: boolean };
+type Props = {
+  initialMachines: Machine[];
+  usage: Record<string, number>;
+  canAdd: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canMerge: boolean;
+};
 
-export default function AddMachine({ canAdd, canEdit }: Props) {
+export default function AddMachine({
+  initialMachines,
+  usage,
+  canAdd,
+  canEdit,
+  canDelete,
+  canMerge,
+}: Props) {
   const [machineName, setMachineName] = useState("");
   const [border, setBorder] = useState("");
-  const [machines, setMachines] = useState<Machine[] | null>(null);
+  const [machines, setMachines] = useState(() => sortByName(initialMachines));
+  const { usageOf, moveUsage } = useUsage(usage);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    const fetchMachines = async () => {
-      const res = await fetch("/api/machines");
-      const data = await res.json();
-      setMachines(sortByName(data));
-    };
-    fetchMachines();
-  }, []);
 
   const formAction = async () => {
     setError(null);
@@ -41,13 +47,16 @@ export default function AddMachine({ canAdd, canEdit }: Props) {
     const res = await fetch("/api/machines", {
       method: "POST",
       body: JSON.stringify(parsed.data),
-    });
+    }).catch(() => null);
 
-    if (!res.ok) {
+    // 未ログインだとログイン画面へ転送されるため、転送された応答は成功とみなさない
+    if (!res?.ok || res.redirected) {
       setError(
-        res.status === 403
+        res?.status === 403
           ? NO_PERMISSION_MESSAGE
-          : "保存に失敗しました。もう一度お試しください。"
+          : res?.status === 409
+            ? await res.text()
+            : "保存に失敗しました。もう一度お試しください。"
       );
       return;
     }
@@ -55,13 +64,24 @@ export default function AddMachine({ canAdd, canEdit }: Props) {
     setMachineName("");
     setBorder("");
     const newMachine: Machine = await res.json();
-    setMachines((prev) => sortByName([...(prev ?? []), newMachine]));
+    setMachines((prev) => sortByName([...prev, newMachine]));
   };
 
   const handleSaved = (saved: Machine) =>
     setMachines((prev) =>
-      sortByName((prev ?? []).map((m) => (m.id === saved.id ? saved : m)))
+      sortByName(prev.map((m) => (m.id === saved.id ? saved : m)))
     );
+
+  const handleRemoved = (id: string, mergeInto: string | null) => {
+    setMachines((prev) => {
+      const border = prev.find((m) => m.id === id)?.border ?? null;
+      // まとめる先にボーダーがなければ、サーバーと同じように引き継ぐ
+      return prev
+        .filter((m) => m.id !== id)
+        .map((m) => (m.id === mergeInto ? { ...m, border: m.border ?? border } : m));
+    });
+    moveUsage(id, mergeInto);
+  };
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
@@ -120,23 +140,19 @@ export default function AddMachine({ canAdd, canEdit }: Props) {
       <div className={canAdd ? "lg:col-span-2" : "lg:col-span-3"}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="card-title">登録済み遊技台一覧</h2>
-          {machines && (
-            <span className="badge bg-slate-100 text-slate-600">
-              {machines.length} 台
-            </span>
-          )}
+          <span className="badge bg-slate-100 text-slate-600">
+            {machines.length} 台
+          </span>
         </div>
-        {machines ? (
-          <MachineTable
-            machines={machines}
-            canEdit={canEdit}
-            onSaved={handleSaved}
-          />
-        ) : (
-          <div className="card">
-            <Loading />
-          </div>
-        )}
+        <MachineTable
+          machines={machines}
+          usageOf={usageOf}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          canMerge={canMerge}
+          onSaved={handleSaved}
+          onRemoved={handleRemoved}
+        />
       </div>
     </div>
   );

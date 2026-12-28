@@ -1,18 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
 import { parseStoreName } from "@/lib/store";
-import { Prisma } from "@prisma/client";
-
-const failure = (action: string, err: unknown) => {
-  if (
-    err instanceof Prisma.PrismaClientKnownRequestError &&
-    err.code === "P2002"
-  ) {
-    return new Response("同じ名前の店舗が登録されています。", { status: 409 });
-  }
-  console.error(`店舗の${action}に失敗しました:`, err);
-  return new Response(`店舗の${action}に失敗しました。`, { status: 500 });
-};
+import { handleRemove, saveFailure } from "@/lib/masterData";
 
 // 店舗の追加（権限が必要）
 export async function POST(request: Request) {
@@ -29,7 +18,7 @@ export async function POST(request: Request) {
     const store = await prisma.store.create({ data: { name: parsed.name } });
     return Response.json(store, { status: 201 });
   } catch (err) {
-    return failure("追加", err);
+    return saveFailure("store", "追加", err);
   }
 }
 
@@ -57,6 +46,9 @@ export async function PUT(request: Request) {
     }
     return Response.json({ id: body.id, name: parsed.name });
   } catch (err) {
-    return failure("更新", err);
+    return saveFailure("store", "更新", err);
   }
 }
+
+// 店舗の削除（権限が必要）と統合（管理者のみ）
+export const DELETE = (request: Request) => handleRemove("store", request);

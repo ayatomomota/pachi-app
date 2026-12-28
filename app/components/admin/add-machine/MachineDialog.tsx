@@ -43,7 +43,7 @@ export default function MachineDialog({ machine, onSaved, onClose }: Props) {
     }).catch(() => null);
     if (!res?.ok) {
       setError(
-        res?.status === 400 || res?.status === 404
+        res && [400, 404, 409].includes(res.status)
           ? await res.text()
           : res?.status === 403
             ? NO_PERMISSION_MESSAGE

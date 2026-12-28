@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "Permission" ADD VALUE 'MACHINE_DELETE';
+ALTER TYPE "Permission" ADD VALUE 'STORE_DELETE';

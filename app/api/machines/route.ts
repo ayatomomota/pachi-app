@@ -1,21 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
 import { parseMachineInput } from "@/lib/machine";
-
-export async function GET() {
-  const { error } = await authorizeApi();
-  if (error) return error;
-
-  try {
-    const machines = await prisma.machine.findMany({
-      orderBy: { name: "asc" },
-    });
-    return Response.json(machines);
-  } catch (error) {
-    console.error("遊技台一覧の取得に失敗しました:", error);
-    return new Response("遊技台一覧の取得に失敗しました。", { status: 500 });
-  }
-}
+import { handleRemove, saveFailure } from "@/lib/masterData";
 
 // 遊技台の追加（権限が必要）
 export async function POST(request: Request) {
@@ -33,8 +19,7 @@ export async function POST(request: Request) {
 
     return Response.json(newMachine, { status: 201 });
   } catch (error) {
-    console.error("遊技台の追加に失敗しました:", error);
-    return new Response("遊技台の追加に失敗しました。", { status: 500 });
+    return saveFailure("machine", "追加", error);
   }
 }
 
@@ -62,7 +47,9 @@ export async function PUT(request: Request) {
     }
     return Response.json({ id: body.id, ...parsed.data });
   } catch (error) {
-    console.error("遊技台の更新に失敗しました:", error);
-    return new Response("遊技台の更新に失敗しました。", { status: 500 });
+    return saveFailure("machine", "更新", error);
   }
 }
+
+// 遊技台の削除（権限が必要）と統合（管理者のみ）
+export const DELETE = (request: Request) => handleRemove("machine", request);

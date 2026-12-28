@@ -18,7 +18,7 @@ const menu: (AdminMenuItem & { requires?: Permission[] })[] = [
     icon: <FiPlusSquare className="h-5 w-5" />,
     accent: "bg-indigo-50 text-indigo-600 dark:text-indigo-400",
     title: "遊技台の管理",
-    description: "遊技台の追加と、登録済みの台の確認を行います。",
+    description: "遊技台の追加・編集・削除を行います。",
     requires: MACHINE_PERMISSIONS,
   },
   {
@@ -26,7 +26,7 @@ const menu: (AdminMenuItem & { requires?: Permission[] })[] = [
     icon: <FiMapPin className="h-5 w-5" />,
     accent: "bg-amber-500/10 text-amber-600",
     title: "店舗の管理",
-    description: "記録画面で選べる店舗の追加と、名前の編集を行います。",
+    description: "記録画面で選べる店舗の追加・編集・削除を行います。",
     requires: STORE_PERMISSIONS,
   },
   {

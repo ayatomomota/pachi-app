@@ -20,7 +20,7 @@ model Record {
 
 model Machine {
   id         String   @id @default(uuid())
-  name       String
+  name       String   @unique
   border     Float?   // ボーダー（1,000円あたりの回転数。未設定なら null）
   plays      Play[]
 }
@@ -57,6 +57,8 @@ enum Permission {
   MACHINE_EDIT
   STORE_CREATE
   STORE_EDIT
+  MACHINE_DELETE
+  STORE_DELETE
 }
 
 enum Role {

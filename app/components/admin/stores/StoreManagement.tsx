@@ -1,30 +1,40 @@
 "use client";
 import { useState } from "react";
-import { FiAlertCircle, FiEdit2, FiMapPin, FiPlus } from "react-icons/fi";
+import { FiAlertCircle, FiEdit2, FiMapPin, FiPlus, FiTrash2 } from "react-icons/fi";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import { STORE_NAME_MAX } from "@/lib/store";
 import { Store } from "@/types";
+import RemoveDialog from "../RemoveDialog";
+import { useUsage } from "../useUsage";
 import StoreDialog from "./StoreDialog";
 import { saveStore } from "./saveStore";
 
 const sortByName = (stores: Store[]) =>
   [...stores].sort((a, b) => a.name.localeCompare(b.name, "ja"));
 
-// 店舗の追加、一覧、編集
+// 店舗の追加、一覧、編集、削除
 export default function StoreManagement({
   initialStores,
+  usage,
   canAdd,
   canEdit,
+  canDelete,
+  canMerge,
 }: {
   initialStores: Store[];
+  usage: Record<string, number>;
   canAdd: boolean;
   canEdit: boolean;
+  canDelete: boolean;
+  canMerge: boolean;
 }) {
   const [stores, setStores] = useState(() => sortByName(initialStores));
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [editing, setEditing] = useState<Store | null>(null);
+  const [removing, setRemoving] = useState<Store | null>(null);
+  const { usageOf, moveUsage } = useUsage(usage);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,6 +51,11 @@ export default function StoreManagement({
     setStores((prev) =>
       sortByName(prev.map((s) => (s.id === saved.id ? saved : s)))
     );
+
+  const handleRemoved = (id: string, mergeInto: string | null) => {
+    setStores((prev) => prev.filter((s) => s.id !== id));
+    moveUsage(id, mergeInto);
+  };
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
@@ -101,18 +116,34 @@ export default function StoreManagement({
                 className="flex items-center gap-3 px-3 py-1.5 text-sm sm:px-5 sm:py-3"
               >
                 <FiMapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
-                <span className="min-w-0 flex-1 break-words font-medium text-slate-900">
+                <span className="min-w-0 flex-1 wrap-anywhere font-medium text-slate-900">
                   {store.name}
+                  {canDelete && (
+                    <span className="block text-xs font-normal text-slate-500">
+                      {usageOf(store.id) > 0
+                        ? `記録 ${usageOf(store.id).toLocaleString()} 件`
+                        : "未使用"}
+                    </span>
+                  )}
                 </span>
                 {canEdit && (
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm shrink-0"
+                    className="btn btn-ghost btn-icon shrink-0"
                     aria-label={`${store.name}を編集`}
                     onClick={() => setEditing(store)}
                   >
-                    <FiEdit2 className="h-3.5 w-3.5" />
-                    編集
+                    <FiEdit2 className="h-4 w-4" />
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-icon shrink-0 hover:bg-rose-50 hover:text-rose-600"
+                    aria-label={`${store.name}を削除`}
+                    onClick={() => setRemoving(store)}
+                  >
+                    <FiTrash2 className="h-4 w-4" />
                   </button>
                 )}
               </li>
@@ -127,6 +158,19 @@ export default function StoreManagement({
           store={editing}
           onSaved={handleSaved}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {removing && (
+        <RemoveDialog
+          key={removing.id}
+          label="店舗"
+          endpoint="/api/stores"
+          item={removing}
+          items={stores}
+          usage={usageOf(removing.id)}
+          canMerge={canMerge}
+          onRemoved={handleRemoved}
+          onClose={() => setRemoving(null)}
         />
       )}
     </div>
