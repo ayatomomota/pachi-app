@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { Prisma } from "@prisma/client";
+import type { Permission, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { parsePermissions } from "@/lib/permissions";
 import { parsePlayerName } from "@/lib/playerName";
 
 type ActionResult = { error?: string };
@@ -24,61 +25,54 @@ const withAdminLock = (
     return operation(tx);
   });
 
-// ユーザーのロールを変更する（管理者のみ）
+// ロールと個別の権限。管理者はすべての操作ができるため、個別の権限は空で保存する
+export type UserAccess = { role: "USER" | "ADMIN"; permissions: Permission[] };
+
+const parseAccess = (input: UserAccess): UserAccess | null => {
+  if (input?.role === "ADMIN") return { role: "ADMIN", permissions: [] };
+  const permissions = parsePermissions(input?.permissions);
+  return input?.role === "USER" && permissions
+    ? { role: "USER", permissions }
+    : null;
+};
+
+// ユーザーのプレイヤー名と権限を変更する（管理者のみ。名前は空文字で未設定に戻す）
+// 権限を変えていないときは access を null にする（別の管理者が同時に変えた権限を、古い内容で上書きしないため）
 // サーバーアクションは直接呼び出せるため、引数の型も実行時に検証する
-export async function updateUserRole(
+export async function updateUser(
   userId: string,
-  role: "USER" | "ADMIN"
-): Promise<{ error?: string }> {
+  nameInput: string,
+  accessInput: UserAccess | null
+): Promise<ActionResult> {
   const currentUser = await requireAdmin();
 
-  if (typeof userId !== "string" || (role !== "USER" && role !== "ADMIN")) {
+  if (typeof userId !== "string" || typeof nameInput !== "string") {
     return { error: "入力内容が不正です。" };
   }
-  if (userId === currentUser.id) {
-    return { error: "自分自身のロールは変更できません。" };
-  }
-
-  try {
-    const result = await withAdminLock(currentUser.id, async (tx) => {
-      const { count } = await tx.user.updateMany({
-        where: { id: userId },
-        data: { role },
-      });
-      return count === 0 ? { error: "ユーザーが見つかりません。" } : {};
-    });
-    if (result.error) return result;
-  } catch (error) {
-    console.error("Failed to update user role:", error);
-    return { error: "ロールの変更に失敗しました。" };
-  }
-
-  revalidatePath("/admin/user-management");
-  return {};
-}
-
-// ユーザーのプレイヤー名を変更する（管理者のみ。空文字で未設定に戻す）
-export async function updateUserName(
-  userId: string,
-  input: string
-): Promise<{ error?: string }> {
-  await requireAdmin();
-
-  if (typeof userId !== "string" || typeof input !== "string") {
-    return { error: "入力内容が不正です。" };
-  }
-  const { name, error } = parsePlayerName(input);
+  const { name, error } = parsePlayerName(nameInput);
   if (error !== undefined) return { error };
+  const access = accessInput === null ? null : parseAccess(accessInput);
+  if (accessInput !== null && !access) return { error: "入力内容が不正です。" };
+  if (access && userId === currentUser.id) {
+    return { error: "自分自身の権限は変更できません。" };
+  }
+
+  const save = async (tx: Prisma.TransactionClient): Promise<ActionResult> => {
+    const { count } = await tx.user.updateMany({
+      where: { id: userId },
+      data: { name, ...access },
+    });
+    return count === 0 ? { error: "ユーザーが見つかりません。" } : {};
+  };
 
   try {
-    const { count } = await prisma.user.updateMany({
-      where: { id: userId },
-      data: { name },
-    });
-    if (count === 0) return { error: "ユーザーが見つかりません。" };
+    const result = access
+      ? await withAdminLock(currentUser.id, save)
+      : await save(prisma);
+    if (result.error) return result;
   } catch (err) {
-    console.error("Failed to update user name:", err);
-    return { error: "プレイヤー名の変更に失敗しました。" };
+    console.error("Failed to update user:", err);
+    return { error: "ユーザーの変更に失敗しました。" };
   }
 
   // 自分の名前を変更した場合にヘッダーも更新する

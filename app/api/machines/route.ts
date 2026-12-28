@@ -17,9 +17,9 @@ export async function GET() {
   }
 }
 
-// 遊技台の追加は管理者のみ
+// 遊技台の追加（権限が必要）
 export async function POST(request: Request) {
-  const { error } = await authorizeApi({ admin: true });
+  const { error } = await authorizeApi({ permission: "MACHINE_CREATE" });
   if (error) return error;
 
   try {
@@ -38,9 +38,9 @@ export async function POST(request: Request) {
   }
 }
 
-// 遊技台の編集は管理者のみ
+// 遊技台の編集（権限が必要）
 export async function PUT(request: Request) {
-  const { error } = await authorizeApi({ admin: true });
+  const { error } = await authorizeApi({ permission: "MACHINE_EDIT" });
   if (error) return error;
 
   try {

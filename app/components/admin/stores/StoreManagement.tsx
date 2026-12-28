@@ -13,8 +13,12 @@ const sortByName = (stores: Store[]) =>
 // 店舗の追加、一覧、編集
 export default function StoreManagement({
   initialStores,
+  canAdd,
+  canEdit,
 }: {
   initialStores: Store[];
+  canAdd: boolean;
+  canEdit: boolean;
 }) {
   const [stores, setStores] = useState(() => sortByName(initialStores));
   const [name, setName] = useState("");
@@ -40,43 +44,45 @@ export default function StoreManagement({
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
-      <div className="lg:col-span-1">
-        <div className="card p-3 sm:p-6 lg:sticky lg:top-24">
-          <h2 className="card-title mb-3 sm:mb-5">新規店舗の追加</h2>
-          <form onSubmit={handleAdd} noValidate className="space-y-4">
-            <div>
-              <label htmlFor="storeName" className="label">
-                店舗名
-              </label>
-              <input
-                id="storeName"
-                type="text"
-                autoComplete="off"
-                maxLength={STORE_NAME_MAX}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="input py-3"
-                placeholder="例：○○ホール 新宿店"
+      {canAdd && (
+        <div className="lg:col-span-1">
+          <div className="card p-3 sm:p-6 lg:sticky lg:top-24">
+            <h2 className="card-title mb-3 sm:mb-5">新規店舗の追加</h2>
+            <form onSubmit={handleAdd} noValidate className="space-y-4">
+              <div>
+                <label htmlFor="storeName" className="label">
+                  店舗名
+                </label>
+                <input
+                  id="storeName"
+                  type="text"
+                  autoComplete="off"
+                  maxLength={STORE_NAME_MAX}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="input py-3"
+                  placeholder="例：○○ホール 新宿店"
+                />
+              </div>
+              {error && (
+                <p role="alert" className="alert-error">
+                  <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  {error}
+                </p>
+              )}
+              <SubmitButton
+                text="店舗を追加"
+                loadingText="追加中..."
+                loading={isSaving}
+                icon={<FiPlus className="h-4 w-4" />}
+                className="btn-primary w-full py-3"
               />
-            </div>
-            {error && (
-              <p role="alert" className="alert-error">
-                <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                {error}
-              </p>
-            )}
-            <SubmitButton
-              text="店舗を追加"
-              loadingText="追加中..."
-              loading={isSaving}
-              icon={<FiPlus className="h-4 w-4" />}
-              className="btn-primary w-full py-3"
-            />
-          </form>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="lg:col-span-2">
+      <div className={canAdd ? "lg:col-span-2" : "lg:col-span-3"}>
         <div className="mb-2 flex sm:mb-4 items-center justify-between">
           <h2 className="card-title">登録済み店舗一覧</h2>
           <span className="badge bg-slate-100 text-slate-600">
@@ -98,15 +104,17 @@ export default function StoreManagement({
                 <span className="min-w-0 flex-1 break-words font-medium text-slate-900">
                   {store.name}
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm shrink-0"
-                  aria-label={`${store.name}を編集`}
-                  onClick={() => setEditing(store)}
-                >
-                  <FiEdit2 className="h-3.5 w-3.5" />
-                  編集
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm shrink-0"
+                    aria-label={`${store.name}を編集`}
+                    onClick={() => setEditing(store)}
+                  >
+                    <FiEdit2 className="h-3.5 w-3.5" />
+                    編集
+                  </button>
+                )}
               </li>
             ))}
           </ul>

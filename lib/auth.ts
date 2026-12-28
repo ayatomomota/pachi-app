@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
+import type { Permission } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { getVerifiedClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,17 +11,26 @@ export type CurrentUser = {
   email?: string;
 };
 
-// DB 上のロール、プレイヤー名、アイコン（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
+// DB 上のロール、権限、プレイヤー名、アイコン（JWT には含めず毎リクエスト参照するので、変更は即座に反映される）
 export const getProfile = cache(async (userId: string) =>
   prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true, name: true, iconUpdatedAt: true },
+    select: { role: true, permissions: true, name: true, iconUpdatedAt: true },
   })
 );
 
 // 管理者かどうかは DB の User.role だけで判定する
 export const isAdmin = async (user: CurrentUser | null) =>
   !!user && (await getProfile(user.id))?.role === "ADMIN";
+
+// ユーザーが持つ権限（管理者はすべて）
+export const getPermissions = async (
+  user: CurrentUser | null
+): Promise<Permission[]> => {
+  if (!user) return [];
+  if (await isAdmin(user)) return ALL_PERMISSIONS;
+  return (await getProfile(user.id))?.permissions ?? [];
+};
 
 // ログイン中のユーザー（JWT を検証した claims から取得。1 リクエスト内ではキャッシュ）
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -43,9 +54,18 @@ export const requireAdmin = async () => {
   return user;
 };
 
+// 管理画面のうち、権限があれば一般ユーザーも使える画面用：どれか 1 つでも持っていれば、持っている権限を返す
+export const requirePermission = async (
+  anyOf: Permission[] = ALL_PERMISSIONS
+) => {
+  const permissions = await getPermissions(await requireUser());
+  if (!anyOf.some((key) => permissions.includes(key))) notFound();
+  return permissions;
+};
+
 // API ルート用：認証・認可に失敗したら Response を返す
 export const authorizeApi = async (
-  options: { admin?: boolean } = {}
+  options: { permission?: Permission } = {}
 ): Promise<
   { user: CurrentUser; error?: never } | { user?: never; error: Response }
 > => {
@@ -53,7 +73,10 @@ export const authorizeApi = async (
   if (!user) {
     return { error: Response.json({ error: "ログインが必要です。" }, { status: 401 }) };
   }
-  if (options.admin && !(await isAdmin(user))) {
+  if (
+    options.permission &&
+    !(await getPermissions(user)).includes(options.permission)
+  ) {
     return { error: Response.json({ error: "権限がありません。" }, { status: 403 }) };
   }
   return { user };

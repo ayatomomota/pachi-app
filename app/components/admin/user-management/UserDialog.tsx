@@ -2,22 +2,75 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { FiAlertCircle } from "react-icons/fi";
-import { deleteUser, updateUserName } from "@/app/admin/user-management/userActions";
+import type { Permission } from "@prisma/client";
+import { deleteUser, updateUser } from "@/app/admin/user-management/userActions";
+import { PERMISSIONS } from "@/lib/permissions";
 import { PLAYER_NAME_MAX, parsePlayerName } from "@/lib/playerName";
 
 type Props = {
   mode: "edit" | "delete";
-  user: { id: string; name: string | null; email: string | null; playCount: number };
+  user: {
+    id: string;
+    name: string | null;
+    email: string | null;
+    playCount: number;
+    role: "USER" | "ADMIN";
+    permissions: Permission[];
+    isSelf: boolean;
+  };
   onClose: () => void;
 };
+
+type PermissionCheckProps = {
+  label: string;
+  note?: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+const PermissionCheck = ({
+  label,
+  note,
+  checked,
+  disabled,
+  onChange,
+}: PermissionCheckProps) => (
+  <label
+    className={`flex items-center gap-3 px-3 py-2.5 text-sm ${
+      disabled ? "text-slate-500" : "cursor-pointer text-slate-900"
+    }`}
+  >
+    <input
+      type="checkbox"
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.checked)}
+      className="h-5 w-5 shrink-0 accent-indigo-600"
+    />
+    <span>
+      {label}
+      {note && <span className="block text-xs text-slate-500">{note}</span>}
+    </span>
+  </label>
+);
 
 // ユーザーの編集・削除ダイアログ（開いている間だけマウントする）
 export default function UserDialog({ mode, user, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(user.name ?? "");
+  const [isAdmin, setIsAdmin] = useState(user.role === "ADMIN");
+  const [permissions, setPermissions] = useState(user.permissions);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const isDelete = mode === "delete";
+
+  const isAccessChanged =
+    isAdmin !== (user.role === "ADMIN") ||
+    (!isAdmin &&
+      PERMISSIONS.some(
+        ({ key }) => permissions.includes(key) !== user.permissions.includes(key)
+      ));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -37,7 +90,13 @@ export default function UserDialog({ mode, user, onClose }: Props) {
       try {
         const result = isDelete
           ? await deleteUser(user.id)
-          : await updateUserName(user.id, name);
+          : await updateUser(
+              user.id,
+              name,
+              isAccessChanged
+                ? { role: isAdmin ? "ADMIN" : "USER", permissions }
+                : null
+            );
         if (result.error) setError(result.error);
         else onClose();
       } catch {
@@ -88,6 +147,35 @@ export default function UserDialog({ mode, user, onClose }: Props) {
               className="input"
               placeholder="空欄で未設定に戻します"
             />
+            <fieldset className="mt-4">
+              <legend className="label">権限</legend>
+              <div className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+                <PermissionCheck
+                  label="管理者"
+                  note={
+                    user.isSelf
+                      ? "自分自身の管理者権限は外せません。"
+                      : "ユーザー管理を含む、すべての操作ができます。"
+                  }
+                  checked={isAdmin}
+                  disabled={user.isSelf}
+                  onChange={setIsAdmin}
+                />
+                {PERMISSIONS.map(({ key, label }) => (
+                  <PermissionCheck
+                    key={key}
+                    label={label}
+                    checked={isAdmin || permissions.includes(key)}
+                    disabled={isAdmin}
+                    onChange={(checked) =>
+                      setPermissions((prev) =>
+                        checked ? [...prev, key] : prev.filter((p) => p !== key)
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </fieldset>
           </div>
         )}
 

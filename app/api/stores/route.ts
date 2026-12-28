@@ -14,9 +14,9 @@ const failure = (action: string, err: unknown) => {
   return new Response(`店舗の${action}に失敗しました。`, { status: 500 });
 };
 
-// 店舗の追加は管理者のみ
+// 店舗の追加（権限が必要）
 export async function POST(request: Request) {
-  const { error } = await authorizeApi({ admin: true });
+  const { error } = await authorizeApi({ permission: "STORE_CREATE" });
   if (error) return error;
 
   const body = (await request.json().catch(() => null)) ?? {};
@@ -33,9 +33,9 @@ export async function POST(request: Request) {
   }
 }
 
-// 店舗の編集は管理者のみ
+// 店舗の編集（権限が必要）
 export async function PUT(request: Request) {
-  const { error } = await authorizeApi({ admin: true });
+  const { error } = await authorizeApi({ permission: "STORE_EDIT" });
   if (error) return error;
 
   const body = (await request.json().catch(() => null)) ?? {};

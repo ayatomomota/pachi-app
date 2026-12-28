@@ -51,6 +51,14 @@ model Play {
   @@index([userId])
 }
 
+// 一般ユーザーに個別に付ける権限（管理者は、付けなくてもすべての操作ができる）
+enum Permission {
+  MACHINE_CREATE
+  MACHINE_EDIT
+  STORE_CREATE
+  STORE_EDIT
+}
+
 enum Role {
   USER
   ADMIN
@@ -62,6 +70,7 @@ model User {
   email       String?
   name        String?  // プレイヤー名（未設定なら null）
   role        Role     @default(USER)
+  permissions Permission[] @default([])
   iconUpdatedAt DateTime? // アイコン画像を設定した日時（未設定なら null）
   icon        UserIcon?
   plays      Play[]
