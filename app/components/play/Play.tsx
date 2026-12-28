@@ -16,6 +16,7 @@ import {
 import { useNewPlay } from "@/app/hooks/useNewPlay";
 import { usePlayFilter } from "@/app/hooks/usePlayFilter";
 import { usePlayList } from "@/app/hooks/usePlayList";
+import type { Permission } from "@prisma/client";
 import type { Adjustment, NoriuchiSummary } from "@/lib/noriuchi";
 import { Machine, PlaySummary, Store } from "@/types";
 
@@ -24,6 +25,7 @@ type Props = {
   serverPlays: PlaySummary[];
   machines: Machine[];
   stores: Store[];
+  permissions: Permission[]; // ログイン中のユーザーが持つ権限
   noriuchis: NoriuchiSummary[]; // 精算していないノリ打ち
   adjustments: Adjustment[]; // ノリ打ちの精算
 };
@@ -33,6 +35,7 @@ const Play = ({
   serverPlays,
   machines,
   stores,
+  permissions,
   noriuchis,
   adjustments,
 }: Props) => {
@@ -56,6 +59,7 @@ const Play = ({
         play={openPlay}
         machines={machines}
         stores={stores}
+        permissions={permissions}
         notice={
           failed && (
             // 入力中にスクロールしていても見えるよう、ヘッダーの下に固定する

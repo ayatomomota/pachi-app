@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FiAlertCircle, FiDownload } from "react-icons/fi";
+import { FiAlertCircle, FiDownload, FiExternalLink } from "react-icons/fi";
 import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
 
 type Props<T> = {
@@ -9,6 +9,7 @@ type Props<T> = {
   label: string;
   placeholder: string;
   help: string;
+  siteUrl: string; // ページを探すためのリンク先
   // 読み取った値を入力欄に入れ、結果の案内を返す
   onImported: (data: T) => string;
 };
@@ -20,6 +21,7 @@ export default function PageImport<T>({
   label,
   placeholder,
   help,
+  siteUrl,
   onImported,
 }: Props<T>) {
   const [url, setUrl] = useState("");
@@ -93,6 +95,15 @@ export default function PageImport<T>({
       </div>
       <p id={`${id}-help`} className="text-xs text-slate-500">
         {help}
+        <a
+          href={siteUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-1 inline-flex items-center gap-1 py-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+        >
+          DMMぱちタウンで探す
+          <FiExternalLink className="h-3 w-3" />
+        </a>
       </p>
       <p role="status" className="text-xs font-medium text-emerald-700">
         {message}

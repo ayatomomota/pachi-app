@@ -9,7 +9,7 @@ import { STORE_PERMISSIONS } from "@/lib/permissions";
 export default async function StoresPage() {
   const permissions = await requirePermission(STORE_PERMISSIONS);
   const canDelete = permissions.includes("STORE_DELETE");
-  const [stores, usage, canMerge] = await Promise.all([
+  const [stores, usage, admin] = await Promise.all([
     getStores(),
     canDelete ? getUsage("store") : {},
     getCurrentUser().then(isAdmin),
@@ -29,7 +29,7 @@ export default async function StoresPage() {
           canAdd={permissions.includes("STORE_CREATE")}
           canEdit={permissions.includes("STORE_EDIT")}
           canDelete={canDelete}
-          canMerge={canMerge}
+          isAdmin={admin}
         />
       </main>
     </div>

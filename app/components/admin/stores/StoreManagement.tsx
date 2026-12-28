@@ -1,15 +1,12 @@
 "use client";
 import { useState } from "react";
-import { FiAlertCircle, FiEdit2, FiMapPin, FiPlus, FiTrash2 } from "react-icons/fi";
-import SubmitButton from "@/app/components/ui/SubmitButton";
-import { STORE_NAME_MAX } from "@/lib/store";
-import type { ImportedStore } from "@/lib/storeImport";
+import { FiEdit2, FiMapPin, FiTrash2 } from "react-icons/fi";
+import { forgetPlace } from "@/app/components/play/addedPlaces";
 import { Store } from "@/types";
-import PageImport from "../PageImport";
 import RemoveDialog from "../RemoveDialog";
 import { useUsage } from "../useUsage";
 import StoreDialog from "./StoreDialog";
-import { saveStore } from "./saveStore";
+import StoreForm from "./StoreForm";
 
 const sortByName = (stores: Store[]) =>
   [...stores].sort((a, b) => a.name.localeCompare(b.name, "ja"));
@@ -21,33 +18,19 @@ export default function StoreManagement({
   canAdd,
   canEdit,
   canDelete,
-  canMerge,
+  isAdmin,
 }: {
   initialStores: Store[];
   usage: Record<string, number>;
   canAdd: boolean;
   canEdit: boolean;
   canDelete: boolean;
-  canMerge: boolean;
+  isAdmin: boolean; // 名前の手入力と統合は管理者だけ
 }) {
   const [stores, setStores] = useState(() => sortByName(initialStores));
-  const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [editing, setEditing] = useState<Store | null>(null);
   const [removing, setRemoving] = useState<Store | null>(null);
   const { usageOf, moveUsage } = useUsage(usage);
-
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setIsSaving(true);
-    const { store, error } = await saveStore({ name });
-    setIsSaving(false);
-    if (error !== undefined) return setError(error);
-    setStores((prev) => sortByName([...prev, store]));
-    setName("");
-  };
 
   const handleSaved = (saved: Store) =>
     setStores((prev) =>
@@ -57,6 +40,7 @@ export default function StoreManagement({
   const handleRemoved = (id: string, mergeInto: string | null) => {
     setStores((prev) => prev.filter((s) => s.id !== id));
     moveUsage(id, mergeInto);
+    forgetPlace(id);
   };
 
   return (
@@ -65,48 +49,12 @@ export default function StoreManagement({
         <div className="lg:col-span-1">
           <div className="card p-3 sm:p-6 lg:sticky lg:top-24">
             <h2 className="card-title mb-3 sm:mb-5">新規店舗の追加</h2>
-            <PageImport
-              id="storeUrl"
-              endpoint="/api/stores/import"
-              label="店舗ページから取得（任意）"
-              placeholder="https://p-town.dmm.com/shops/…"
-              help="DMMぱちタウンの店舗ページのURLを貼ると、店舗名を下の欄に入力します。"
-              onImported={(store: ImportedStore) => {
-                setError(null);
-                setName(store.name);
-                return "店舗名を入力しました。確認してから追加してください。";
-              }}
+            <StoreForm
+              canEnterName={isAdmin}
+              onAdded={(store) =>
+                setStores((prev) => sortByName([...prev, store]))
+              }
             />
-            <form onSubmit={handleAdd} noValidate className="space-y-4">
-              <div>
-                <label htmlFor="storeName" className="label">
-                  店舗名
-                </label>
-                <input
-                  id="storeName"
-                  type="text"
-                  autoComplete="off"
-                  maxLength={STORE_NAME_MAX}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="input py-3"
-                  placeholder="例：○○ホール 新宿店"
-                />
-              </div>
-              {error && (
-                <p role="alert" className="alert-error">
-                  <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  {error}
-                </p>
-              )}
-              <SubmitButton
-                text="店舗を追加"
-                loadingText="追加中..."
-                loading={isSaving}
-                icon={<FiPlus className="h-4 w-4" />}
-                className="btn-primary w-full py-3"
-              />
-            </form>
           </div>
         </div>
       )}
@@ -182,7 +130,7 @@ export default function StoreManagement({
           item={removing}
           items={stores}
           usage={usageOf(removing.id)}
-          canMerge={canMerge}
+          canMerge={isAdmin}
           onRemoved={handleRemoved}
           onClose={() => setRemoving(null)}
         />

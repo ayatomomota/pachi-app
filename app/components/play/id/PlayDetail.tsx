@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FiChevronLeft } from "react-icons/fi";
+import type { Permission } from "@prisma/client";
+import { usePlaces } from "@/app/hooks/usePlaces";
 import { usePlayNoriuchi } from "@/app/hooks/usePlayNoriuchi";
 import type { PlayNoriuchi } from "@/lib/noriuchi";
 import { Machine, Play, Store } from "@/types";
@@ -12,6 +14,7 @@ type Props = {
   play: Play;
   machines: Machine[];
   stores: Store[];
+  permissions: Permission[]; // ログイン中のユーザーが持つ権限
   noriuchi?: PlayNoriuchi; // 渡さなければ、画面側で取得する（新しい記録）
   notice?: React.ReactNode;
 };
@@ -19,11 +22,13 @@ type Props = {
 // 記録詳細の画面（記録詳細ページと、新しい記録を作成した直後の表示で共通）
 export default function PlayDetail({
   play,
-  machines,
-  stores,
+  machines: serverMachines,
+  stores: serverStores,
+  permissions,
   noriuchi: initialNoriuchi,
   notice,
 }: Props) {
+  const { machines, stores } = usePlaces(serverMachines, serverStores);
   const noriuchi = usePlayNoriuchi(play.id, initialNoriuchi);
   const [machineId, setMachineId] = useState(play.machineId ?? "");
   const border = machines.find((m) => m.id === machineId)?.border ?? null;
@@ -51,6 +56,7 @@ export default function PlayDetail({
         machineId={machineId}
         setMachineId={setMachineId}
         noriuchi={noriuchi}
+        permissions={permissions}
       />
       <RotationTable
         playId={play.id}

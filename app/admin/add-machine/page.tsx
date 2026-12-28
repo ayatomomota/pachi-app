@@ -9,7 +9,7 @@ import { MACHINE_PERMISSIONS } from "@/lib/permissions";
 export default async function AddMachinePage() {
   const permissions = await requirePermission(MACHINE_PERMISSIONS);
   const canDelete = permissions.includes("MACHINE_DELETE");
-  const [machines, usage, canMerge] = await Promise.all([
+  const [machines, usage, admin] = await Promise.all([
     getMachines(),
     canDelete ? getUsage("machine") : {},
     getCurrentUser().then(isAdmin),
@@ -31,7 +31,7 @@ export default async function AddMachinePage() {
             canAdd={permissions.includes("MACHINE_CREATE")}
             canEdit={permissions.includes("MACHINE_EDIT")}
             canDelete={canDelete}
-            canMerge={canMerge}
+            isAdmin={admin}
           />
         </main>
       </div>

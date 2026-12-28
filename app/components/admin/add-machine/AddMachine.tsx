@@ -1,28 +1,14 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useUsage } from "../useUsage";
 import MachineTable from "./MachineTable";
 import { Machine } from "@/types";
-import { parseMachineInput } from "@/lib/machine";
-import type { ImportedMachine } from "@/lib/machineImport";
-import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
-import BorderField from "./BorderField";
-import PageImport from "../PageImport";
-import SubmitButton from "@/app/components/ui/SubmitButton";
-import { FiAlertCircle, FiPlus, FiPlusSquare } from "react-icons/fi";
+import { forgetPlace } from "@/app/components/play/addedPlaces";
+import MachineForm from "./MachineForm";
+import { FiPlusSquare } from "react-icons/fi";
 
 const sortByName = (machines: Machine[]) =>
   [...machines].sort((a, b) => a.name.localeCompare(b.name, "ja"));
-
-const importMessage = ({ borderIssue }: ImportedMachine) => {
-  if (borderIssue === "missing") {
-    return "型式名を入力しました。等価ボーダーは見つからなかったため、空欄にしています。";
-  }
-  if (borderIssue === "multiple") {
-    return "型式名を入力しました。ボーダーが複数あるため、機種ページを見て入力してください。";
-  }
-  return "型式名と等価（4.0円）のボーダーを入力しました。確認してから追加してください。";
-};
 
 type Props = {
   initialMachines: Machine[];
@@ -30,7 +16,7 @@ type Props = {
   canAdd: boolean;
   canEdit: boolean;
   canDelete: boolean;
-  canMerge: boolean;
+  isAdmin: boolean; // 名前の手入力と統合は管理者だけ
 };
 
 export default function AddMachine({
@@ -39,45 +25,10 @@ export default function AddMachine({
   canAdd,
   canEdit,
   canDelete,
-  canMerge,
+  isAdmin,
 }: Props) {
-  const [machineName, setMachineName] = useState("");
-  const [border, setBorder] = useState("");
   const [machines, setMachines] = useState(() => sortByName(initialMachines));
   const { usageOf, moveUsage } = useUsage(usage);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  const formAction = async () => {
-    setError(null);
-    const parsed = parseMachineInput({ name: machineName, border });
-    if (parsed.error !== undefined) {
-      setError(parsed.error);
-      return;
-    }
-
-    const res = await fetch("/api/machines", {
-      method: "POST",
-      body: JSON.stringify(parsed.data),
-    }).catch(() => null);
-
-    // 未ログインだとログイン画面へ転送されるため、転送された応答は成功とみなさない
-    if (!res?.ok || res.redirected) {
-      setError(
-        res?.status === 403
-          ? NO_PERMISSION_MESSAGE
-          : res?.status === 409
-            ? await res.text()
-            : "保存に失敗しました。もう一度お試しください。"
-      );
-      return;
-    }
-
-    setMachineName("");
-    setBorder("");
-    const newMachine: Machine = await res.json();
-    setMachines((prev) => sortByName([...prev, newMachine]));
-  };
 
   const handleSaved = (saved: Machine) =>
     setMachines((prev) =>
@@ -93,6 +44,7 @@ export default function AddMachine({
         .map((m) => (m.id === mergeInto ? { ...m, border: m.border ?? border } : m));
     });
     moveUsage(id, mergeInto);
+    forgetPlace(id);
   };
 
   return (
@@ -107,56 +59,12 @@ export default function AddMachine({
               </span>
               <h2 className="card-title">新規遊技台の追加</h2>
             </div>
-            <PageImport
-              id="machineUrl"
-              endpoint="/api/machines/import"
-              label="機種ページから取得（任意）"
-              placeholder="https://p-town.dmm.com/machines/…"
-              help="DMMぱちタウンの機種ページのURLを貼ると、型式名と等価ボーダーを下の欄に入力します。"
-              onImported={(machine: ImportedMachine) => {
-                setError(null);
-                setMachineName(machine.name);
-                setBorder(machine.border?.toString() ?? "");
-                return importMessage(machine);
-              }}
+            <MachineForm
+              canEnterName={isAdmin}
+              onAdded={(machine) =>
+                setMachines((prev) => sortByName([...prev, machine]))
+              }
             />
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                startTransition(formAction);
-              }}
-              noValidate
-              className="space-y-4"
-            >
-              <div>
-                <label htmlFor="machineName" className="label">
-                  機器名
-                </label>
-                <input
-                  id="machineName"
-                  type="text"
-                  name="machineName"
-                  value={machineName}
-                  onChange={(e) => setMachineName(e.target.value)}
-                  className="input py-3"
-                  placeholder="例：SアイムジャグラーEX"
-                />
-              </div>
-              <BorderField id="machineBorder" value={border} onChange={setBorder} />
-              {error && (
-                <p className="alert-error">
-                  <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  {error}
-                </p>
-              )}
-              <SubmitButton
-                text="遊技台を追加"
-                loadingText="追加中..."
-                loading={isPending}
-                icon={<FiPlus className="h-4 w-4" />}
-                className="btn-primary w-full py-3"
-              />
-            </form>
           </div>
         </div>
       )}
@@ -174,7 +82,7 @@ export default function AddMachine({
           usageOf={usageOf}
           canEdit={canEdit}
           canDelete={canDelete}
-          canMerge={canMerge}
+          canMerge={isAdmin}
           onSaved={handleSaved}
           onRemoved={handleRemoved}
         />
