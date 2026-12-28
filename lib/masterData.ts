@@ -18,7 +18,10 @@ export const saveFailure = (kind: Kind, action: string, err: unknown) => {
     err instanceof Prisma.PrismaClientKnownRequestError &&
     err.code === "P2002"
   ) {
-    return new Response(`同じ名前の${label}が登録されています。`, { status: 409 });
+    return new Response(
+      `同じ名前の${label}が登録されています。一覧にないときは、画面を読み込み直してください。`,
+      { status: 409 }
+    );
   }
   console.error(`${label}の${action}に失敗しました:`, err);
   return new Response(`${label}の${action}に失敗しました。`, { status: 500 });

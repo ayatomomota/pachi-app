@@ -45,7 +45,7 @@ export const handleImport = async <T>(
     const data = parsePage(await res.text());
     if (!data) {
       return new Response(
-        `このページには${nameLabel}が見つかりませんでした。手で入力してください。`,
+        `このページには${nameLabel}が見つかりませんでした。別のページで試すか、管理者に追加を依頼してください。`,
         { status: 422 }
       );
     }
@@ -53,7 +53,7 @@ export const handleImport = async <T>(
   } catch (err) {
     console.error(`${label}の取得に失敗しました:`, err);
     return new Response(
-      `${label}を読み込めませんでした。時間をおいて試すか、手で入力してください。`,
+      `${label}を読み込めませんでした。時間をおいて、もう一度お試しください。`,
       { status: 502 }
     );
   }
