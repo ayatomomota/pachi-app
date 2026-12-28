@@ -1,5 +1,3 @@
-import { createClient } from "@/lib/supabase/client";
-
 // Google 認証から戻ったときのエラーメッセージ（code は Supabase の error_code）
 export const googleErrorMessage = (code: string) => {
   switch (code) {
@@ -35,6 +33,8 @@ export const startGoogleAuth = async (
   try {
     if (!(await isGoogleEnabled())) return googleErrorMessage("provider_disabled");
 
+    // 大きいので、使うときに読み込む
+    const { createClient } = await import("@/lib/supabase/client");
     const { auth } = createClient();
     const credentials = {
       provider: "google" as const,

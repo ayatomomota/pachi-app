@@ -9,18 +9,6 @@ type Params = { params: Promise<{ id: string }> };
 const notFound = () =>
   NextResponse.json({ error: "遊技記録が見つかりません。" }, { status: 404 });
 
-export async function GET(_req: Request, { params }: Params) {
-  const { user, error } = await authorizeApi();
-  if (error) return error;
-
-  const { id } = await params;
-  const play = await prisma.play.findFirst({
-    where: { id, userId: user.id },
-    include: { machine: true },
-  });
-  return play ? NextResponse.json(play) : notFound();
-}
-
 const isNullableNumber = (v: unknown): v is number | null =>
   v === null || (typeof v === "number" && Number.isFinite(v));
 
@@ -96,8 +84,7 @@ export async function PUT(req: Request, { params }: Params) {
     });
     if (count === 0) return notFound();
 
-    const updated = await prisma.play.findUnique({ where: { id } });
-    return NextResponse.json(updated);
+    return NextResponse.json({ id });
   } catch (err) {
     console.error("更新エラー", err);
     return NextResponse.json({ error: "更新に失敗しました" }, { status: 500 });

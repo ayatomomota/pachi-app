@@ -30,7 +30,6 @@ export default function RotationTable({
     setStartCount,
     average,
     error,
-    isLoadingRecords,
     handleAdd,
     handleRestart,
     handleDeleteLast,
@@ -61,7 +60,6 @@ export default function RotationTable({
           isSaving={isSaving}
         />
         <RotationDisplay
-          isLoadingRecords={isLoadingRecords}
           records={records}
           isSaving={isSaving}
           handleDeleteLast={handleDeleteLast}

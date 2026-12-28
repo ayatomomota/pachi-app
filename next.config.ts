@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { execSync } from "node:child_process";
+import { networkInterfaces } from "node:os";
 import packageJson from "./package.json";
 
 // ビルド時のコミットハッシュ（git が使えない環境では Vercel の環境変数、なければ空）
@@ -16,7 +17,18 @@ const commitSha = (() => {
   }
 })();
 
+// 同じ Wi-Fi のスマホから開発サーバーを開けるよう、この PC の IP アドレスを許可する
+// （許可しないと、IP アドレスで開いたときに JavaScript の読み込みが拒否される。本番には影響しない）
+const localAddresses = Object.values(networkInterfaces())
+  .flatMap((addresses) => addresses ?? [])
+  .filter((address) => address.family === "IPv4" && !address.internal)
+  .map((address) => address.address);
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: localAddresses,
+  // 開発サーバーが AGENTS.md を自動で作らないようにする
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // バージョン表示用にビルド時の情報を埋め込む
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,

@@ -7,7 +7,8 @@ const globalForPrisma = global as unknown as {
 export const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
-    log: ["query"],
+    // 本番で全件のクエリを出力すると、遅くなりログも読みにくいので、エラーだけにする
+    log: process.env.NODE_ENV === "production" ? ["error"] : ["query", "error"],
   });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

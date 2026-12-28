@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiAlertCircle, FiCheckCircle, FiLock, FiLogOut } from "react-icons/fi";
-import { createClient } from "@/lib/supabase/client";
 
 export default function AccountSettings() {
   const router = useRouter();
@@ -29,10 +28,14 @@ export default function AccountSettings() {
     }
 
     setIsSaving(true);
-    const { error } = await createClient().auth.updateUser({ password });
+    // 認証用のライブラリは大きいので、使うときに読み込む
+    const isChanged = await import("@/lib/supabase/client")
+      .then(({ createClient }) => createClient().auth.updateUser({ password }))
+      .then(({ error }) => !error)
+      .catch(() => false);
     setIsSaving(false);
 
-    if (error) {
+    if (!isChanged) {
       setError("パスワードの変更に失敗しました。時間をおいて再度お試しください。");
       return;
     }

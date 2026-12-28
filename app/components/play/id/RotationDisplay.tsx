@@ -1,14 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Record } from "@/types";
-import Loading from "@/app/components/common/loading";
 import { FiList, FiRotateCcw, FiZap } from "react-icons/fi";
 import RotationTableHeader from "./RotationTableHeader";
 import RotationTableCell from "./RotationTableCell";
 import SubmitButton from "../../ui/SubmitButton";
 
 type Props = {
-  isLoadingRecords: boolean;
   records: Record[];
   isSaving: boolean;
   handleDeleteLast: () => void;
@@ -16,7 +14,6 @@ type Props = {
 
 // 記録一覧。高さは横に並ぶ入力欄に合わせ、入りきらない分は中でスクロールする
 export default function RotationDisplay({
-  isLoadingRecords,
   records,
   isSaving,
   handleDeleteLast,
@@ -45,9 +42,7 @@ export default function RotationDisplay({
           </span>
         </h2>
 
-        {isLoadingRecords ? (
-          <Loading />
-        ) : records.length === 0 ? (
+        {records.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 px-3 text-center">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
               <FiList className="h-5 w-5" />

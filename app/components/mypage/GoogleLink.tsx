@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
 import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
-import { createClient } from "@/lib/supabase/client";
 import { googleErrorMessage, startGoogleAuth } from "@/lib/googleAuth";
 
 type Props = {
@@ -50,6 +49,7 @@ export default function GoogleLink({
     setSuccess(null);
     setIsLoading(true);
     try {
+      const { createClient } = await import("@/lib/supabase/client");
       const { auth } = createClient();
       const { data, error: fetchError } = await auth.getUserIdentities();
       if (fetchError) throw fetchError;

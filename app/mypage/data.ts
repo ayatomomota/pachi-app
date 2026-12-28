@@ -1,20 +1,26 @@
 import { prisma } from "@/lib/prisma";
 import { jstDateKey } from "@/lib/date";
+import { attachPlace, getMachines, getStores } from "../play/queries";
 import type { PlayStat } from "./stats";
 
 // マイページ用のデータ取得（サーバー専用）
 export const getMyPageData = async (userId: string) => {
-  const [user, plays] = await Promise.all([
+  // 回転数は DB で合計し、記録を 1 件ずつ読み込まない。
+  // 大当たり後の再開は diff が null なので、件数にも合計にも入らない
+  const [user, plays, totals, machines, stores] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),
     prisma.play.findMany({
       where: { userId },
-      include: {
-        machine: true,
-        store: true,
-        records: { select: { diff: true } },
-      },
       orderBy: { createdDate: "desc" },
     }),
+    prisma.record.groupBy({
+      by: ["playId"],
+      where: { play: { userId } },
+      _count: { diff: true },
+      _sum: { diff: true },
+    }),
+    getMachines(),
+    getStores(),
   ]);
   const now = Date.now();
   // 登録日からの利用日数（登録日を1日目とする）
@@ -22,9 +28,9 @@ export const getMyPageData = async (userId: string) => {
     ? Math.max(1, Math.floor((now - user.createdDate.getTime()) / 86_400_000) + 1)
     : null;
 
-  const stats = plays.map((p): PlayStat => {
-    // 大当たり後の再開（diff が null）は回転数の記録に含めない
-    const diffs = p.records.flatMap((r) => r.diff ?? []);
+  const totalOf = new Map(totals.map((t) => [t.playId, t]));
+  const stats = attachPlace(plays, machines, stores).map((p): PlayStat => {
+    const total = totalOf.get(p.id);
     return {
       id: p.id,
       // 遊技日は UTC の 0 時で保存している。未設定なら作成日（日本時間）を使う
@@ -36,8 +42,8 @@ export const getMyPageData = async (userId: string) => {
       store: p.store,
       investment: p.investment,
       payout: p.payout,
-      recordCount: diffs.length,
-      diffSum: diffs.reduce((sum, diff) => sum + diff, 0),
+      recordCount: total?._count.diff ?? 0,
+      diffSum: total?._sum.diff ?? 0,
     };
   });
   return { user, memberDays, plays: stats, today: jstDateKey(now) };
