@@ -19,22 +19,6 @@ const refreshAverage = async (tx: Prisma.TransactionClient, playId: string) => {
   return rows[0]?.average ?? 0;
 };
 
-export async function GET(req: Request) {
-  const { user, error } = await authorizeApi();
-  if (error) return error;
-
-  const playId = new URL(req.url).searchParams.get("playId");
-  if (!playId) {
-    return new Response("playIdは必須です。", { status: 400 });
-  }
-
-  const records = await prisma.record.findMany({
-    where: { playId, play: { userId: user.id } },
-    orderBy: { id: "asc" },
-  });
-  return Response.json(records);
-}
-
 export async function POST(req: Request) {
   const { user, error } = await authorizeApi();
   if (error) return error;
