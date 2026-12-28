@@ -1,4 +1,5 @@
 import { YEN_PER_RECORD } from "./balance";
+import { normalizeName } from "./normalizeName";
 
 export const MACHINE_NAME_MAX = 100;
 export const BORDER_MAX = 100;
@@ -11,7 +12,7 @@ export const parseMachineInput = (input: {
   name?: unknown;
   border?: unknown;
 }): { data: MachineInput; error?: never } | { data?: never; error: string } => {
-  const name = typeof input.name === "string" ? input.name.trim() : "";
+  const name = normalizeName(input.name);
   if (!name) return { error: "機器名を入力してください。" };
   if (name.length > MACHINE_NAME_MAX) {
     return { error: `機器名は${MACHINE_NAME_MAX}文字以内で入力してください。` };

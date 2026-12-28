@@ -5,13 +5,23 @@ import type { Permission } from "@prisma/client";
 export const PERMISSIONS: { key: Permission; label: string }[] = [
   { key: "MACHINE_CREATE", label: "遊技台の追加" },
   { key: "MACHINE_EDIT", label: "遊技台の編集" },
+  { key: "MACHINE_DELETE", label: "遊技台の削除" },
   { key: "STORE_CREATE", label: "店舗の追加" },
   { key: "STORE_EDIT", label: "店舗の編集" },
+  { key: "STORE_DELETE", label: "店舗の削除" },
 ];
 
 export const ALL_PERMISSIONS = PERMISSIONS.map((p) => p.key);
-export const MACHINE_PERMISSIONS: Permission[] = ["MACHINE_CREATE", "MACHINE_EDIT"];
-export const STORE_PERMISSIONS: Permission[] = ["STORE_CREATE", "STORE_EDIT"];
+export const MACHINE_PERMISSIONS: Permission[] = [
+  "MACHINE_CREATE",
+  "MACHINE_EDIT",
+  "MACHINE_DELETE",
+];
+export const STORE_PERMISSIONS: Permission[] = [
+  "STORE_CREATE",
+  "STORE_EDIT",
+  "STORE_DELETE",
+];
 
 export const NO_PERMISSION_MESSAGE =
   "この操作の権限がありません。管理者に確認してください。";

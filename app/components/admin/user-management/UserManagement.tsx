@@ -7,7 +7,6 @@ import {
   FiSearch,
   FiShield,
   FiTrash2,
-  FiUserPlus,
 } from "react-icons/fi";
 import Avatar from "../../common/Avatar";
 import type { Permission } from "@prisma/client";
@@ -66,10 +65,6 @@ const UserManagement = ({ users }: PropsType) => {
               className="input pl-9"
             />
           </div>
-          <button className="btn btn-primary">
-            <FiUserPlus className="h-4 w-4" />
-            <span className="hidden sm:inline">新規追加</span>
-          </button>
         </div>
       </div>
 

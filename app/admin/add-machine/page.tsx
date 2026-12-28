@@ -1,11 +1,19 @@
 import AddMachine from "@/app/components/admin/add-machine/AddMachine";
 import BackAdmin from "@/app/components/admin/BackAdmin";
 import Header from "@/app/components/admin/Header";
-import { requirePermission } from "@/lib/auth";
+import { getMachines } from "@/app/play/queries";
+import { getCurrentUser, isAdmin, requirePermission } from "@/lib/auth";
+import { getUsage } from "@/lib/masterData";
 import { MACHINE_PERMISSIONS } from "@/lib/permissions";
 
 export default async function AddMachinePage() {
   const permissions = await requirePermission(MACHINE_PERMISSIONS);
+  const canDelete = permissions.includes("MACHINE_DELETE");
+  const [machines, usage, canMerge] = await Promise.all([
+    getMachines(),
+    canDelete ? getUsage("machine") : {},
+    getCurrentUser().then(isAdmin),
+  ]);
 
   return (
     <div className="page-wide">
@@ -18,8 +26,12 @@ export default async function AddMachinePage() {
 
         <main>
           <AddMachine
+            initialMachines={machines}
+            usage={usage}
             canAdd={permissions.includes("MACHINE_CREATE")}
             canEdit={permissions.includes("MACHINE_EDIT")}
+            canDelete={canDelete}
+            canMerge={canMerge}
           />
         </main>
       </div>

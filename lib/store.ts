@@ -1,15 +1,13 @@
+import { normalizeName } from "./normalizeName";
+
 export const STORE_NAME_MAX = 50;
 export const SEAT_NUMBER_MAX = 99_999;
 
 // 店舗名の入力内容を検証する（画面と API で共通）
-// 同じ店舗が二重に登録されないよう、全角・半角と空白をそろえる
 export const parseStoreName = (
   input: unknown
 ): { name: string; error?: never } | { name?: never; error: string } => {
-  const name =
-    typeof input === "string"
-      ? input.normalize("NFKC").replace(/\s+/g, " ").trim()
-      : "";
+  const name = normalizeName(input);
   if (!name) return { error: "店舗名を入力してください。" };
   if (name.length > STORE_NAME_MAX) {
     return { error: `店舗名は${STORE_NAME_MAX}文字以内で入力してください。` };

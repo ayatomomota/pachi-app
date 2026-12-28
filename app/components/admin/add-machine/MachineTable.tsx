@@ -2,16 +2,30 @@
 import { useState } from "react";
 import { Machine } from "@/types";
 import MachineDialog from "./MachineDialog";
-import { FiCpu, FiEdit2 } from "react-icons/fi";
+import RemoveDialog from "../RemoveDialog";
+import { FiCpu, FiEdit2, FiTrash2 } from "react-icons/fi";
 
 type PropsType = {
   machines: Machine[];
+  usageOf: (id: string) => number;
   canEdit: boolean;
+  canDelete: boolean;
+  canMerge: boolean;
   onSaved: (machine: Machine) => void;
+  onRemoved: (id: string, mergeInto: string | null) => void;
 };
 
-const MachineTable = ({ machines, canEdit, onSaved }: PropsType) => {
+const MachineTable = ({
+  machines,
+  usageOf,
+  canEdit,
+  canDelete,
+  canMerge,
+  onSaved,
+  onRemoved,
+}: PropsType) => {
   const [editing, setEditing] = useState<Machine | null>(null);
+  const [removing, setRemoving] = useState<Machine | null>(null);
 
   if (machines.length === 0) {
     return (
@@ -31,19 +45,19 @@ const MachineTable = ({ machines, canEdit, onSaved }: PropsType) => {
           <tr>
             <th
               scope="col"
-              className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
+              className="px-3 py-3 text-xs font-semibold sm:px-5 uppercase tracking-wider text-slate-500"
             >
               機器名
             </th>
             <th
               scope="col"
-              className="whitespace-nowrap px-3 py-3 text-right text-xs font-semibold tracking-wider text-slate-500"
+              className="whitespace-nowrap px-1 py-3 text-right sm:px-3 text-xs font-semibold tracking-wider text-slate-500"
             >
               ボーダー
             </th>
-            {canEdit && (
-              <th scope="col" className="relative px-5 py-3">
-                <span className="sr-only">編集</span>
+            {(canEdit || canDelete) && (
+              <th scope="col" className="relative py-3 sm:px-5">
+                <span className="sr-only">操作</span>
               </th>
             )}
           </tr>
@@ -54,30 +68,48 @@ const MachineTable = ({ machines, canEdit, onSaved }: PropsType) => {
               key={machine.id}
               className="group transition-colors hover:bg-indigo-50/40"
             >
-              <td className="w-full px-5 py-3.5">
+              <td className="w-full px-3 py-3 sm:px-5 sm:py-3.5">
                 <div className="flex items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                     <FiCpu className="h-4 w-4" />
                   </span>
-                  <span className="font-medium text-slate-900">
+                  <span className="wrap-anywhere font-medium text-slate-900">
                     {machine.name}
+                    {canDelete && (
+                      <span className="block text-xs font-normal text-slate-500">
+                        {usageOf(machine.id) > 0
+                          ? `記録 ${usageOf(machine.id).toLocaleString()} 件`
+                          : "未使用"}
+                      </span>
+                    )}
                   </span>
                 </div>
               </td>
-              <td className="whitespace-nowrap px-3 py-3.5 text-right tabular-nums">
+              <td className="whitespace-nowrap px-1 py-3 text-right sm:px-3 sm:py-3.5 tabular-nums">
                 {machine.border ?? <span className="text-slate-400">未設定</span>}
               </td>
-              {canEdit && (
-                <td className="px-5 py-3.5 text-right">
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    aria-label={`${machine.name}を編集`}
-                    onClick={() => setEditing(machine)}
-                  >
-                    <FiEdit2 className="h-3.5 w-3.5" />
-                    編集
-                  </button>
+              {(canEdit || canDelete) && (
+                <td className="whitespace-nowrap py-3 pl-1 pr-2 text-right sm:px-5 sm:py-3.5">
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-icon"
+                      aria-label={`${machine.name}を編集`}
+                      onClick={() => setEditing(machine)}
+                    >
+                      <FiEdit2 className="h-4 w-4" />
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-icon hover:bg-rose-50 hover:text-rose-600"
+                      aria-label={`${machine.name}を削除`}
+                      onClick={() => setRemoving(machine)}
+                    >
+                      <FiTrash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </td>
               )}
             </tr>
@@ -90,6 +122,19 @@ const MachineTable = ({ machines, canEdit, onSaved }: PropsType) => {
           machine={editing}
           onSaved={onSaved}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {removing && (
+        <RemoveDialog
+          key={removing.id}
+          label="遊技台"
+          endpoint="/api/machines"
+          item={removing}
+          items={machines}
+          usage={usageOf(removing.id)}
+          canMerge={canMerge}
+          onRemoved={onRemoved}
+          onClose={() => setRemoving(null)}
         />
       )}
     </div>
