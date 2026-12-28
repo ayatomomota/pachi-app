@@ -1,5 +1,6 @@
 import { compareWithBorder } from "@/lib/machine";
 import type { NoriuchiPlay } from "@/lib/noriuchi";
+import { formatSavedPart } from "@/lib/savedBalls";
 import BalanceBadge from "../play/BalanceBadge";
 import { BORDER_LEVELS } from "../play/borderLevels";
 
@@ -16,6 +17,11 @@ export default function PlayFacts({ play }: { play: NoriuchiPlay }) {
       <p className="text-xs tabular-nums text-slate-500">
         投資 {yen(play.investment)}・回収 {yen(play.payout)}
       </p>
+      {play.saved && (
+        <p className="text-xs tabular-nums text-slate-500">
+          {formatSavedPart(play.saved)}
+        </p>
+      )}
       <div className="mt-0.5 flex flex-wrap items-center gap-1">
         <span className="badge bg-indigo-50 text-indigo-700">
           平均 {play.average ?? "—"} 回

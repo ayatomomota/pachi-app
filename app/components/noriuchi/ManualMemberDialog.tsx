@@ -87,7 +87,7 @@ export default function ManualMemberDialog({
           ))}
         </div>
         <p className="text-xs text-slate-500">
-          金額はあとから入力できます。回収がないときは 0 を入力してください。
+          金額はあとから入力できます。回収がないときは 0 を入力してください。貯玉を使ったり預けたりした分は、円に直して含めてください。
         </p>
         <ErrorAlert message={error} />
         <div className="flex items-center justify-end gap-2 pt-1">
