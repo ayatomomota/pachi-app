@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import {
-  FiAlertCircle,
   FiEdit2,
   FiSearch,
   FiShield,
@@ -11,7 +10,8 @@ import {
   FiUserPlus,
 } from "react-icons/fi";
 import Avatar from "../../common/Avatar";
-import { updateUserRole } from "@/app/admin/user-management/userActions";
+import type { Permission } from "@prisma/client";
+import { PERMISSIONS } from "@/lib/permissions";
 import UserDialog from "./UserDialog";
 
 // PrismaのUserモデルに基づく型定義
@@ -24,6 +24,7 @@ type User = {
   createdDate: Date;
   playCount: number;
   role: "USER" | "ADMIN";
+  permissions: Permission[];
   isSelf: boolean;
   isGoogleLinked: boolean | null; // null は取得失敗（不明）
   googleEmail: string | null;
@@ -35,34 +36,10 @@ type PropsType = {
 
 const UserManagement = ({ users }: PropsType) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{
     mode: "edit" | "delete";
     user: User;
   } | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  const handleToggleRole = (user: User) => {
-    const nextRole = user.role === "ADMIN" ? "USER" : "ADMIN";
-    const name = user.email ?? user.id;
-    const message =
-      nextRole === "ADMIN"
-        ? `${name} を管理者にしますか？\n遊技台の追加やユーザーの権限変更ができるようになります。`
-        : `${name} の管理者権限を解除しますか？`;
-    if (!window.confirm(message)) return;
-
-    setError(null);
-    setPendingId(user.id);
-    startTransition(async () => {
-      try {
-        const result = await updateUserRole(user.id, nextRole);
-        if (result.error) setError(result.error);
-      } catch {
-        setError("ロールの変更に失敗しました。時間をおいて再度お試しください。");
-      }
-    });
-  };
 
   const keyword = searchTerm.toLowerCase();
   const filteredUsers = users.filter((user) =>
@@ -96,15 +73,6 @@ const UserManagement = ({ users }: PropsType) => {
         </div>
       </div>
 
-      {error && (
-        <div className="p-3 pb-0 sm:p-5 sm:pb-0">
-          <p role="alert" className="alert-error">
-            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            {error}
-          </p>
-        </div>
-      )}
-
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm text-slate-500">
           <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -112,8 +80,8 @@ const UserManagement = ({ users }: PropsType) => {
               <th scope="col" className="px-5 py-3">
                 ユーザー
               </th>
-              <th scope="col" className="px-5 py-3">
-                ロール
+              <th scope="col" className="whitespace-nowrap px-5 py-3">
+                権限
               </th>
               <th scope="col" className="whitespace-nowrap px-5 py-3">
                 Google連携
@@ -156,6 +124,24 @@ const UserManagement = ({ users }: PropsType) => {
                       一般
                     </span>
                   )}
+                  {/* 自分自身の権限は変更できない */}
+                  {!user.isSelf && (
+                    <button
+                      type="button"
+                      onClick={() => setDialog({ mode: "edit", user })}
+                      className="mt-1 block text-left text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
+                      {user.permissions.length === 0
+                        ? "権限を設定"
+                        : PERMISSIONS.filter((p) =>
+                            user.permissions.includes(p.key)
+                          ).map((p) => (
+                            <span key={p.key} className="block">
+                              {p.label}
+                            </span>
+                          ))}
+                    </button>
+                  )}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5">
                   {user.isGoogleLinked ? (
@@ -181,21 +167,6 @@ const UserManagement = ({ users }: PropsType) => {
                   {new Date(user.createdDate).toLocaleString("ja-JP")}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                  {/* 自分自身は、ロールの変更と削除ができない */}
-                  {!user.isSelf && (
-                    <button
-                      type="button"
-                      onClick={() => handleToggleRole(user)}
-                      disabled={isPending}
-                      className="btn btn-ghost btn-sm"
-                    >
-                      {isPending && pendingId === user.id
-                        ? "変更中..."
-                        : user.role === "ADMIN"
-                          ? "管理者を解除"
-                          : "管理者にする"}
-                    </button>
-                  )}
                   <button
                     type="button"
                     aria-label="編集"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FiAlertCircle } from "react-icons/fi";
 import { parseMachineInput } from "@/lib/machine";
+import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
 import { Machine } from "@/types";
 import BorderField from "./BorderField";
 
@@ -44,7 +45,9 @@ export default function MachineDialog({ machine, onSaved, onClose }: Props) {
       setError(
         res?.status === 400 || res?.status === 404
           ? await res.text()
-          : "保存に失敗しました。もう一度お試しください。"
+          : res?.status === 403
+            ? NO_PERMISSION_MESSAGE
+            : "保存に失敗しました。もう一度お試しください。"
       );
       setIsSaving(false);
       return;

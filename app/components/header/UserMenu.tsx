@@ -6,7 +6,7 @@ import { FiFileText, FiLogOut, FiSettings, FiUser } from "react-icons/fi"; // re
 import Avatar, { AvatarUser } from "../common/Avatar";
 import UserMenuLink from "./UserMenuLink";
 
-type MenuUser = AvatarUser & { isAdmin?: boolean };
+type MenuUser = AvatarUser & { canManage?: boolean };
 
 export default function UserMenu({ user }: { user: MenuUser }) {
   const router = useRouter();
@@ -83,9 +83,9 @@ export default function UserMenu({ user }: { user: MenuUser }) {
             href="/mypage"
             setIsOpen={setIsOpen}
           />
-          {user.isAdmin && (
+          {user.canManage && (
             <UserMenuLink
-              text="管理者ページ"
+              text="管理ページ"
               icon={<FiSettings className="h-4 w-4 text-slate-400" />}
               href="/admin"
               setIsOpen={setIsOpen}

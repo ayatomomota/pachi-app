@@ -6,10 +6,11 @@ import { FiCpu, FiEdit2 } from "react-icons/fi";
 
 type PropsType = {
   machines: Machine[];
+  canEdit: boolean;
   onSaved: (machine: Machine) => void;
 };
 
-const MachineTable = ({ machines, onSaved }: PropsType) => {
+const MachineTable = ({ machines, canEdit, onSaved }: PropsType) => {
   const [editing, setEditing] = useState<Machine | null>(null);
 
   if (machines.length === 0) {
@@ -40,9 +41,11 @@ const MachineTable = ({ machines, onSaved }: PropsType) => {
             >
               ボーダー
             </th>
-            <th scope="col" className="relative px-5 py-3">
-              <span className="sr-only">編集</span>
-            </th>
+            {canEdit && (
+              <th scope="col" className="relative px-5 py-3">
+                <span className="sr-only">編集</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -64,17 +67,19 @@ const MachineTable = ({ machines, onSaved }: PropsType) => {
               <td className="whitespace-nowrap px-3 py-3.5 text-right tabular-nums">
                 {machine.border ?? <span className="text-slate-400">未設定</span>}
               </td>
-              <td className="px-5 py-3.5 text-right">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  aria-label={`${machine.name}を編集`}
-                  onClick={() => setEditing(machine)}
-                >
-                  <FiEdit2 className="h-3.5 w-3.5" />
-                  編集
-                </button>
-              </td>
+              {canEdit && (
+                <td className="px-5 py-3.5 text-right">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    aria-label={`${machine.name}を編集`}
+                    onClick={() => setEditing(machine)}
+                  >
+                    <FiEdit2 className="h-3.5 w-3.5" />
+                    編集
+                  </button>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

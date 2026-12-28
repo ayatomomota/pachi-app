@@ -1,4 +1,4 @@
-import { getCurrentUser, getProfile, isAdmin } from "@/lib/auth";
+import { getCurrentUser, getPermissions, getProfile } from "@/lib/auth";
 import { isDevelopment } from "@/lib/env";
 import Link from "next/link";
 import UserMenu from "./UserMenu";
@@ -15,7 +15,7 @@ const Header = async () => {
         email: currentUser.email,
         name: profile?.name,
         iconUpdatedAt: profile?.iconUpdatedAt,
-        isAdmin: await isAdmin(currentUser),
+        canManage: (await getPermissions(currentUser)).length > 0,
       }
     : null;
 

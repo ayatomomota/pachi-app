@@ -1,3 +1,4 @@
+import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
 import { parseStoreName } from "@/lib/store";
 import { Store } from "@/types";
 
@@ -20,6 +21,7 @@ export const saveStore = async (input: {
   }).catch(() => null);
   // 未ログインだとログイン画面へ転送されるため、転送された応答は成功とみなさない
   if (res?.ok && !res.redirected) return { store: await res.json() };
+  if (res?.status === 403) return { error: NO_PERMISSION_MESSAGE };
   return {
     error:
       res && [400, 404, 409].includes(res.status)

@@ -1,8 +1,12 @@
 import AddMachine from "@/app/components/admin/add-machine/AddMachine";
 import BackAdmin from "@/app/components/admin/BackAdmin";
 import Header from "@/app/components/admin/Header";
+import { requirePermission } from "@/lib/auth";
+import { MACHINE_PERMISSIONS } from "@/lib/permissions";
 
-export default function AddMachinePage() {
+export default async function AddMachinePage() {
+  const permissions = await requirePermission(MACHINE_PERMISSIONS);
+
   return (
     <div className="page-wide">
       <div>
@@ -13,7 +17,10 @@ export default function AddMachinePage() {
         />
 
         <main>
-          <AddMachine />
+          <AddMachine
+            canAdd={permissions.includes("MACHINE_CREATE")}
+            canEdit={permissions.includes("MACHINE_EDIT")}
+          />
         </main>
       </div>
     </div>
