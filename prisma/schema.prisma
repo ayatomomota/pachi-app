@@ -75,7 +75,7 @@ model User {
   email       String?
   name        String?  // プレイヤー名（未設定なら null）
   role        Role     @default(USER)
-  permissions Permission[] @default([])
+  permissions Permission[] @default([MACHINE_CREATE, STORE_CREATE]) // lib/permissions.ts の DEFAULT_PERMISSIONS とそろえる
   iconUpdatedAt DateTime? // アイコン画像を設定した日時（未設定なら null）
   icon        UserIcon?
   plays      Play[]

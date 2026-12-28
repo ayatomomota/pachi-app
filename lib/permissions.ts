@@ -12,6 +12,12 @@ export const PERMISSIONS: { key: Permission; label: string }[] = [
 ];
 
 export const ALL_PERMISSIONS = PERMISSIONS.map((p) => p.key);
+// 新規登録したユーザーに最初から付ける権限（登録時は DB の初期値が使われるので、schema.prisma とそろえる）
+export const DEFAULT_PERMISSIONS: Permission[] = [
+  "MACHINE_CREATE",
+  "STORE_CREATE",
+];
+
 export const MACHINE_PERMISSIONS: Permission[] = [
   "MACHINE_CREATE",
   "MACHINE_EDIT",

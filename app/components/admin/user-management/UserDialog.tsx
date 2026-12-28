@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { FiAlertCircle } from "react-icons/fi";
 import type { Permission } from "@prisma/client";
 import { deleteUser, updateUser } from "@/app/admin/user-management/userActions";
-import { PERMISSIONS } from "@/lib/permissions";
+import { DEFAULT_PERMISSIONS, PERMISSIONS } from "@/lib/permissions";
 import { PLAYER_NAME_MAX, parsePlayerName } from "@/lib/playerName";
 
 type Props = {
@@ -60,7 +60,10 @@ export default function UserDialog({ mode, user, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(user.name ?? "");
   const [isAdmin, setIsAdmin] = useState(user.role === "ADMIN");
-  const [permissions, setPermissions] = useState(user.permissions);
+  // 管理者は個別の権限を持たないため、解除するときは初期値から選び始める
+  const [permissions, setPermissions] = useState(
+    user.role === "ADMIN" ? DEFAULT_PERMISSIONS : user.permissions
+  );
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const isDelete = mode === "delete";
