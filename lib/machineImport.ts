@@ -1,47 +1,10 @@
-import { normalizeName } from "./normalizeName";
+import { parsePtownUrl, readTableCell, toText } from "./ptownPage";
 
 // DMMぱちタウンの機種ページから、型式名と等価ボーダーを読み取る
-const MACHINE_PAGE_HOST = "p-town.dmm.com";
 
-// 機種ページの URL から機種番号を取り出す。機種ページでなければ null
-// （サーバーが任意の URL へアクセスしないよう、読み込む URL は必ずこの番号から組み立てる）
-export const parseMachinePageId = (input: unknown): string | null => {
-  if (typeof input !== "string") return null;
-  try {
-    const url = new URL(input.trim());
-    if (!/^https?:$/.test(url.protocol) || url.host !== MACHINE_PAGE_HOST) {
-      return null;
-    }
-    return url.pathname.match(/^\/machines\/(\d{1,9})\/?$/)?.[1] ?? null;
-  } catch {
-    return null;
-  }
-};
-
-export const machinePageUrl = (id: string) =>
-  `https://${MACHINE_PAGE_HOST}/machines/${id}`;
-
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  hellip: "…",
-};
-
-// タグを除き、文字参照を戻して、全角・半角と空白をそろえる（「…」は「...」になる）
-const toText = (html: string) =>
-  normalizeName(
-    html
-      .replace(/<[^>]*>/g, " ")
-      .replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (raw, dec, hex, named) => {
-        if (named) return NAMED_ENTITIES[named] ?? raw;
-        const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
-        return code <= 0x10ffff ? String.fromCodePoint(code) : raw;
-      })
-  );
+// 機種ページなら、読み込む URL を返す。機種ページでなければ null
+export const parseMachinePageUrl = (input: unknown) =>
+  parsePtownUrl(input, /^\/machines\/\d{1,9}$/);
 
 export type ImportedMachine = {
   name: string;
@@ -52,10 +15,7 @@ export type ImportedMachine = {
 
 // 機種ページの HTML を読み取る。型式名がなければ null
 export const parseMachinePage = (html: string): ImportedMachine | null => {
-  const nameCell = html.match(
-    /<th[^>]*>\s*型式名\s*<\/th>\s*<td[^>]*>([\s\S]*?)<\/td>/
-  );
-  const name = nameCell ? toText(nameCell[1]) : "";
+  const name = readTableCell(html, "型式名");
   if (!name) return null;
 
   // 「4.0円（25個）…17.6回転」の行が等価ボーダー。

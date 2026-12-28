@@ -1,25 +1,27 @@
 "use client";
 import { useState } from "react";
 import { FiAlertCircle, FiDownload } from "react-icons/fi";
-import type { ImportedMachine } from "@/lib/machineImport";
 import { NO_PERMISSION_MESSAGE } from "@/lib/permissions";
 
-type Props = {
-  onImported: (machine: ImportedMachine) => void;
+type Props<T> = {
+  id: string;
+  endpoint: string;
+  label: string;
+  placeholder: string;
+  help: string;
+  // 読み取った値を入力欄に入れ、結果の案内を返す
+  onImported: (data: T) => string;
 };
 
-const resultMessage = ({ borderIssue }: ImportedMachine) => {
-  if (borderIssue === "missing") {
-    return "型式名を入力しました。等価ボーダーは見つからなかったため、空欄にしています。";
-  }
-  if (borderIssue === "multiple") {
-    return "型式名を入力しました。ボーダーが複数あるため、機種ページを見て入力してください。";
-  }
-  return "型式名と等価（4.0円）のボーダーを入力しました。確認してから追加してください。";
-};
-
-// 機種ページの URL から、追加フォームの機器名とボーダーを埋める（登録はしない）
-export default function MachineImport({ onImported }: Props) {
+// DMMぱちタウンのページの URL から、追加フォームの入力欄を埋める（登録はしない。遊技台と店舗で共通）
+export default function PageImport<T>({
+  id,
+  endpoint,
+  label,
+  placeholder,
+  help,
+  onImported,
+}: Props<T>) {
   const [url, setUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export default function MachineImport({ onImported }: Props) {
     setMessage(null);
     setIsLoading(true);
     try {
-      const res = await fetch("/api/machines/import", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
@@ -47,9 +49,7 @@ export default function MachineImport({ onImported }: Props) {
         );
         return;
       }
-      const machine: ImportedMachine = await res.json();
-      onImported(machine);
-      setMessage(resultMessage(machine));
+      setMessage(onImported(await res.json()));
       setUrl("");
     } catch {
       setError("取得に失敗しました。もう一度お試しください。");
@@ -67,20 +67,20 @@ export default function MachineImport({ onImported }: Props) {
       noValidate
       className="mb-5 space-y-2 border-b border-slate-100 pb-5"
     >
-      <label htmlFor="machineUrl" className="label">
-        機種ページから取得（任意）
+      <label htmlFor={id} className="label">
+        {label}
       </label>
       <div className="flex gap-2">
         <input
-          id="machineUrl"
+          id={id}
           type="url"
           inputMode="url"
           autoComplete="off"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           className="input min-w-0 flex-1"
-          placeholder="https://p-town.dmm.com/machines/…"
-          aria-describedby="machineUrl-help"
+          placeholder={placeholder}
+          aria-describedby={`${id}-help`}
         />
         <button
           type="submit"
@@ -91,8 +91,8 @@ export default function MachineImport({ onImported }: Props) {
           {isLoading ? "取得中..." : "取得"}
         </button>
       </div>
-      <p id="machineUrl-help" className="text-xs text-slate-500">
-        DMMぱちタウンの機種ページのURLを貼ると、型式名と等価ボーダーを下の欄に入力します。
+      <p id={`${id}-help`} className="text-xs text-slate-500">
+        {help}
       </p>
       <p role="status" className="text-xs font-medium text-emerald-700">
         {message}

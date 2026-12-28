@@ -3,7 +3,9 @@ import { useState } from "react";
 import { FiAlertCircle, FiEdit2, FiMapPin, FiPlus, FiTrash2 } from "react-icons/fi";
 import SubmitButton from "@/app/components/ui/SubmitButton";
 import { STORE_NAME_MAX } from "@/lib/store";
+import type { ImportedStore } from "@/lib/storeImport";
 import { Store } from "@/types";
+import PageImport from "../PageImport";
 import RemoveDialog from "../RemoveDialog";
 import { useUsage } from "../useUsage";
 import StoreDialog from "./StoreDialog";
@@ -63,6 +65,18 @@ export default function StoreManagement({
         <div className="lg:col-span-1">
           <div className="card p-3 sm:p-6 lg:sticky lg:top-24">
             <h2 className="card-title mb-3 sm:mb-5">新規店舗の追加</h2>
+            <PageImport
+              id="storeUrl"
+              endpoint="/api/stores/import"
+              label="店舗ページから取得（任意）"
+              placeholder="https://p-town.dmm.com/shops/…"
+              help="DMMぱちタウンの店舗ページのURLを貼ると、店舗名を下の欄に入力します。"
+              onImported={(store: ImportedStore) => {
+                setError(null);
+                setName(store.name);
+                return "店舗名を入力しました。確認してから追加してください。";
+              }}
+            />
             <form onSubmit={handleAdd} noValidate className="space-y-4">
               <div>
                 <label htmlFor="storeName" className="label">
