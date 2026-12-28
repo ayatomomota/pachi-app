@@ -14,6 +14,7 @@ import { sortPlays } from "../components/play/playFilter";
 export const usePlayList = (serverPlays: PlaySummary[]) => {
   const [addedPlays, setAddedPlays] = useState<PlaySummary[]>([]); // この画面で作成した記録
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const playEdits = useSyncExternalStore(
     subscribePlayEdits,
@@ -47,6 +48,7 @@ export const usePlayList = (serverPlays: PlaySummary[]) => {
     setAddedPlays((prev) => [...prev, play]);
 
   const handleDelete = async (playId: string) => {
+    setDeleteError(null);
     try {
       await whenPlayCreated(playId);
       const res = await fetch("/api/plays", {
@@ -57,12 +59,14 @@ export const usePlayList = (serverPlays: PlaySummary[]) => {
       if (res.ok) {
         setDeletedIds((prev) => [...prev, playId]);
       } else {
-        console.error("削除に失敗しました。");
+        const { error } = await res.json().catch(() => ({}));
+        setDeleteError(error ?? "削除に失敗しました。");
       }
     } catch (error) {
       console.error("削除中にエラーが発生しました:", error);
+      setDeleteError("削除に失敗しました。もう一度お試しください。");
     }
   };
 
-  return { plays, addPlay, handleDelete };
+  return { plays, addPlay, handleDelete, deleteError };
 };

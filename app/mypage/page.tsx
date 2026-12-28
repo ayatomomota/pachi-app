@@ -16,7 +16,9 @@ type Props = {
 export default async function MyPage({ searchParams }: Props) {
   const { google, google_error: googleError } = await searchParams;
   const currentUser = await requireUser();
-  const { user, memberDays, plays, today } = await getMyPageData(currentUser.id);
+  const { user, memberDays, plays, adjustments, today } = await getMyPageData(
+    currentUser.id
+  );
 
   return (
     <div className="page space-y-3 sm:space-y-6">
@@ -29,7 +31,7 @@ export default async function MyPage({ searchParams }: Props) {
         </h1>
       </div>
 
-      <Dashboard plays={plays} today={today} />
+      <Dashboard plays={plays} adjustments={adjustments} today={today} />
 
       <h2 className="pt-3 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
         アカウント

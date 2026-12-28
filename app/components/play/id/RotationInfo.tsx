@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { Machine, Play, Store } from "@/types";
 import { usePlace } from "@/app/hooks/usePlace";
+import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
 import { updatePlayFields } from "./rotationActions";
 import SearchPicker from "../../ui/SearchPicker";
 import RotationLabel from "./RotationLabel";
@@ -14,6 +15,7 @@ type Props = {
   stores: Store[];
   machineId: string;
   setMachineId: (machineId: string) => void;
+  noriuchi: PlayNoriuchiState;
 };
 
 // 遊技情報（日付、店舗、台番号、遊技台）を表示するコンポーネント
@@ -24,6 +26,7 @@ export default function RotationInfo({
   stores,
   machineId,
   setMachineId,
+  noriuchi,
 }: Props) {
   const id = useId();
   const place = usePlace(playId, initialPlay);
@@ -45,9 +48,12 @@ export default function RotationInfo({
   };
 
   // 空にしたときは保存しない（日付なしの保存には未対応）
-  const handleDateChange = (value: string) => {
+  const handleDateChange = async (value: string) => {
     setUserEnteredDate(value);
-    if (value) void updatePlayFields(playId, { playDate: new Date(value) });
+    if (!value) return;
+    await updatePlayFields(playId, { playDate: new Date(value) });
+    // 参加しているノリ打ちは日ごとに違う
+    void noriuchi.reload();
   };
 
   return (
@@ -61,7 +67,8 @@ export default function RotationInfo({
               displayDate ? "text-slate-900" : "text-slate-400"
             }`}
             value={displayDate}
-            onChange={(e) => handleDateChange(e.target.value)}
+            disabled={noriuchi.isLocked}
+            onChange={(e) => void handleDateChange(e.target.value)}
           />
           <div className="relative w-24 shrink-0 min-[360px]:w-28">
             <input

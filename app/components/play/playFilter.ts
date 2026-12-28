@@ -1,5 +1,6 @@
 import { PlaySummary, Store } from "@/types";
 import { jstDateKey, todayAsPlayDate } from "@/lib/date";
+import type { Adjustment } from "@/lib/noriuchi";
 
 // 遊技履歴の並び順と絞り込み。空文字は「すべて」を表す
 export type PlayFilter = { month: string; machineId: string; storeId: string };
@@ -91,6 +92,15 @@ export const resolveFilter = (
     ? filter.storeId
     : "",
 });
+
+// ノリ打ちの精算は 1 日分の合計なので、遊技台や店舗で絞り込んだときは含めない
+export const filterAdjustments = (
+  adjustments: Adjustment[],
+  { month, machineId, storeId }: PlayFilter
+) =>
+  machineId || storeId
+    ? []
+    : adjustments.filter((a) => a.dateKey.startsWith(month));
 
 export const filterPlays = <T extends PlaySummary>(
   plays: T[],

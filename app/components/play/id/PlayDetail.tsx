@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FiChevronLeft } from "react-icons/fi";
+import { usePlayNoriuchi } from "@/app/hooks/usePlayNoriuchi";
+import type { PlayNoriuchi } from "@/lib/noriuchi";
 import { Machine, Play, Store } from "@/types";
 import RotationInfo from "./RotationInfo";
 import RotationTable from "./RotationTable";
@@ -10,11 +12,19 @@ type Props = {
   play: Play;
   machines: Machine[];
   stores: Store[];
+  noriuchi?: PlayNoriuchi; // 渡さなければ、画面側で取得する（新しい記録）
   notice?: React.ReactNode;
 };
 
 // 記録詳細の画面（記録詳細ページと、新しい記録を作成した直後の表示で共通）
-export default function PlayDetail({ play, machines, stores, notice }: Props) {
+export default function PlayDetail({
+  play,
+  machines,
+  stores,
+  noriuchi: initialNoriuchi,
+  notice,
+}: Props) {
+  const noriuchi = usePlayNoriuchi(play.id, initialNoriuchi);
   const [machineId, setMachineId] = useState(play.machineId ?? "");
   const border = machines.find((m) => m.id === machineId)?.border ?? null;
 
@@ -40,12 +50,14 @@ export default function PlayDetail({ play, machines, stores, notice }: Props) {
         stores={stores}
         machineId={machineId}
         setMachineId={setMachineId}
+        noriuchi={noriuchi}
       />
       <RotationTable
         playId={play.id}
         initialPlay={play}
         initialRecords={play.records}
         border={border}
+        noriuchi={noriuchi}
       />
     </div>
   );

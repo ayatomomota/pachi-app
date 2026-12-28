@@ -1,5 +1,6 @@
 import { balanceOf, Money, sumBalance } from "@/lib/balance";
 import { compareWithBorder, expectedValue } from "@/lib/machine";
+import { Adjustment, sumAdjustments } from "@/lib/noriuchi";
 import type { Machine, Store } from "@/types";
 
 // マイページの集計。日付はすべて YYYY-MM-DD の文字列で扱う（画面とサーバーで共通）
@@ -46,12 +47,12 @@ const periodPrefix = (period: Period, today: string, previous: boolean) => {
   return previous ? null : "";
 };
 
-export const filterByPeriod = (
-  plays: PlayStat[],
+export const filterByPeriod = <T extends { dateKey: string }>(
+  plays: T[],
   period: Period,
   today: string,
   previous = false
-) => {
+): T[] => {
   const prefix = periodPrefix(period, today, previous);
   return prefix === null
     ? []
@@ -73,6 +74,19 @@ export const weightedAverage = (plays: PlayStat[]) => averageOf(plays);
 
 const percent = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 100) : null;
+
+// ノリ打ちの精算を含めた収支。遊技も精算もなければ null。
+// 精算を含めるのは、合計、推移、月別、曜日別だけ。勝敗や台ごとの成績は、自分が打った結果のまま
+export const totalBalance = (plays: Money[], adjustments: Adjustment[]) => {
+  const { balance, count } = sumBalance(plays);
+  return {
+    count,
+    balance:
+      adjustments.length > 0
+        ? (balance ?? 0) + sumAdjustments(adjustments)
+        : balance,
+  };
+};
 
 // 収支が確定した遊技の勝敗（プラスなら勝ち、マイナスなら負け、±0 は引き分け）
 const countResults = (plays: PlayStat[]) => {
@@ -146,13 +160,17 @@ export type TrendPoint = { dateKey: string; balance: number; total: number };
 // 推移（日ごとの金額と、その日までの累計）。金額が null の遊技は含めない
 export const buildTrend = (
   plays: PlayStat[],
-  amountOf: (p: PlayStat) => number | null = balanceOf
+  amountOf: (p: PlayStat) => number | null = balanceOf,
+  adjustments: Adjustment[] = []
 ): TrendPoint[] => {
   const days = new Map<string, number>();
   for (const p of plays) {
     const balance = amountOf(p);
     if (balance === null) continue;
     days.set(p.dateKey, (days.get(p.dateKey) ?? 0) + balance);
+  }
+  for (const { dateKey, amount } of adjustments) {
+    days.set(dateKey, (days.get(dateKey) ?? 0) + amount);
   }
   let total = 0;
   return [...days]
@@ -199,6 +217,7 @@ const MONTHS_MAX = 12;
 // 今年なら 1 月から今月まで、全期間なら最初の記録から今月まで（6〜12 か月）
 export const buildMonthly = (
   plays: PlayStat[],
+  adjustments: Adjustment[],
   period: Period,
   today: string
 ): MonthStat[] => {
@@ -206,7 +225,10 @@ export const buildMonthly = (
   const [year, month] = today.split("-").map(Number);
   let count = month;
   if (period === "all") {
-    const first = plays.reduce((min, p) => (p.dateKey < min ? p.dateKey : min), today);
+    const first = [...plays, ...adjustments].reduce(
+      (min, p) => (p.dateKey < min ? p.dateKey : min),
+      today
+    );
     const [firstYear, firstMonth] = first.split("-").map(Number);
     const span = (year - firstYear) * 12 + month - firstMonth + 1;
     count = Math.min(Math.max(span, MONTHS_MIN), MONTHS_MAX);
@@ -216,7 +238,10 @@ export const buildMonthly = (
     const key = shiftMonth(today, i - count + 1);
     const [y, m] = key.split("-").map(Number);
     const inMonth = plays.filter((p) => p.dateKey.startsWith(key));
-    const money = sumBalance(inMonth);
+    const money = totalBalance(
+      inMonth,
+      adjustments.filter((a) => a.dateKey.startsWith(key))
+    );
     return {
       key,
       label: `${m}月`,
@@ -231,13 +256,17 @@ export const buildMonthly = (
 
 const WEEKDAYS = ["月", "火", "水", "木", "金", "土", "日"];
 
+const weekdayOf = ({ dateKey }: { dateKey: string }) =>
+  (new Date(dateKey).getUTCDay() + 6) % 7;
+
 // 曜日別の収支（月曜始まり）
-export const buildWeekdays = (plays: PlayStat[]) =>
+export const buildWeekdays = (plays: PlayStat[], adjustments: Adjustment[]) =>
   WEEKDAYS.map((label, i) => {
-    const onDay = plays.filter(
-      (p) => (new Date(p.dateKey).getUTCDay() + 6) % 7 === i
+    const onDay = plays.filter((p) => weekdayOf(p) === i);
+    const { balance, count } = totalBalance(
+      onDay,
+      adjustments.filter((a) => weekdayOf(a) === i)
     );
-    const { balance, count } = sumBalance(onDay);
     return { label, balance, count, winRate: countResults(onDay).winRate };
   });
 

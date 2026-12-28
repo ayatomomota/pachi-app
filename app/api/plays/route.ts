@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth";
 import { todayAsPlayDate } from "@/lib/date";
+import { createPlay, deletePlay, respond } from "@/lib/noriuchiData";
 import { Prisma } from "@prisma/client";
 
 const hasCode = (err: unknown, code: string) =>
@@ -21,10 +22,7 @@ export async function POST(req: Request) {
   }
 
   const create = (storeId: string | null) =>
-    prisma.play.create({
-      data: { id, userId: user.id, playDate: todayAsPlayDate(), storeId },
-      select: { id: true },
-    });
+    createPlay({ id, userId: user.id, playDate: todayAsPlayDate(), storeId });
 
   try {
     await create(storeId).catch((err) => {
@@ -41,7 +39,7 @@ export async function POST(req: Request) {
   return Response.json({ id });
 }
 
-// 遊技記録の削除（本人のものだけ）
+// 遊技記録の削除（本人のものだけ。精算済みのノリ打ちに含まれていれば削除できない）
 export async function DELETE(req: Request) {
   const { user, error } = await authorizeApi();
   if (error) return error;
@@ -51,12 +49,5 @@ export async function DELETE(req: Request) {
     return new Response("遊技IDは必須です。", { status: 400 });
   }
 
-  const { count } = await prisma.play.deleteMany({
-    where: { id: playId, userId: user.id },
-  });
-  if (count === 0) {
-    return new Response("遊技記録が見つかりません。", { status: 404 });
-  }
-
-  return new Response("削除しました。", { status: 200 });
+  return respond(() => deletePlay(playId, user.id));
 }
