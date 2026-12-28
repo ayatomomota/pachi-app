@@ -9,7 +9,7 @@ type Props = {
   totalCount: number;
 };
 
-// 遊技履歴を月、遊技台、店舗で絞り込む
+// 遊技履歴を月、遊技台、店舗、メモで絞り込む
 export default function PlayFilterBar({
   options,
   filter,
@@ -18,7 +18,7 @@ export default function PlayFilterBar({
   totalCount,
 }: Props) {
   const hasStores = options.stores.length > 0;
-  const isFiltered = Object.values(filter).some((value) => value !== "");
+  const isFiltered = Object.values(filter).some((value) => value.trim() !== "");
 
   return (
     <div className="space-y-2">
@@ -65,6 +65,23 @@ export default function PlayFilterBar({
           </select>
         )}
       </div>
+      {options.hasMemo && (
+        <input
+          type="search"
+          aria-label="メモを検索"
+          placeholder="メモを検索"
+          className="input"
+          autoComplete="off"
+          enterKeyHint="search"
+          value={filter.memo}
+          onChange={(e) => setFilter({ ...filter, memo: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.currentTarget.blur(); // キーボードを閉じる
+            }
+          }}
+        />
+      )}
       {isFiltered && (
         <div className="flex items-center justify-between gap-3">
           <p role="status" className="text-xs text-slate-500 tabular-nums">
