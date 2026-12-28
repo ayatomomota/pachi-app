@@ -1,6 +1,5 @@
 "use client";
-import Link from "next/link";
-import { FiPlus, FiUsers } from "react-icons/fi";
+import { FiPlus } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import { formatSigned, sumBalance } from "@/lib/balance";
 import { averageBorderDiff } from "@/lib/machine";
@@ -45,20 +44,14 @@ export default function PlayListHeader({
           </h1>
         </div>
         {userId && (
-          <div className="flex gap-2">
-            <Link href="/noriuchi" className="btn btn-secondary px-3 sm:px-4">
-              <FiUsers className="hidden h-4 w-4 min-[360px]:block" aria-hidden />
-              ノリ打ち
-            </Link>
-            <button
-              type="button"
-              className="btn btn-primary px-3 sm:px-4"
-              onClick={handleCreate}
-            >
-              <FiPlus className="hidden h-4 w-4 min-[360px]:block" />
-              新しい記録
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn btn-primary px-3 sm:px-4"
+            onClick={handleCreate}
+          >
+            <FiPlus className="h-4 w-4" />
+            新しい記録
+          </button>
         )}
       </div>
 

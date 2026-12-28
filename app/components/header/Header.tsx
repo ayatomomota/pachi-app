@@ -1,23 +1,12 @@
-import { getCurrentUser, getPermissions, getProfile } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { isDevelopment } from "@/lib/env";
 import Link from "next/link";
-import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
 import { FiActivity } from "react-icons/fi";
 
 const Header = async () => {
   // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
-  const currentUser = await getCurrentUser();
-  const profile = currentUser && (await getProfile(currentUser.id));
-  const user = currentUser
-    ? {
-        id: currentUser.id,
-        email: currentUser.email,
-        name: profile?.name,
-        iconUpdatedAt: profile?.iconUpdatedAt,
-        canManage: (await getPermissions(currentUser)).length > 0,
-      }
-    : null;
+  const user = await getCurrentUser();
 
   return (
     <header
@@ -49,9 +38,7 @@ const Header = async () => {
           {/* Navigation */}
           <nav className="flex items-center gap-2">
             <ThemeToggle />
-            {user ? (
-              <UserMenu user={user} />
-            ) : (
+            {!user && (
               <>
                 <Link href="/auth/login" className="btn btn-ghost btn-sm">
                   ログイン
