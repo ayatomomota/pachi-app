@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FiArrowRight, FiCheck, FiRotateCcw } from "react-icons/fi";
 import { formatSigned } from "@/lib/balance";
 import { memberName, NoriuchiView } from "@/lib/noriuchi";
-import ConfirmDialog from "./ConfirmDialog";
+import ConfirmDialog from "../ui/ConfirmDialog";
 
 type Props = {
   view: NoriuchiView;

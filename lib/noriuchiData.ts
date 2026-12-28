@@ -1,13 +1,14 @@
 import { randomInt } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { sumBalance } from "@/lib/balance";
-import { jstDateKey } from "@/lib/date";
+import { jstDateKey, todayAsPlayDate } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import {
   Adjustment,
   buildTransfers,
   CODE_CHARS,
   CODE_LENGTH,
+  compareDay,
   countPending,
   ManualMember,
   MEMBERS_MAX,
@@ -72,6 +73,10 @@ const toPlay = (p: PlayRow) => ({
   payout: p.payout,
 });
 
+// 今日から見た遊技日
+const dayOf = (playDate: Date) =>
+  compareDay(toDateKey(playDate), toDateKey(todayAsPlayDate()));
+
 // 参加者ごとの金額と取り分を計算する
 const calculate = (row: NoriuchiRow, userId: string) => {
   const isSettled = row.settledAt !== null;
@@ -132,6 +137,7 @@ export const getNoriuchi = async (
     id: row.id,
     code: isSettled ? null : row.code,
     dateKey: toDateKey(row.playDate),
+    day: dayOf(row.playDate),
     isSettled,
     isOwner: row.ownerId === userId,
     balance,
@@ -263,6 +269,7 @@ export const findInvite = async (code: string, userId: string) => {
     row && {
       id: row.id,
       dateKey: toDateKey(row.playDate),
+      day: dayOf(row.playDate),
       ownerName: row.owner?.name ?? null,
       memberCount: row.members.length,
       isMember: row.members.some((m) => m.userId === userId),
