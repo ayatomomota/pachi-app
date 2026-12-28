@@ -47,7 +47,6 @@ export const useRotationData = (
   const [startCount, setStartCount] = useState<number | null>(initialPlay.startCount); // 遊技開始回転数
   const [average, setAverage] = useState<number | null>(initialPlay.average); // 平均回転数
   const [error, setError] = useState<string | null>(null); // エラーメッセージ
-  const [isLoadingRecords, setIsLoadingRecords] = useState<boolean>(false); // レコードのロード中かどうかの状態
 
   // 保存中だけ画面に反映する状態。保存に失敗すると自動で元に戻る
   const [shownRecords, applyPending] = useOptimistic(records, applyChange);
@@ -181,7 +180,6 @@ export const useRotationData = (
     setStartCount, // 遊技開始回転数を設定する関数
     average: isSaving ? averageOf(shownRecords) : average, // 平均回転数
     error, // エラーメッセージ
-    isLoadingRecords, // レコードがロード中かどうかの状態
     handleAdd, // レコード追加ハンドラ
     handleRestart, // 大当たり後の再開ハンドラ
     handleDeleteLast, // 一番下のレコード削除ハンドラ
