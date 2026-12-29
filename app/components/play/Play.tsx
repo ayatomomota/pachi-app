@@ -69,7 +69,7 @@ const Play = ({
             // 入力中にスクロールしていても見えるよう、ヘッダーの下に固定する
             <div
               role="alert"
-              className="sticky top-14 sm:top-20 z-40 rounded-xl bg-surface shadow-lg"
+              className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] sm:top-[calc(5rem+env(safe-area-inset-top))] z-40 rounded-xl bg-surface shadow-lg"
             >
               <div className="alert-error items-center">
                 <FiAlertCircle className="h-4 w-4 shrink-0" />

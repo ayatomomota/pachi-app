@@ -205,8 +205,9 @@
 ### 主要コンポーネント (例)
 - `app/components/admin/`: 管理者関連のコンポーネント群。
     - `Admin.tsx`, `AdminMenu.tsx`, `AdminSummary.tsx`, `AddMachine.tsx`, `MachineTable.tsx`, `UserManagement.tsx`
+- `app/components/common/BottomNav.tsx`, `BottomNavLinks.tsx`: 画面の下に固定するメニュー（ログイン中だけ。「管理」は管理者だけ）。`viewport-fit=cover` にし、ホームバーなどと重なる部分は `env(safe-area-inset-*)` で避けます。
 - `app/components/header/`: ヘッダー関連のコンポーネント群。
-    - `Header.tsx`, `UserMenu.tsx`, `UserMenuLink.tsx`
+    - `Header.tsx`, `ThemeToggle.tsx`
 - `app/components/login/`: ログイン関連のコンポーネント群。
     - `LoginForm.tsx`, `LoginInputBox.tsx`, `LoginSubmitButton.tsx`
 - `app/components/play/`: プレイ関連のコンポーネント群。

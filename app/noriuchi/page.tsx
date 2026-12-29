@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import BackLink from "@/app/components/common/BackLink";
 import NoriuchiLink from "@/app/components/noriuchi/NoriuchiLink";
 import NoriuchiStart from "@/app/components/noriuchi/NoriuchiStart";
 import { requireUser } from "@/lib/auth";
@@ -15,7 +14,6 @@ export default async function NoriuchiListPage() {
 
   return (
     <div className="page max-w-3xl">
-      <BackLink href="/play">遊技履歴に戻る</BackLink>
       <h1 className="page-title mb-1">ノリ打ち</h1>
       <p className="mb-3 text-sm text-slate-500">
         参加した全員の収支を合計し、均等に分けます。
