@@ -8,9 +8,12 @@ export const BALLS_MAX = 1_000_000;
 export const RATE_MIN = 20;
 export const RATE_MAX = 100;
 
+// 計算に使う換金率（未登録なら等価）
+export const rateOf = (rate: number | null) => rate ?? EVEN_RATE;
+
 // 玉を円に直す。rate は 100 円あたりの玉数（未登録なら null）
 const toYen = (balls: number, rate: number | null) =>
-  (balls * 100) / (rate ?? EVEN_RATE);
+  (balls * 100) / rateOf(rate);
 
 export const ballsToYen = (balls: number, rate: number | null) =>
   Math.round(toYen(balls, rate));
@@ -20,7 +23,7 @@ export const yenPerBallRecord = (rate: number | null) =>
   toYen(BALLS_PER_RECORD, rate);
 
 export const formatRate = (rate: number | null) =>
-  `100円＝${rate ?? EVEN_RATE}玉${rate === null ? "（等価）" : ""}`;
+  `100円＝${rateOf(rate)}玉${rate === null ? "（等価）" : ""}`;
 
 // 玉数として保存できる値か（未入力は null）
 export const isValidBalls = (value: unknown): value is number | null =>
