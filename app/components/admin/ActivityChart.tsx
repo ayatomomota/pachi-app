@@ -15,18 +15,18 @@ const countScale = (max: number) => {
 };
 
 export default function ActivityChart({ days }: { days: DayStat[] }) {
-  const max = Math.max(...days.map((d) => d.records));
+  const max = Math.max(...days.map((d) => d.plays));
   const { top, ticks } = countScale(max);
   const y = (v: number) => (v / top) * PLOT_HEIGHT;
-  const peakKey = days.find((d) => d.records === max)?.key;
-  const hasData = days.some((d) => d.records > 0 || d.activeUsers > 0);
+  const peakKey = days.find((d) => d.plays === max)?.key;
+  const hasData = days.some((d) => d.plays > 0 || d.activeUsers > 0);
 
   return (
     <section className="card card-pad">
       <div className="mb-6">
-        <h2 className="card-title">日別の記録件数</h2>
+        <h2 className="card-title">日別の遊技数</h2>
         <p className="mt-0.5 text-xs text-slate-500">
-          直近{days.length}日・全ユーザーの合計（日本時間）
+          直近{days.length}日に作成された遊技・全ユーザーの合計（日本時間）
         </p>
       </div>
 
@@ -71,28 +71,28 @@ export default function ActivityChart({ days }: { days: DayStat[] }) {
                     tabIndex={0}
                     role="img"
                     className="group relative flex h-full min-w-0 flex-1 items-end justify-center px-px outline-none"
-                    aria-label={`${d.label} 記録 ${d.records} 件、アクティブユーザー ${d.activeUsers} 人`}
+                    aria-label={`${d.label} 遊技 ${d.plays} 件、アクティブユーザー ${d.activeUsers} 人`}
                   >
-                    {d.records > 0 && (
+                    {d.plays > 0 && (
                       <>
                         {d.key === peakKey && (
                           <span
                             className="absolute text-[11px] font-semibold tabular-nums text-slate-700"
-                            style={{ bottom: y(d.records) + 4 }}
+                            style={{ bottom: y(d.plays) + 4 }}
                           >
-                            {d.records.toLocaleString()}
+                            {d.plays.toLocaleString()}
                           </span>
                         )}
                         <div
                           className="w-full max-w-6 rounded-t bg-indigo-500 transition-colors group-hover:bg-indigo-600 group-focus-visible:bg-indigo-600 dark:group-hover:bg-indigo-400 dark:group-focus-visible:bg-indigo-400"
-                          style={{ height: Math.max(y(d.records), 2) }}
+                          style={{ height: Math.max(y(d.plays), 2) }}
                         />
                       </>
                     )}
                     {/* ツールチップ */}
                     <div className="pointer-events-none absolute bottom-full z-20 mb-1 hidden w-max tooltip group-hover:block group-focus-visible:block">
                       <p className="font-semibold">{d.label}</p>
-                      <p className="text-white/70">記録 {d.records} 件</p>
+                      <p className="text-white/70">遊技 {d.plays} 件</p>
                       <p className="text-white/70">
                         アクティブ {d.activeUsers} 人
                       </p>
@@ -126,7 +126,7 @@ export default function ActivityChart({ days }: { days: DayStat[] }) {
               <thead className="text-slate-500">
                 <tr>
                   <th className="py-1.5 font-medium">日付</th>
-                  <th className="py-1.5 text-right font-medium">記録件数</th>
+                  <th className="py-1.5 text-right font-medium">遊技数</th>
                   <th className="py-1.5 text-right font-medium">
                     アクティブユーザー
                   </th>
@@ -136,7 +136,7 @@ export default function ActivityChart({ days }: { days: DayStat[] }) {
                 {days.map((d) => (
                   <tr key={d.key}>
                     <td className="py-1.5">{d.label}</td>
-                    <td className="py-1.5 text-right">{d.records}</td>
+                    <td className="py-1.5 text-right">{d.plays}</td>
                     <td className="py-1.5 text-right">{d.activeUsers}</td>
                   </tr>
                 ))}
