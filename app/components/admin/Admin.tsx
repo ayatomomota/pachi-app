@@ -24,7 +24,7 @@ const Admin = ({ data }: { data: DashboardData }) => {
     {
       label: "本日のアクティブユーザー",
       value: data.today.activeUsers.toLocaleString(),
-      note: `本日の記録 ${data.today.records.toLocaleString()} 件`,
+      note: `本日の遊技 ${data.today.plays.toLocaleString()} 件`,
       icon: <FiActivity className="h-4 w-4" />,
     },
     {

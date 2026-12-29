@@ -10,7 +10,7 @@ const JST_OFFSET_MS = 9 * 3_600_000;
 export type DayStat = {
   key: string; // YYYY-MM-DD（日本時間）
   label: string; // 12/23
-  records: number;
+  plays: number; // その日に作成された遊技の件数（遊技の日付ではなく、作成した日時で数える）
   activeUsers: number;
 };
 
@@ -40,19 +40,18 @@ export const getDashboardData = async (days = 14) => {
     prisma.play.count(),
     prisma.play.count({ where: { createdDate: { gte: weekAgo } } }),
     // 列は UTC の timestamp なので、比較値も UTC に揃える（DB のタイムゾーン設定に依存させない）
-    // diff が null の行は大当たり後の再開なので、記録件数には数えない
+    // 遊技数は、総遊技数の「直近7日」と同じく、作成した日時で数える
     // 遊技の作成または回転数の記録があったユーザーを、その日のアクティブユーザーとする
-    prisma.$queryRaw<{ day: string; records: number; activeUsers: number }[]>`
+    prisma.$queryRaw<{ day: string; plays: number; activeUsers: number }[]>`
       SELECT to_char(e.at + interval '9 hours', 'YYYY-MM-DD') AS day,
-             sum(e.rec)::int AS records,
+             sum(e.play)::int AS plays,
              count(DISTINCT e.uid)::int AS "activeUsers"
       FROM (
-        SELECT r."createdAt" AS at, p."userId" AS uid,
-               (r.diff IS NOT NULL)::int AS rec
+        SELECT r."createdAt" AS at, p."userId" AS uid, 0 AS play
         FROM "Record" r JOIN "Play" p ON p.id = r."playId"
         WHERE r."createdAt" >= ${since}::timestamptz AT TIME ZONE 'UTC'
         UNION ALL
-        SELECT "createdDate", "userId", 0
+        SELECT "createdDate", "userId", 1
         FROM "Play"
         WHERE "createdDate" >= ${since}::timestamptz AT TIME ZONE 'UTC'
       ) e
@@ -78,7 +77,7 @@ export const getDashboardData = async (days = 14) => {
     return {
       key,
       label: `${month}/${day}`,
-      records: byDay.get(key)?.records ?? 0,
+      plays: byDay.get(key)?.plays ?? 0,
       activeUsers: byDay.get(key)?.activeUsers ?? 0,
     };
   });
