@@ -1,8 +1,9 @@
 import { getCurrentUser } from "@/lib/auth";
 import { isDevelopment } from "@/lib/env";
 import Link from "next/link";
-import ThemeToggle from "./ThemeToggle";
 import { FiActivity } from "react-icons/fi";
+
+const version = process.env.NEXT_PUBLIC_APP_VERSION;
 
 const Header = async () => {
   // getClaims は JWT をローカル検証するため、getUser より高速（middleware と同じ方式）
@@ -19,7 +20,7 @@ const Header = async () => {
           {/* Logo/Site Title */}
           <Link
             href={user ? "/play" : "/"}
-            className="group relative flex items-center gap-2.5"
+            className="group relative flex shrink-0 items-center gap-2.5 whitespace-nowrap"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30 transition-transform group-hover:scale-105 sm:h-9 sm:w-9 sm:rounded-xl">
               <FiActivity className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -37,7 +38,15 @@ const Header = async () => {
 
           {/* Navigation */}
           <nav className="flex items-center gap-2">
-            <ThemeToggle />
+            <Link
+              href="/release-notes"
+              aria-label={`リリースノート（v${version}）`}
+              className={`py-2 text-[11px] tabular-nums text-slate-500 underline-offset-2 hover:underline ${
+                user ? "" : "hidden min-[375px]:block" // 狭い画面では、ログインと新規登録を優先する
+              }`}
+            >
+              v{version}
+            </Link>
             {!user && (
               <>
                 <Link href="/auth/login" className="btn btn-ghost btn-sm">
