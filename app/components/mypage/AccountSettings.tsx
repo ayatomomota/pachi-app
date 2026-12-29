@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FiChevronRight, FiLock, FiLogOut } from "react-icons/fi";
+import { FiChevronRight, FiDownload, FiLock, FiLogOut } from "react-icons/fi";
+import { useCsvExport } from "@/app/hooks/useCsvExport";
 
 const rowClass =
   "flex w-full items-center gap-3 px-3 py-3 text-left text-sm font-medium transition-colors sm:px-5 sm:py-4";
 
 export default function AccountSettings() {
   const router = useRouter();
+  const { save, isBusy, message } = useCsvExport();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -34,6 +36,20 @@ export default function AccountSettings() {
           <span className="flex-1">パスワードの変更</span>
           <FiChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
         </Link>
+        <div>
+          <button
+            type="button"
+            onClick={() => void save()}
+            disabled={isBusy}
+            className={`${rowClass} text-slate-900 hover:bg-indigo-50/40 disabled:opacity-60`}
+          >
+            <FiDownload className="h-4 w-4 shrink-0 text-slate-400" />
+            {isBusy ? "準備中..." : "遊技の記録を CSV で保存"}
+          </button>
+          <p role="status" className="px-3 pb-3 text-xs text-slate-500 empty:hidden sm:px-5">
+            {message}
+          </p>
+        </div>
         <button
           type="button"
           onClick={handleLogout}
