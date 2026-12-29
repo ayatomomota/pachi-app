@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* <html class="dark"> のときにダークテーマ（切り替えは ThemeToggle / layout のスクリプト） */
+/* <html class="dark"> のときにダークテーマ（切り替えは layout のスクリプト） */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -98,7 +98,8 @@ html {
 }
 
 body {
-  /* 横向きのとき、カメラの部分を避ける */
+  /* 横向きのときのカメラと、下端のホームバーを避ける */
+  padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   background-color: var(--background);

@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/header/Header";
 import BottomNav from "./components/common/BottomNav";
-import Footer from "./components/common/Footer";
 import { APP_SHORT_NAME, isDevelopment } from "@/lib/env";
 import { THEME_COLORS } from "@/lib/theme";
 
@@ -18,8 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 // 描画前にテーマを適用して、読み込み時の白いちらつきを防ぐ。
-// 画面上部（時計などの部分）の色も合わせる。React が管理すると画面の移動で元に戻るため、ここで作る
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var m=document.createElement("meta");m.name="theme-color";m.content=d?"${THEME_COLORS.dark}":"${THEME_COLORS.light}";document.head.appendChild(m)}catch(e){}})()`;
+// 画面上部（時計などの部分）の色も合わせる。React が管理すると画面の移動で元に戻るため、ここで作る。
+// マイページで切り替えたとき（themechange）と、端末の設定が変わったときにも適用し直す
+const themeScript = `(function(){try{var q=window.matchMedia("(prefers-color-scheme: dark)");var m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);var f=function(){var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&q.matches);document.documentElement.classList.toggle("dark",d);m.content=d?"${THEME_COLORS.dark}":"${THEME_COLORS.light}"};f();q.addEventListener("change",f);window.addEventListener("themechange",f)}catch(e){}})()`;
 
 // iOS の Chrome は自動入力のため、フォームや入力欄に目印の属性を足す。
 // 開発中はこれが表示の食い違いとしてエラーになるので、足されたら取り除く（本番には含めない）
@@ -54,7 +54,6 @@ export default function RootLayout({
       >
         <Header />
         <div className="flex flex-1 flex-col">{children}</div>
-        <Footer />
         <BottomNav />
       </body>
     </html>
