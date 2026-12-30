@@ -4,16 +4,16 @@ import { authorizeApi } from "./auth";
 const TIMEOUT_MS = 10_000;
 
 type Options<T> = {
-  permission: Permission;
+  permission: Permission | Permission[]; // 複数なら、どれか 1 つを持っていればよい
   label: string; // ページの呼び名（例: 機種ページ）
-  nameLabel: string; // 読み取る名前の呼び名（例: 型式名）
+  nameLabel: string; // 読み取る名前の呼び名（例: 機器名）
   example: string; // URL の例
   parseUrl: (input: unknown) => string | null;
   parsePage: (html: string) => T | null;
 };
 
-// DMMぱちタウンのページを 1 ページだけ読み、入力欄に入れる値を返す API（登録はしない。遊技台と店舗で共通）
-export const handleImport = async <T>(
+// DMMぱちタウンのページを 1 ページだけ読み、入力欄に入れる値とページの URL を返す API（登録はしない。遊技台と店舗で共通）
+export const handleImport = async <T extends object>(
   request: Request,
   { permission, label, nameLabel, example, parseUrl, parsePage }: Options<T>
 ) => {
@@ -49,7 +49,7 @@ export const handleImport = async <T>(
         { status: 422 }
       );
     }
-    return Response.json(data);
+    return Response.json({ ...data, pageUrl: url });
   } catch (err) {
     console.error(`${label}の取得に失敗しました:`, err);
     return new Response(

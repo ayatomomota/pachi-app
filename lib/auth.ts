@@ -65,7 +65,7 @@ export const requirePermission = async (
 
 // API ルート用：認証・認可に失敗したら Response を返す
 export const authorizeApi = async (
-  options: { permission?: Permission } = {}
+  options: { permission?: Permission | Permission[] } = {}
 ): Promise<
   { user: CurrentUser; error?: never } | { user?: never; error: Response }
 > => {
@@ -73,11 +73,13 @@ export const authorizeApi = async (
   if (!user) {
     return { error: Response.json({ error: "ログインが必要です。" }, { status: 401 }) };
   }
-  if (
-    options.permission &&
-    !(await getPermissions(user)).includes(options.permission)
-  ) {
-    return { error: Response.json({ error: "権限がありません。" }, { status: 403 }) };
+  // 複数渡したときは、どれか 1 つを持っていればよい
+  if (options.permission) {
+    const anyOf = [options.permission].flat();
+    const permissions = await getPermissions(user);
+    if (!anyOf.some((key) => permissions.includes(key))) {
+      return { error: Response.json({ error: "権限がありません。" }, { status: 403 }) };
+    }
   }
   return { user };
 };
