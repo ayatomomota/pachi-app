@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signUp } from "./actions";
 import AuthCard from "@/app/components/auth/AuthCard";
+import EmailOption from "@/app/components/auth/EmailOption";
 import GoogleLoginButton from "@/app/components/auth/GoogleLoginButton";
 import { FiAlertCircle } from "react-icons/fi";
 
@@ -44,7 +45,7 @@ export default function SignUpPage() {
   return (
     <AuthCard
       title="アカウント作成"
-      description="ようこそ！情報を入力してください。"
+      description="Google アカウントがあれば、すぐに始められます。"
       footer={
         <>
           すでにアカウントをお持ちですか？{" "}
@@ -57,62 +58,64 @@ export default function SignUpPage() {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {error && (
-          <p className="alert-error">
-            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            {error}
-          </p>
-        )}
-
-        <div>
-          <label htmlFor="email" className="label">
-            メールアドレス
-          </label>
-          <input
-            id="email"
-            type="email"
-            name="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="input py-3"
-            placeholder="example@mail.com"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="label">
-            パスワード
-          </label>
-          <input
-            id="password"
-            type="password"
-            name="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="input py-3"
-            placeholder="6文字以上"
-          />
-          <p className="mt-1.5 text-xs text-slate-400">
-            6文字以上で設定してください。
-          </p>
-        </div>
-
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="btn btn-primary w-full py-3"
-        >
-          {isLoading && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-          )}
-          {isLoading ? "登録中..." : "新規登録"}
-        </button>
-      </form>
-
       <GoogleLoginButton />
+
+      <EmailOption label="Google アカウントを使えない方はこちら">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {error && (
+            <p role="alert" className="alert-error">
+              <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              {error}
+            </p>
+          )}
+
+          <div>
+            <label htmlFor="email" className="label">
+              メールアドレス
+            </label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="input py-3"
+              placeholder="example@mail.com"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="label">
+              パスワード
+            </label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="input py-3"
+              placeholder="6文字以上"
+            />
+            <p className="mt-1.5 text-xs text-slate-400">
+              6文字以上で設定してください。
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="btn btn-secondary w-full py-3"
+          >
+            {isLoading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            )}
+            {isLoading ? "登録中..." : "メールアドレスで登録"}
+          </button>
+        </form>
+      </EmailOption>
     </AuthCard>
   );
 }

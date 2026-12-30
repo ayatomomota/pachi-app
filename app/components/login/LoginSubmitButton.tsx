@@ -16,7 +16,7 @@ export default function LoginSubmitButton({
     <SubmitButton
       text={text}
       loadingText={loadingText}
-      className={`btn-primary w-full py-3 ${className}`}
+      className={`btn-secondary w-full py-3 ${className}`}
     />
   );
 }

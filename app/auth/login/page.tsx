@@ -20,6 +20,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <LoginForm
       initialError={initialError}
       showConfirmNotice={message === "confirm-email"}
+      emailOpen={message === "confirm-email" || linkError === "otp_expired"}
     />
   );
 }
