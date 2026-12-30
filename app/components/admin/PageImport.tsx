@@ -10,6 +10,7 @@ type Props<T> = {
   placeholder: string;
   help: string;
   siteUrl: string; // ページを探すためのリンク先
+  savedUrl?: string; // 保存済みの URL。渡すと最初から入れておき、取得したあとも残す
   // 読み取った値を入力欄に入れ、結果の案内を返す
   onImported: (data: T) => string;
 };
@@ -22,9 +23,10 @@ export default function PageImport<T>({
   placeholder,
   help,
   siteUrl,
+  savedUrl,
   onImported,
 }: Props<T>) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(savedUrl ?? "");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export default function PageImport<T>({
         return;
       }
       setMessage(onImported(await res.json()));
-      setUrl("");
+      if (savedUrl === undefined) setUrl("");
     } catch {
       setError("取得に失敗しました。もう一度お試しください。");
     } finally {

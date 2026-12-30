@@ -1,16 +1,27 @@
 import { YEN_PER_RECORD } from "./balance";
+import { parseMachinePageUrl } from "./machineImport";
 import { normalizeName } from "./normalizeName";
 import { yenPerBallRecord } from "./savedBalls";
 
 export const MACHINE_NAME_MAX = 100;
+export const KEYWORDS_MAX = 200;
 export const BORDER_MAX = 100;
 
-type MachineInput = { name: string; border: number | null };
+type MachineInput = {
+  name: string;
+  modelName: string | null;
+  keywords: string | null;
+  pageUrl: string | null;
+  border: number | null;
+};
 
 // 遊技台の入力内容を検証する（画面と API で共通）
 // ボーダーは 1,000 円あたりの回転数。空欄なら未設定（null）、小数第2位まで
 export const parseMachineInput = (input: {
   name?: unknown;
+  modelName?: unknown;
+  keywords?: unknown;
+  pageUrl?: unknown;
   border?: unknown;
 }): { data: MachineInput; error?: never } | { data?: never; error: string } => {
   const name = normalizeName(input.name);
@@ -19,10 +30,25 @@ export const parseMachineInput = (input: {
     return { error: `機器名は${MACHINE_NAME_MAX}文字以内で入力してください。` };
   }
 
+  const modelName = normalizeName(input.modelName) || null;
+  if (modelName && modelName.length > MACHINE_NAME_MAX) {
+    return { error: `型式名は${MACHINE_NAME_MAX}文字以内で入力してください。` };
+  }
+
+  const keywords = normalizeName(input.keywords) || null;
+  if (keywords && keywords.length > KEYWORDS_MAX) {
+    return { error: `読み仮名・略称は${KEYWORDS_MAX}文字以内で入力してください。` };
+  }
+
+  const pageUrl = input.pageUrl ? parseMachinePageUrl(input.pageUrl) : null;
+  if (input.pageUrl && !pageUrl) {
+    return { error: "機種ページのURLが正しくありません。" };
+  }
+
   const raw =
     typeof input.border === "string" ? input.border.trim() : input.border;
   if (raw === undefined || raw === null || raw === "") {
-    return { data: { name, border: null } };
+    return { data: { name, modelName, keywords, pageUrl, border: null } };
   }
   const border =
     typeof raw === "string" || typeof raw === "number"
@@ -33,7 +59,28 @@ export const parseMachineInput = (input: {
       error: `ボーダーは0より大きく${BORDER_MAX}以下の数値で入力してください。`,
     };
   }
-  return { data: { name, border } };
+  return { data: { name, modelName, keywords, pageUrl, border } };
+};
+
+type MachineKey = {
+  name: string;
+  modelName: string | null;
+  pageUrl: string | null;
+};
+
+// 取得した機種が、すでに登録されているか。
+// 以前は型式名を機器名として登録していたため、機器名が型式名と同じものも同じ機種とみなす
+export const isSameMachine = (
+  machine: MachineKey,
+  { name, modelName, pageUrl }: MachineKey
+) => {
+  const registered = normalizeName(machine.name);
+  return (
+    registered === name ||
+    (pageUrl !== null && machine.pageUrl === pageUrl) ||
+    (modelName !== null &&
+      (registered === modelName || machine.modelName === modelName))
+  );
 };
 
 export type BorderResult = {

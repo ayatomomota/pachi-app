@@ -22,6 +22,9 @@ model Record {
 model Machine {
   id         String   @id @default(uuid())
   name       String   @unique
+  modelName  String?  // 型式名（未入力なら null）
+  keywords   String?  // 検索用の読み仮名と略称（未入力なら null）
+  pageUrl    String?  // DMMぱちタウンの機種ページ（URLから取得していなければ null）
   border     Float?   // ボーダー（1,000円あたりの回転数。未設定なら null）
   plays      Play[]
 }

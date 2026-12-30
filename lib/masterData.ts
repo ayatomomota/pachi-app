@@ -59,11 +59,20 @@ const remove = (kind: Kind, id: string, mergeInto: string | null) =>
           where: { machineId: id },
           data: { machineId: mergeInto },
         });
-        // まとめる先にボーダーがなければ引き継ぐ
-        const { border } = await tx.machine.findUniqueOrThrow({ where: { id } });
-        await tx.machine.updateMany({
-          where: { id: mergeInto, border: null },
-          data: { border },
+        // まとめる先で未入力の項目は引き継ぐ
+        const [from, into] = await Promise.all(
+          [id, mergeInto].map((key) =>
+            tx.machine.findUniqueOrThrow({ where: { id: key } })
+          )
+        );
+        await tx.machine.update({
+          where: { id: mergeInto },
+          data: {
+            border: into.border ?? from.border,
+            modelName: into.modelName ?? from.modelName,
+            keywords: into.keywords ?? from.keywords,
+            pageUrl: into.pageUrl ?? from.pageUrl,
+          },
         });
       } else if (await tx.play.count({ where: { machineId: id } })) {
         return "inUse";

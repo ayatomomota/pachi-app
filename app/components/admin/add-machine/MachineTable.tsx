@@ -3,10 +3,11 @@ import { useState } from "react";
 import { Machine } from "@/types";
 import MachineDialog from "./MachineDialog";
 import RemoveDialog from "../RemoveDialog";
-import { FiCpu, FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiCpu, FiEdit2, FiExternalLink, FiTrash2 } from "react-icons/fi";
 
 type PropsType = {
-  machines: Machine[];
+  machines: Machine[]; // すべての遊技台（まとめる先の候補にも使う）
+  shown: Machine[]; // 検索に当てはまるもの
   usageOf: (id: string) => number;
   canEdit: boolean;
   canDelete: boolean;
@@ -17,6 +18,7 @@ type PropsType = {
 
 const MachineTable = ({
   machines,
+  shown,
   usageOf,
   canEdit,
   canDelete,
@@ -63,7 +65,18 @@ const MachineTable = ({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {machines.map((machine) => (
+          {shown.length === 0 && (
+            <tr>
+              <td
+                colSpan={3}
+                role="status"
+                className="px-3 py-10 text-center text-slate-500"
+              >
+                一致する遊技台がありません。
+              </td>
+            </tr>
+          )}
+          {shown.map((machine) => (
             <tr
               key={machine.id}
               className="group transition-colors hover:bg-indigo-50/40"
@@ -75,12 +88,29 @@ const MachineTable = ({
                   </span>
                   <span className="wrap-anywhere font-medium text-slate-900">
                     {machine.name}
+                    {machine.modelName && (
+                      <span className="block text-xs font-normal text-slate-500">
+                        型式名 {machine.modelName}
+                      </span>
+                    )}
                     {canDelete && (
                       <span className="block text-xs font-normal text-slate-500">
                         {usageOf(machine.id) > 0
                           ? `記録 ${usageOf(machine.id).toLocaleString()} 件`
                           : "未使用"}
                       </span>
+                    )}
+                    {machine.pageUrl && (
+                      <a
+                        href={machine.pageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${machine.name}の機種ページ`}
+                        className="inline-flex items-center gap-1 py-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      >
+                        機種ページ
+                        <FiExternalLink className="h-3 w-3" />
+                      </a>
                     )}
                   </span>
                 </div>

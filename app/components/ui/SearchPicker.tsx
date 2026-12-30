@@ -1,9 +1,14 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { FiCheck, FiPlus, FiSearch, FiX } from "react-icons/fi";
-import { searchByName } from "@/lib/search";
+import { searchItems } from "@/lib/search";
 
-type Item = { id: string; name: string };
+type Item = {
+  id: string;
+  name: string;
+  modelName?: string | null;
+  keywords?: string | null;
+};
 
 type Props<T extends Item> = {
   label: string; // 選ぶものの呼び名（例: 遊技台）
@@ -15,7 +20,7 @@ type Props<T extends Item> = {
   onAdd?: () => void; // 一覧にないものを追加する画面を開く。渡さなければ追加できない
 };
 
-// 登録済みの一覧から、名前で検索して選ぶ入力欄
+// 登録済みの一覧から、名前（遊技台は、型式名、読み仮名、略称も）で検索して選ぶ入力欄
 export default function SearchPicker<T extends Item>({
   label,
   placeholder,
@@ -33,7 +38,7 @@ export default function SearchPicker<T extends Item>({
   const [activeIndex, setActiveIndex] = useState(-1); // キーボードで選択中の候補
 
   const selected = items.find((m) => m.id === selectedId);
-  const results = isOpen ? searchByName(items, query) : [];
+  const results = isOpen ? searchItems(items, query) : [];
   const optionId = (index: number) => `${listId}-${index}`;
 
   // キーボードで選択中の候補が見えるようにスクロールする
