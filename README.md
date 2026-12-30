@@ -359,7 +359,7 @@ app/
 ├── mypage/         マイページ
 ├── noriuchi/       ノリ打ち
 ├── play/           遊技履歴と記録画面
-└── release-notes/  リリースノート（CHANGELOG.md を表示。バージョンで絞り込める）
+└── release-notes/  リリースノート（CHANGELOG.md を表示。バージョンで絞り込める。管理者向けの項目は管理者だけに表示）
 lib/                認証、DB 接続、入力の検証などの共通処理
 prisma/             スキーマとマイグレーション
 types/              型定義
@@ -372,7 +372,7 @@ vercel.json         Vercel の実行リージョン
 `main` にマージすると、Vercel が本番環境へ自動でデプロイします。Vercel にも、[環境変数](#3-環境変数)の 3 つを設定してください。
 
 1. `dev` ブランチで開発し、変更をコミットします。
-2. `CHANGELOG.md` に内容を追記し、`npm version <バージョン> --no-git-tag-version` でバージョンを更新します。
+2. `CHANGELOG.md` に内容を追記し（管理ページやユーザー管理など、管理者向けの項目には先頭に `【管理者】` を付ける）、`npm version <バージョン> --no-git-tag-version` でバージョンを更新します。
 3. `dev` から `main` への PR を作成し、Vercel のチェックが成功したら `v<バージョン>` のタグを付けます。
 4. マイグレーションがある場合は、**マージする前に**本番のデータベースへ `npx prisma migrate deploy` で適用します。列の追加のように、公開中のバージョンもそのまま動く変更にしてください。
 5. PR をマージします。

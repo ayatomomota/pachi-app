@@ -1,5 +1,5 @@
-import { FiExternalLink, FiTag } from "react-icons/fi";
-import { ChangelogRelease } from "@/app/release-notes/changelog";
+import { FiExternalLink, FiShield, FiTag } from "react-icons/fi";
+import type { ChangelogNotes, ChangelogRelease } from "@/app/release-notes/changelog";
 import InlineMarkdown from "./InlineMarkdown";
 
 // セクション名ごとの目印の色（-500 はライト・ダークの両方で使える）
@@ -13,6 +13,50 @@ const SECTION_DOT: Record<string, string> = {
   既知の問題: "bg-rose-500",
   内部: "bg-slate-400",
 };
+
+// 概要と、セクションごとの項目
+const Notes = ({ notes }: { notes: ChangelogNotes }) => (
+  <>
+    {notes.summary.length > 0 && (
+      <p className="text-sm leading-relaxed text-slate-600">
+        {notes.summary.map((s, i) => (
+          <InlineMarkdown key={i} text={s} />
+        ))}
+      </p>
+    )}
+
+    {notes.sections.map((section) => (
+      <section key={section.title}>
+        <h3 className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <span
+            className={`h-2 w-2 rounded-full ${SECTION_DOT[section.title] ?? "bg-slate-400"}`}
+            aria-hidden
+          />
+          {section.title}
+        </h3>
+        <ul className="space-y-2 pl-4">
+          {section.items.map((item, i) => (
+            <li
+              key={i}
+              className="relative text-sm leading-relaxed text-slate-600 before:absolute before:-left-3 before:top-[0.6em] before:h-1 before:w-1 before:rounded-full before:bg-slate-300"
+            >
+              <InlineMarkdown text={item.text} />
+              {item.children.length > 0 && (
+                <ul className="mt-1.5 space-y-1 border-l border-slate-200 pl-3">
+                  {item.children.map((child, j) => (
+                    <li key={j} className="text-slate-500">
+                      <InlineMarkdown text={child} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </>
+);
 
 type Props = {
   release: ChangelogRelease;
@@ -58,44 +102,18 @@ export default function ReleaseCard({ release, isLatest, isCurrent }: Props) {
       </header>
 
       <div className="space-y-6 px-5 py-5 sm:px-6">
-        {release.summary.length > 0 && (
-          <p className="text-sm leading-relaxed text-slate-600">
-            {release.summary.map((s, i) => (
-              <InlineMarkdown key={i} text={s} />
-            ))}
-          </p>
+        {release.summary.length + release.sections.length > 0 && (
+          <Notes notes={release} />
         )}
-
-        {release.sections.map((section) => (
-          <section key={section.title}>
-            <h3 className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <span
-                className={`h-2 w-2 rounded-full ${SECTION_DOT[section.title] ?? "bg-slate-400"}`}
-                aria-hidden
-              />
-              {section.title}
-            </h3>
-            <ul className="space-y-2 pl-4">
-              {section.items.map((item, i) => (
-                <li
-                  key={i}
-                  className="relative text-sm leading-relaxed text-slate-600 before:absolute before:-left-3 before:top-[0.6em] before:h-1 before:w-1 before:rounded-full before:bg-slate-300"
-                >
-                  <InlineMarkdown text={item.text} />
-                  {item.children.length > 0 && (
-                    <ul className="mt-1.5 space-y-1 border-l border-slate-200 pl-3">
-                      {item.children.map((child, j) => (
-                        <li key={j} className="text-slate-500">
-                          <InlineMarkdown text={child} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {release.admin && (
+          <div className="space-y-6 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
+            <p className="badge bg-indigo-50 text-indigo-700">
+              <FiShield className="h-3 w-3" />
+              管理者向け
+            </p>
+            <Notes notes={release.admin} />
+          </div>
+        )}
       </div>
     </article>
   );

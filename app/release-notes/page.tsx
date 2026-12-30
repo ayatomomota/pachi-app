@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FiFileText } from "react-icons/fi";
 import ReleaseCard from "../components/release-notes/ReleaseCard";
 import ReleaseFilter from "../components/release-notes/ReleaseFilter";
+import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { getChangelog } from "./changelog";
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 const currentVersion = process.env.NEXT_PUBLIC_APP_VERSION;
 
 export default async function ReleaseNotesPage() {
-  const releases = await getChangelog();
+  const admin = await isAdmin(await getCurrentUser());
+  const releases = await getChangelog({ includeAdmin: admin });
 
   return (
     <div className="page max-w-3xl space-y-3 sm:space-y-6">
@@ -28,6 +30,7 @@ export default async function ReleaseNotesPage() {
             v{currentVersion}
           </span>{" "}
           です。
+          {admin && "「管理者向け」の内容は、管理者だけに表示されます。"}
         </p>
       </div>
 
