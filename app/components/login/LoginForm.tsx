@@ -6,17 +6,19 @@ import { useRouter } from "next/navigation";
 import { login } from "./actions";
 import LoginInputBox from "./LoginInputBox";
 import AuthCard from "../auth/AuthCard";
+import EmailOption from "../auth/EmailOption";
 import GoogleLoginButton from "../auth/GoogleLoginButton";
 import { FiAlertCircle, FiMail } from "react-icons/fi";
 
 type Props = {
   initialError: string | null;
   showConfirmNotice: boolean; // 新規登録の直後に、確認メールの案内を表示する
+  emailOpen: boolean; // メールアドレスの入力欄を最初から開く
 };
 
-const LoginForm = ({ initialError, showConfirmNotice }: Props) => {
+const LoginForm = ({ initialError, showConfirmNotice, emailOpen }: Props) => {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(initialError);
+  const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState(""); // Add state for email
 
   const formAction = async (formData: FormData) => {
@@ -37,7 +39,7 @@ const LoginForm = ({ initialError, showConfirmNotice }: Props) => {
   return (
     <AuthCard
       title="おかえりなさい"
-      description="アカウントにログインして記録を続けましょう。"
+      description="Google アカウントでログインして記録を続けましょう。"
       footer={
         <>
           アカウントをお持ちでないですか？{" "}
@@ -65,34 +67,40 @@ const LoginForm = ({ initialError, showConfirmNotice }: Props) => {
         </div>
       )}
 
-      {/* エラーメッセージ */}
-      {error && (
-        <p className="alert-error">
+      {initialError && (
+        <p role="alert" className="alert-error">
           <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          {error}
+          {initialError}
         </p>
       )}
 
-      {/* ログインフォーム */}
-      <form action={formAction} className="space-y-5">
-        <LoginInputBox
-          label="メールアドレス"
-          type="email"
-          name="email"
-          placeholder="example@mail.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <LoginInputBox
-          label="パスワード"
-          type="password"
-          name="password"
-          placeholder="••••••"
-        />
-        <LoginSubmitButton text="ログイン" loadingText="ログイン中..." />
-      </form>
-
       <GoogleLoginButton />
+
+      <EmailOption label="メールアドレスで登録した方はこちら" defaultOpen={emailOpen}>
+        <form action={formAction} className="space-y-5">
+          {error && (
+            <p role="alert" className="alert-error">
+              <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              {error}
+            </p>
+          )}
+          <LoginInputBox
+            label="メールアドレス"
+            type="email"
+            name="email"
+            placeholder="example@mail.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <LoginInputBox
+            label="パスワード"
+            type="password"
+            name="password"
+            placeholder="••••••"
+          />
+          <LoginSubmitButton text="ログイン" loadingText="ログイン中..." />
+        </form>
+      </EmailOption>
     </AuthCard>
   );
 };
