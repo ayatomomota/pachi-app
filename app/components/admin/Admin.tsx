@@ -12,6 +12,7 @@ import AdminSummary from "./AdminSummary";
 import ActivityChart from "./ActivityChart";
 import PopularMachines from "./PopularMachines";
 import RecentUsers from "./RecentUsers";
+import UserPlayCounts from "./UserPlayCounts";
 
 const Admin = ({ data }: { data: DashboardData }) => {
   const stats = [
@@ -52,6 +53,9 @@ const Admin = ({ data }: { data: DashboardData }) => {
       <div className="mb-6 grid grid-cols-1 gap-3 sm:mb-10 sm:gap-6 lg:grid-cols-2">
         <div className="lg:col-span-2">
           <ActivityChart days={data.daily} />
+        </div>
+        <div className="lg:col-span-2">
+          <UserPlayCounts users={data.userPlays} />
         </div>
         <PopularMachines machines={data.machines} />
         <RecentUsers users={data.recentUsers} />

@@ -33,6 +33,8 @@ export const getDashboardData = async (days = 14) => {
     activity,
     machines,
     recentUsers,
+    users,
+    recentPlays,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { createdDate: { gte: weekAgo } } }),
@@ -67,7 +69,18 @@ export const getDashboardData = async (days = 14) => {
       orderBy: { createdDate: "desc" },
       take: 5,
     }),
+    prisma.user.findMany({
+      select: { id: true, name: true, email: true, _count: { select: { plays: true } } },
+      orderBy: [{ plays: { _count: "desc" } }, { createdDate: "asc" }],
+    }),
+    prisma.play.groupBy({
+      by: ["userId"],
+      where: { createdDate: { gte: weekAgo } },
+      _count: true,
+    }),
   ]);
+
+  const recentCountOf = new Map(recentPlays.map((r) => [r.userId, r._count]));
 
   // 利用のない日も 0 として含める
   const byDay = new Map(activity.map((a) => [a.day, a]));
@@ -94,6 +107,13 @@ export const getDashboardData = async (days = 14) => {
       id: m.id,
       name: m.name,
       playCount: m._count.plays,
+    })),
+    userPlays: users.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      playCount: u._count.plays,
+      recentCount: recentCountOf.get(u.id) ?? 0,
     })),
     recentUsers: recentUsers.map((u) => ({
       id: u.id,
