@@ -22,8 +22,10 @@ const NOT_SET = "none"; // 遊技台や店舗が未設定の記録
 
 type Option = { value: string; label: string };
 
+type Dated = Pick<PlaySummary, "playDate" | "createdDate">;
+
 // 遊技日（YYYY-MM-DD）。未設定なら作成日（日本時間）を使う
-const dateKey = (play: PlaySummary) =>
+export const dateKey = (play: Dated) =>
   play.playDate
     ? new Date(play.playDate).toISOString().slice(0, 10)
     : jstDateKey(new Date(play.createdDate).getTime());
@@ -31,7 +33,7 @@ const dateKey = (play: PlaySummary) =>
 const monthKey = (play: PlaySummary) => dateKey(play).slice(0, 7);
 
 // 遊技日の新しい順。同じ日なら後から作成した記録を上にする
-export const sortPlays = <T extends PlaySummary>(plays: T[]): T[] =>
+export const sortPlays = <T extends Dated>(plays: T[]): T[] =>
   [...plays].sort(
     (a, b) =>
       dateKey(b).localeCompare(dateKey(a)) ||

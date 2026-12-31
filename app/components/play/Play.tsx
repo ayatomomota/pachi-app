@@ -64,6 +64,7 @@ const Play = ({
         stores={stores}
         savedBalls={savedBalls}
         permissions={permissions}
+        pastPlays={plays}
         notice={
           failed && (
             // 入力中にスクロールしていても見えるよう、ヘッダーの下に固定する
