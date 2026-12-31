@@ -4,22 +4,16 @@ import {
   buildHighlights,
   formatDate,
   PlayStat,
-  weightedAverage,
 } from "@/app/mypage/stats";
 import { balanceOf, formatSigned } from "@/lib/balance";
 
-// 最高・最低の収支と、最高の平均回転数（押すと記録を開く）
+// 最高・最低の収支（押すと記録を開く）
 export default function Highlights({ plays }: { plays: PlayStat[] }) {
-  const { bestBalance, worstBalance, bestAverage } = buildHighlights(plays);
+  const { bestBalance, worstBalance } = buildHighlights(plays);
   const yen = (p: PlayStat) => `${formatSigned(balanceOf(p)!)}円`;
   const rows = [
     { label: "最高収支", play: bestBalance, value: yen },
     { label: "最低収支", play: worstBalance, value: yen },
-    {
-      label: "最高平均",
-      play: bestAverage,
-      value: (p: PlayStat) => `${weightedAverage([p])}回`,
-    },
   ];
   if (rows.every((r) => !r.play)) return null;
 

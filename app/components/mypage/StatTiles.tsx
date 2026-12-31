@@ -22,12 +22,6 @@ export default function StatTiles({ summary: s }: { summary: Summary }) {
       note: `記録 ${s.recordCount.toLocaleString("ja-JP")}件`,
     },
     {
-      label: "平均回転数",
-      value: s.average,
-      unit: "回",
-      note: "1,000円あたり",
-    },
-    {
       label: "ボーダー以上",
       value: s.border.rate,
       unit: "%",
@@ -42,9 +36,10 @@ export default function StatTiles({ summary: s }: { summary: Summary }) {
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:gap-4">
+    // 5 つを隙間なく並べる（3 つと 2 つ。狭い画面では 2 つずつ）
+    <dl className="grid grid-cols-6 gap-2 sm:gap-4">
       {tiles.map(({ label, value, unit, note }) => (
-        <div key={label} className="card px-3 py-2 sm:p-5">
+        <div key={label} className="card col-span-3 px-3 py-2 last:col-span-6 min-[360px]:col-span-2 min-[360px]:nth-[n+4]:col-span-3 sm:p-5">
           <dt className="text-xs font-medium text-slate-500">{label}</dt>
           <dd className="whitespace-nowrap text-lg font-semibold leading-7 tracking-tight text-slate-900 sm:mt-1 sm:text-2xl">
             {value ?? "—"}

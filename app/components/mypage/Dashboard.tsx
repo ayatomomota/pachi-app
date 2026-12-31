@@ -141,25 +141,6 @@ export default function Dashboard({
                 tableHeaders={["月", "収支", "件数"]}
               />
             )}
-            {months.some((m) => m.average !== null) && (
-              <ColumnChart
-                title="月別の平均回転数"
-                description={`${monthsText}・1,000円あたり`}
-                columns={months.map((m) => ({
-                  ...m,
-                  value: m.average,
-                  note: `${m.playCount}回遊技`,
-                }))}
-                format={(v) => `${v}回`}
-                axisLabel={String}
-                reference={
-                  summary.average === null
-                    ? undefined
-                    : { label: "期間の平均", value: summary.average }
-                }
-                tableHeaders={["月", "平均", "遊技回数"]}
-              />
-            )}
             {balance !== null && (
               <ColumnChart
                 title="曜日別の収支"
