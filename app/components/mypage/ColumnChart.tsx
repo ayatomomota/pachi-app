@@ -14,7 +14,6 @@ type Props = {
   columns: Column[];
   format: (value: number) => string;
   axisLabel: (value: number) => string;
-  reference?: { label: string; value: number }; // 平均などの参照線
   tableHeaders: [string, string, string]; // 名前、値、補足
 };
 
@@ -28,11 +27,10 @@ export default function ColumnChart({
   columns,
   format,
   axisLabel,
-  reference,
   tableHeaders,
 }: Props) {
   const values = columns.flatMap((c) => c.value ?? []);
-  const ticks = niceTicks(reference ? [...values, reference.value] : values);
+  const ticks = niceTicks(values);
   const low = ticks[0];
   const high = ticks[ticks.length - 1];
   const y = (v: number) => ((v - low) / (high - low)) * PLOT_HEIGHT;
@@ -50,18 +48,6 @@ export default function ColumnChart({
     <section className="card card-pad">
       <h2 className="card-title">{title}</h2>
       <p className="mt-0.5 text-xs text-slate-500">{description}</p>
-      {reference && (
-        <p className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-          <span
-            className="w-5 border-t-[1.5px] border-dashed border-slate-400"
-            aria-hidden
-          />
-          {reference.label}{" "}
-          <span className="font-semibold tabular-nums text-slate-700">
-            {format(reference.value)}
-          </span>
-        </p>
-      )}
 
       <div className="mt-6 flex gap-2">
         <div
@@ -89,13 +75,6 @@ export default function ColumnChart({
               aria-hidden
             />
           ))}
-          {reference && (
-            <div
-              className="absolute inset-x-0 z-10 border-t-[1.5px] border-dashed border-slate-400"
-              style={{ bottom: y(reference.value) }}
-              aria-hidden
-            />
-          )}
           <div className="absolute inset-0 flex">
             {columns.map(({ key, fullLabel, value, note }, i) => {
               const isLoss = value !== null && value < 0;

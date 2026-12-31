@@ -16,11 +16,10 @@ const LIMIT = 5;
 
 const SORTS: { value: GroupSort; label: string }[] = [
   { value: "balance", label: "収支順" },
-  { value: "average", label: "平均順" },
   { value: "playCount", label: "回数順" },
 ];
 
-// 遊技台別、店舗別の成績（遊技回数、平均回転数、収支）
+// 遊技台別、店舗別の成績（遊技回数、ボーダーとの差、収支）
 export default function GroupStats({
   title,
   groups,
@@ -69,11 +68,10 @@ export default function GroupStats({
                     {g.name ?? notSetLabel}
                   </p>
                   <p className="flex items-center gap-1.5 text-xs tabular-nums text-slate-500">
-                    {g.playCount}回遊技・平均 {g.average ?? "—"} 回
+                    {g.playCount}回遊技
                     {border && (
                       <span className={`badge px-1.5 ${BORDER_LEVELS[border.level].badge}`}>
-                        <span className="sr-only">ボーダーとの差</span>
-                        {border.diff}
+                        ボーダー差 {border.diff}
                       </span>
                     )}
                   </p>

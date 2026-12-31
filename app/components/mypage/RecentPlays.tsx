@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FiArrowRight, FiChevronRight } from "react-icons/fi";
-import { formatDate, PlayStat, weightedAverage } from "@/app/mypage/stats";
+import { formatDate, PlayStat } from "@/app/mypage/stats";
 import BalanceBadge from "../play/BalanceBadge";
 
 export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
@@ -27,8 +27,7 @@ export default function RecentPlays({ plays }: { plays: PlayStat[] }) {
                   {p.machine?.name ?? "遊技台 未設定"}
                 </span>
                 <span className="block text-xs tabular-nums text-slate-500">
-                  {p.hasPlayDate ? formatDate(p.dateKey) : "日付未設定"}・平均{" "}
-                  {weightedAverage([p]) ?? "—"} 回
+                  {p.hasPlayDate ? formatDate(p.dateKey) : "日付未設定"}
                 </span>
               </span>
               <BalanceBadge money={p} />

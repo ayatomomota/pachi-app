@@ -5,12 +5,11 @@ import { getSavedBalls } from "@/lib/savedBallsData";
 import { attachPlace, getMachines, getStores } from "../play/queries";
 import type { PlayStat } from "./stats";
 
-// マイページ用のデータ取得（サーバー専用）
-export const getMyPageData = async (userId: string) => {
+// 集計に使う遊技とノリ打ちの精算（サーバー専用）
+export const getPlayStats = async (userId: string) => {
   // 回転数は DB で合計し、記録を 1 件ずつ読み込まない。
   // 大当たり後の再開は diff が null なので、件数にも合計にも入らない
-  const [user, plays, totals, machines, stores, adjustments, savedBalls] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId } }),
+  const [plays, totals, machines, stores, adjustments] = await Promise.all([
     prisma.play.findMany({
       where: { userId },
       orderBy: { createdDate: "desc" },
@@ -24,13 +23,7 @@ export const getMyPageData = async (userId: string) => {
     getMachines(),
     getStores(),
     getAdjustments(userId),
-    getSavedBalls(userId),
   ]);
-  const now = Date.now();
-  // 登録日からの利用日数（登録日を1日目とする）
-  const memberDays = user
-    ? Math.max(1, Math.floor((now - user.createdDate.getTime()) / 86_400_000) + 1)
-    : null;
 
   const totalsOf = new Map<string, typeof totals>();
   for (const t of totals) {
@@ -56,13 +49,22 @@ export const getMyPageData = async (userId: string) => {
       diffSum: rows.reduce((sum, t) => sum + (t._sum.diff ?? 0), 0),
     };
   });
-  return {
-    user,
-    memberDays,
-    plays: stats,
-    adjustments,
-    stores,
-    savedBalls,
-    today: jstDateKey(now),
-  };
+  return { plays: stats, adjustments, stores, today: jstDateKey(Date.now()) };
+};
+
+// マイページ用のデータ取得（サーバー専用）
+export const getMyPageData = async (userId: string) => {
+  const [user, stats, savedBalls] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId } }),
+    getPlayStats(userId),
+    getSavedBalls(userId),
+  ]);
+  // 登録日からの利用日数（登録日を1日目とする）
+  const memberDays = user
+    ? Math.max(
+        1,
+        Math.floor((Date.now() - user.createdDate.getTime()) / 86_400_000) + 1
+      )
+    : null;
+  return { user, memberDays, savedBalls, ...stats };
 };
