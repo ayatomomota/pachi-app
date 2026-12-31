@@ -4,9 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { FiBarChart2 } from "react-icons/fi";
 import {
   buildExpected,
-  buildMachineStats,
   buildMonthly,
-  buildStoreStats,
   buildSummary,
   buildTrend,
   buildWeekdays,
@@ -25,8 +23,9 @@ import BalanceOverview from "./BalanceOverview";
 import { yenAxisLabel } from "./chartScale";
 import ColumnChart from "./ColumnChart";
 import ExpectedValue from "./ExpectedValue";
-import GroupStats from "./GroupStats";
 import Highlights from "./Highlights";
+import MonthlyBalance from "./MonthlyBalance";
+import PlaceStats from "./PlaceStats";
 import RecentPlays from "./RecentPlays";
 import StatTiles from "./StatTiles";
 
@@ -127,20 +126,7 @@ export default function Dashboard({
 
           {/* グラフが奇数個なら、最後の 1 つを横いっぱいに広げる */}
           <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
-            {months.some((m) => m.balance !== null) && (
-              <ColumnChart
-                title="月別の収支"
-                description={`${monthsText}・単位は円`}
-                columns={months.map((m) => ({
-                  ...m,
-                  value: m.balance,
-                  note: `${m.balanceCount}件`,
-                }))}
-                format={formatYen}
-                axisLabel={yenAxisLabel}
-                tableHeaders={["月", "収支", "件数"]}
-              />
-            )}
+            <MonthlyBalance months={months} description={monthsText} />
             {balance !== null && (
               <ColumnChart
                 title="曜日別の収支"
@@ -162,20 +148,7 @@ export default function Dashboard({
             )}
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-3 sm:gap-6 lg:grid-cols-2">
-            <GroupStats
-              title="遊技台別の成績"
-              groups={buildMachineStats(plays)}
-              notSetLabel="遊技台 未設定"
-              emptyText=""
-            />
-            <GroupStats
-              title="店舗別の成績"
-              groups={buildStoreStats(plays)}
-              notSetLabel="店舗 未設定"
-              emptyText="記録画面で店舗を選ぶと、ここに集計が表示されます。"
-            />
-          </div>
+          <PlaceStats plays={plays} />
 
           <RecentPlays plays={latestPlays(plays, 5)} />
         </>

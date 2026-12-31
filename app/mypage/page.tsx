@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { getMyPageData } from "./data";
+import { buildYearRange } from "./stats";
 import Dashboard from "../components/mypage/Dashboard";
+import YearLink from "../components/mypage/YearLink";
 import SavedBallsLink from "../components/mypage/SavedBallsLink";
 import ProfileCard from "../components/mypage/ProfileCard";
 import GoogleLinkSection from "../components/mypage/GoogleLinkSection";
@@ -32,6 +34,9 @@ export default async function MyPage({ searchParams }: Props) {
       </div>
 
       <Dashboard plays={plays} adjustments={adjustments} today={today} />
+      <YearLink
+        year={buildYearRange([...plays, ...adjustments], today).initial}
+      />
       <SavedBallsLink stores={stores} savedBalls={savedBalls} />
 
       <h2 className="pt-3 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
