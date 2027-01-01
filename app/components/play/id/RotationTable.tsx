@@ -1,5 +1,7 @@
 "use client";
+import { startTransition } from "react";
 import { useRotationData } from "../../../hooks/useRotationData";
+import ConfirmDialog from "../../ui/ConfirmDialog";
 import AverageCard from "./AverageCard";
 import BalanceCard from "./BalanceCard";
 import RotationInput from "./RotationInput";
@@ -9,7 +11,7 @@ import type { RecordSource } from "@prisma/client";
 import { Play, Record, Store } from "@/types";
 import type { BalanceState } from "@/app/hooks/useBalance";
 import { expectedValue } from "@/lib/machine";
-import { isRestart } from "@/lib/rotation";
+import { baseLabel, isRestart } from "@/lib/rotation";
 
 type Props = {
   playId: string;
@@ -38,7 +40,9 @@ export default function RotationTable({
     inputTotal,
     setInputTotal,
     startCount,
-    setStartCount,
+    changeStartCount,
+    saveStartCount,
+    startCountFailed,
     source,
     setSource,
     average,
@@ -46,6 +50,11 @@ export default function RotationTable({
     handleAdd,
     handleRestart,
     handleDeleteLast,
+    confirming,
+    cancelConfirm,
+    handleConfirm,
+    lastDeleted,
+    handleUndo,
   } = useRotationData(playId, initialPlay, initialRecords);
 
   // 大当たり後の再開は、回転数の記録に含めない
@@ -76,7 +85,9 @@ export default function RotationTable({
       <div className="grid grid-cols-2 gap-2 sm:gap-4">
         <RotationInput
           startCount={startCount}
-          setStartCount={setStartCount}
+          changeStartCount={changeStartCount}
+          saveStartCount={saveStartCount}
+          startCountFailed={startCountFailed}
           inputTotal={inputTotal}
           setInputTotal={setInputTotal}
           handleAdd={handleAdd}
@@ -91,8 +102,23 @@ export default function RotationTable({
           records={records}
           isSaving={isSaving}
           handleDeleteLast={handleDeleteLast}
+          lastDeleted={lastDeleted}
+          handleUndo={handleUndo}
         />
       </div>
+      {confirming && (
+        <ConfirmDialog
+          title="回転数は合っていますか？"
+          text={`${baseLabel(records.at(-1))}から${confirming.diff.toLocaleString("ja-JP")}回増えて、累計${confirming.total.toLocaleString("ja-JP")}回になります。打ち間違いでなければ、このまま追加してください。`}
+          submitLabel="このまま追加"
+          isBusy={false}
+          onSubmit={() => {
+            cancelConfirm(); // 保存を待たずに閉じる
+            startTransition(handleConfirm);
+          }}
+          onClose={cancelConfirm}
+        />
+      )}
       <BalanceCard
         balance={balance}
         counts={counts}

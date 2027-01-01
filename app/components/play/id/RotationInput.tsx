@@ -11,7 +11,9 @@ import { baseLabel } from "@/lib/rotation";
 
 type Props = {
   startCount: number | null;
-  setStartCount: (value: number | null) => void;
+  changeStartCount: (value: number | null) => void;
+  saveStartCount: () => Promise<void>;
+  startCountFailed: boolean;
   inputTotal: number | "";
   setInputTotal: (value: number | "") => void;
   handleAdd: () => Promise<void>;
@@ -26,7 +28,9 @@ type Props = {
 // 回転数の入力欄。スマホでも記録一覧と横に並ぶよう、縦に積んで幅を抑える
 export default function RotationInput({
   startCount,
-  setStartCount,
+  changeStartCount,
+  saveStartCount,
+  startCountFailed,
   inputTotal,
   setInputTotal,
   handleAdd,
@@ -45,12 +49,27 @@ export default function RotationInput({
           inputMode="numeric"
           value={startCount ?? ""}
           onChange={(e) =>
-            setStartCount(e.target.value === "" ? null : Number(e.target.value))
+            changeStartCount(
+              e.target.value === "" ? null : Number(e.target.value)
+            )
           }
+          onBlur={() => void saveStartCount()}
           className="input tabular-nums"
           placeholder="例：100"
         />
       </RotationLabel>
+      {startCountFailed && (
+        <div role="alert" className="text-xs font-medium text-rose-600">
+          遊技開始回転数を保存できませんでした。
+          <button
+            type="button"
+            className="btn btn-danger btn-sm mt-1 w-full"
+            onClick={() => void saveStartCount()}
+          >
+            再試行
+          </button>
+        </div>
+      )}
       <RotationLabel label="累計回転数">
         {/* formAction を使うと送信後に React がフォームをリセットし、入力中・保存失敗時の値が消えるため onSubmit で送信する */}
         <form

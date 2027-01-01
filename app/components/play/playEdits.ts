@@ -10,6 +10,7 @@ export type PlayEdit = Partial<
     | "machineId"
     | "machine"
     | "average"
+    | "startCount"
     | "investment"
     | "payout"
     | "savedUsed"
