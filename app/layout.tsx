@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "./components/header/Header";
 import BottomNav from "./components/common/BottomNav";
 import { APP_SHORT_NAME, isDevelopment } from "@/lib/env";
+import { STARTUP_IMAGES } from "@/lib/startupImages";
 import { THEME_COLORS } from "@/lib/theme";
 
 const geistSans = Geist({
@@ -28,7 +29,13 @@ const devScript = `new MutationObserver(function(records){records.forEach(functi
 export const metadata: Metadata = {
   title: "パチンコ記録",
   description: "パチンコ記録用アプリです。",
-  appleWebApp: { title: APP_SHORT_NAME, statusBarStyle: "default" },
+  appleWebApp: {
+    title: APP_SHORT_NAME,
+    statusBarStyle: "default",
+    startupImage: STARTUP_IMAGES,
+  },
+  // Next.js は標準の mobile-web-app-capable だけを出力する。iOS の起動画面には、こちらも必要
+  other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false }, // iOS が回転数や金額を電話番号とみなすのを防ぐ
 };
 
