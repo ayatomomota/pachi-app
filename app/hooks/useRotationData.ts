@@ -8,6 +8,7 @@ import {
 } from "@/lib/rotation";
 import { whenPlayCreated } from "../components/play/playCreation";
 import { setPlayEdit } from "../components/play/playEdits";
+import { usePlayAutosave } from "./usePlayAutosave";
 
 // 保存中の変更（サーバーの応答を待たずに画面へ反映する）
 type PendingChange =
@@ -45,7 +46,8 @@ export const useRotationData = (
   const [records, setRecords] = useState<Record[]>(initialRecords); // 遊技記録のリスト
   const [play, setPlay] = useState<Play>(initialPlay); // 現在のプレイ情報
   const [inputTotal, setInputTotal] = useState<number | "">(""); // 累計回転数入力値
-  const [startCount, setStartCount] = useState<number | null>(initialPlay.startCount); // 遊技開始回転数
+  const startSave = usePlayAutosave(playId, { startCount: initialPlay.startCount });
+  const [startCount, setStartCount] = useState<number | null>(startSave.initial.startCount); // 遊技開始回転数
   // 何で打った分を追加するか。最後の記録から引き継ぐ
   const [source, setSource] = useState<RecordSource>(
     initialRecords.findLast((r) => r.diff !== null)?.source ?? "CASH"
@@ -59,6 +61,13 @@ export const useRotationData = (
 
   const last = records.at(-1);
   const prevTotal = last?.total ?? startCount; // 次の回転数を計算する起点
+
+  // 遊技開始回転数を変える。入力が止まると自動で保存する（保存できない値の間は保存しない）
+  const changeStartCount = (value: number | null) => {
+    setStartCount(value);
+    if (value !== null && !isValidRestart(value)) return startSave.cancel();
+    startSave.update({ startCount: value });
+  };
 
   // 応答を待たずに画面へ反映してから、記録を DB に追加する。成功したかどうかを返す
   // （遊技開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
@@ -185,7 +194,9 @@ export const useRotationData = (
     source, // 何で打った分を追加するか
     setSource,
     startCount, // 遊技開始回転数
-    setStartCount, // 遊技開始回転数を設定する関数
+    changeStartCount, // 遊技開始回転数を変える関数（自動で保存する）
+    saveStartCount: startSave.flush, // 遊技開始回転数をすぐに保存する関数
+    startCountFailed: startSave.status === "failed", // 遊技開始回転数を保存できなかったか
     average: isSaving ? averageOf(shownRecords) : average, // 平均回転数
     error, // エラーメッセージ
     handleAdd, // レコード追加ハンドラ

@@ -38,7 +38,9 @@ export default function RotationTable({
     inputTotal,
     setInputTotal,
     startCount,
-    setStartCount,
+    changeStartCount,
+    saveStartCount,
+    startCountFailed,
     source,
     setSource,
     average,
@@ -76,7 +78,9 @@ export default function RotationTable({
       <div className="grid grid-cols-2 gap-2 sm:gap-4">
         <RotationInput
           startCount={startCount}
-          setStartCount={setStartCount}
+          changeStartCount={changeStartCount}
+          saveStartCount={saveStartCount}
+          startCountFailed={startCountFailed}
           inputTotal={inputTotal}
           setInputTotal={setInputTotal}
           handleAdd={handleAdd}
