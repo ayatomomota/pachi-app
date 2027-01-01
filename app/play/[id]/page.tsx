@@ -27,6 +27,7 @@ export default async function PlayEditPage({ params }: Props) {
       stores={detail.stores}
       savedBalls={detail.savedBalls}
       permissions={permissions}
+      pastPlays={detail.pastPlays}
       noriuchi={detail.noriuchi}
     />
   );

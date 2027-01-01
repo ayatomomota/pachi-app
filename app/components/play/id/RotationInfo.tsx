@@ -4,10 +4,14 @@ import type { Permission } from "@prisma/client";
 import { Machine, Play, Store } from "@/types";
 import type { PlaceState } from "@/app/hooks/usePlace";
 import type { PlayNoriuchiState } from "@/app/hooks/usePlayNoriuchi";
+import { parseSeatNumber } from "@/lib/store";
 import { updatePlayFields } from "./rotationActions";
 import { rememberMachine, rememberStore } from "../addedPlaces";
+import { findPastPlays, type PastPlay } from "../pastPlays";
+import { dateKey } from "../playFilter";
 import SearchPicker from "../../ui/SearchPicker";
 import AddPlaceDialog from "./AddPlaceDialog";
+import PastPlays from "./PastPlays";
 import RotationLabel from "./RotationLabel";
 import { FiAlertCircle } from "react-icons/fi";
 
@@ -22,6 +26,7 @@ type Props = {
   changeStore: (store: Store | null) => void;
   noriuchi: PlayNoriuchiState;
   permissions: Permission[]; // ログイン中のユーザーが持つ権限
+  pastPlays: PastPlay[]; // 自分の記録（前回のデータを探す）
 };
 
 // 遊技情報（日付、店舗、台番号、遊技台）を表示するコンポーネント
@@ -36,6 +41,7 @@ export default function RotationInfo({
   changeStore,
   noriuchi,
   permissions,
+  pastPlays,
 }: Props) {
   const id = useId();
   const [userEnteredDate, setUserEnteredDate] = useState<string | null>(null);
@@ -48,6 +54,19 @@ export default function RotationInfo({
     : "";
 
   const displayDate = userEnteredDate !== null ? userEnteredDate : initialDate;
+  const border = machines.find((m) => m.id === machineId)?.border ?? null;
+  const pastData = findPastPlays(
+    pastPlays,
+    {
+      id: playId,
+      createdDate: initialPlay.createdDate,
+      dateKey: displayDate || dateKey({ ...initialPlay, playDate: null }),
+      machineId,
+      storeId: place.storeId,
+      seatNumber: parseSeatNumber(place.seatText).value ?? null,
+    },
+    border
+  );
   // ---
 
   // null なら未設定に戻す
@@ -153,6 +172,17 @@ export default function RotationInfo({
           />
         </RotationLabel>
       </div>
+
+      {pastData && (
+        <PastPlays
+          key={machineId}
+          data={pastData}
+          border={border}
+          stores={stores}
+          // 打っている途中に開き直したときは、記録の邪魔にならないよう畳んでおく
+          defaultOpen={initialPlay.records.length === 0}
+        />
+      )}
 
       {adding && (
         <AddPlaceDialog

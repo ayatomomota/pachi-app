@@ -10,6 +10,7 @@ import { usePlayNoriuchi } from "@/app/hooks/usePlayNoriuchi";
 import type { PlayNoriuchi } from "@/lib/noriuchi";
 import { savedDelta, type SavedBallsMap } from "@/lib/savedBalls";
 import { Machine, Play, Store } from "@/types";
+import type { PastPlay } from "../pastPlays";
 import MemoCard from "./MemoCard";
 import RotationInfo from "./RotationInfo";
 import RotationTable from "./RotationTable";
@@ -20,6 +21,7 @@ type Props = {
   stores: Store[];
   savedBalls: SavedBallsMap; // 店舗ごとの貯玉の残高
   permissions: Permission[]; // ログイン中のユーザーが持つ権限
+  pastPlays: PastPlay[]; // 自分の記録（前回のデータを探す）
   noriuchi?: PlayNoriuchi; // 渡さなければ、画面側で取得する（新しい記録）
   notice?: React.ReactNode;
 };
@@ -31,6 +33,7 @@ export default function PlayDetail({
   stores: serverStores,
   savedBalls,
   permissions,
+  pastPlays,
   noriuchi: initialNoriuchi,
   notice,
 }: Props) {
@@ -82,6 +85,7 @@ export default function PlayDetail({
         changeStore={changeStore}
         noriuchi={noriuchi}
         permissions={permissions}
+        pastPlays={pastPlays}
       />
       <RotationTable
         playId={play.id}
