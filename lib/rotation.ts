@@ -12,6 +12,9 @@ export const isValidRestart = (value: unknown): value is number =>
 
 export const restartInvalidMessage = `大当たり後の回転数は0〜${RESTART_MAX.toLocaleString("ja-JP")}の整数で入力してください。`;
 
+// 1 回の「追加」でこれより多く回ることはまずない（ボーダーの約 3 倍）。打ち間違いかどうかを確認する
+export const USUAL_DIFF_MAX = 60;
+
 export const isRestart = (record: RotationRecord) => record.diff === null;
 
 // 次の回転数を計算する起点の呼び名

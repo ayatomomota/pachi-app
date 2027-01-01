@@ -5,6 +5,7 @@ import {
   isValidRestart,
   restartInvalidMessage,
   rotationTooSmallMessage,
+  USUAL_DIFF_MAX,
 } from "@/lib/rotation";
 import { whenPlayCreated } from "../components/play/playCreation";
 import { setPlayEdit } from "../components/play/playEdits";
@@ -55,6 +56,7 @@ export const useRotationData = (
   const [average, setAverage] = useState<number | null>(initialPlay.average); // 平均回転数
   const [error, setError] = useState<string | null>(null); // エラーメッセージ
   const [deleted, setDeleted] = useState<Record[]>([]); // この画面で削除した記録（元に戻せるもの。最後が直前の分）
+  const [confirming, setConfirming] = useState<{ total: number; diff: number } | null>(null); // 打ち間違いかどうかの確認中
 
   // 保存中だけ画面に反映する状態。保存に失敗すると自動で元に戻る
   const [shownRecords, applyPending] = useOptimistic(records, applyChange);
@@ -141,7 +143,12 @@ export const useRotationData = (
     }
 
     const total = Math.trunc(inputTotal);
-    await addRecord(total, total - prevTotal);
+    const diff = total - prevTotal;
+    if (diff > USUAL_DIFF_MAX) {
+      setConfirming({ total, diff });
+      return;
+    }
+    await addRecord(total, diff);
   };
 
   // 新しい記録を追加する。追加すると、削除した記録は元に戻せなくなる
@@ -154,6 +161,12 @@ export const useRotationData = (
       });
     }
     return ok;
+  };
+
+  // 確認した回転数で、そのまま追加する
+  const handleConfirm = async () => {
+    if (!confirming) return;
+    await addRecord(confirming.total, confirming.diff);
   };
 
   // 大当たり後の回転数から記録を続けるハンドラ
@@ -226,6 +239,9 @@ export const useRotationData = (
     changeStartCount, // 遊技開始回転数を変える関数（自動で保存する）
     saveStartCount: startSave.flush, // 遊技開始回転数をすぐに保存する関数
     startCountFailed: startSave.status === "failed", // 遊技開始回転数を保存できなかったか
+    confirming, // 確認中の記録（なければ null）
+    cancelConfirm: () => setConfirming(null),
+    handleConfirm,
     lastDeleted: deleted.at(-1), // 元に戻せる記録
     handleUndo,
     average: isSaving ? averageOf(shownRecords) : average, // 平均回転数
