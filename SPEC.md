@@ -210,7 +210,7 @@
 ### 主要コンポーネント (例)
 - `app/components/admin/`: 管理者関連のコンポーネント群。
     - `Admin.tsx`, `AdminMenu.tsx`, `AdminSummary.tsx`, `AddMachine.tsx`, `MachineTable.tsx`, `UserManagement.tsx`
-- `app/components/common/BottomNav.tsx`, `BottomNavLinks.tsx`: 画面の下に固定するメニュー（ログイン中だけ。「管理」は管理者だけ）。`viewport-fit=cover` にし、ホームバーなどと重なる部分は `env(safe-area-inset-*)` で避けます。
+- `app/components/common/BottomNav.tsx`, `BottomNavLinks.tsx`: 画面の下に固定するメニュー（ログイン中だけ。「管理」は管理者だけ）。管理者かどうかの確認（DB）を待つ間も、画面の枠とメニューを先に表示します。前回この端末で管理者だった人には、確認前から「管理」を表示します（`nav_admin` Cookie。表示だけに使い、権限の判定には使いません）。`viewport-fit=cover` にし、ホームバーなどと重なる部分は `env(safe-area-inset-*)` で避けます。
 - `app/components/header/`: ヘッダー関連のコンポーネント群。
     - `Header.tsx`
 - `app/components/login/`: ログイン関連のコンポーネント群。
