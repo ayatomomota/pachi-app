@@ -1,7 +1,9 @@
 "use client";
+import { useEffect } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
+import { ADMIN_COOKIE } from "./adminCookie";
 import { FiArchive, FiClock, FiSettings, FiUser, FiUsers } from "react-icons/fi";
 
 const ITEMS = [
@@ -12,11 +14,20 @@ const ITEMS = [
 ];
 const ADMIN_ITEM = { href: "/admin", label: "管理", icon: FiSettings };
 
-type Props = { isAdmin: boolean };
+type Props = {
+  isAdmin: boolean;
+  confirmedUserId?: string; // 管理者かどうかを確認し終えたユーザー（確認前なら渡さない）
+};
 
-export default function BottomNavLinks({ isAdmin }: Props) {
+export default function BottomNavLinks({ isAdmin, confirmedUserId }: Props) {
   const pathname = usePathname();
   const items = isAdmin ? [...ITEMS, ADMIN_ITEM] : ITEMS;
+
+  // 次に開いたとき、確認を待つ間の表示に使う（権限の判定には使わない）
+  useEffect(() => {
+    if (!confirmedUserId) return;
+    document.cookie = `${ADMIN_COOKIE}=${isAdmin ? confirmedUserId : ""}; path=/; max-age=${isAdmin ? 31_536_000 : 0}; samesite=lax`;
+  }, [isAdmin, confirmedUserId]);
 
   return (
     <nav
