@@ -1,5 +1,4 @@
-import BackAdmin from "@/app/components/admin/BackAdmin";
-import Header from "@/app/components/admin/Header";
+import { StoresHeading } from "@/app/components/admin/headings";
 import StoreManagement from "@/app/components/admin/stores/StoreManagement";
 import { getStores } from "@/app/play/queries";
 import { getCurrentUser, isAdmin, requirePermission } from "@/lib/auth";
@@ -17,11 +16,7 @@ export default async function StoresPage() {
 
   return (
     <div className="page-wide">
-      <BackAdmin />
-      <Header
-        title="店舗の管理"
-        description="記録画面で選べる店舗の追加・編集・削除を行います。"
-      />
+      <StoresHeading />
       <main>
         <StoreManagement
           initialStores={stores}

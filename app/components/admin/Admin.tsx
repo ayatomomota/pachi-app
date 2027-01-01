@@ -6,7 +6,7 @@ import {
 } from "react-icons/fi";
 import type { DashboardData } from "@/app/admin/dashboard";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
-import Header from "./Header";
+import { DashboardHeading } from "./headings";
 import AdminMenu, { getMenuItems } from "./AdminMenu";
 import AdminSummary from "./AdminSummary";
 import ActivityChart from "./ActivityChart";
@@ -43,10 +43,7 @@ const Admin = ({ data }: { data: DashboardData }) => {
 
   return (
     <div className="page-wide">
-      <Header
-        title="管理者ダッシュボード"
-        description="サイト全体の利用状況の確認と管理を行います。"
-      />
+      <DashboardHeading />
 
       <AdminSummary stats={stats} />
 

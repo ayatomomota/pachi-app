@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BackLink from "@/app/components/common/BackLink";
+import { PasswordHeading } from "@/app/components/mypage/headings";
 import PasswordForm from "@/app/components/mypage/PasswordForm";
 import { requireUser } from "@/lib/auth";
 
@@ -12,8 +12,7 @@ export default async function PasswordPage() {
 
   return (
     <div className="page max-w-md">
-      <BackLink href="/mypage">マイページに戻る</BackLink>
-      <h1 className="page-title mb-3 sm:mb-6">パスワードの変更</h1>
+      <PasswordHeading />
       <PasswordForm email={email ?? ""} />
     </div>
   );

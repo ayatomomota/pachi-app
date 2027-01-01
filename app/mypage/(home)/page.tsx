@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
-import { getMyPageData } from "./data";
-import { buildYearRange } from "./stats";
-import Dashboard from "../components/mypage/Dashboard";
-import YearLink from "../components/mypage/YearLink";
-import SavedBallsLink from "../components/mypage/SavedBallsLink";
-import ProfileCard from "../components/mypage/ProfileCard";
-import GoogleLinkSection from "../components/mypage/GoogleLinkSection";
-import AccountSettings from "../components/mypage/AccountSettings";
+import { getMyPageData } from "../data";
+import { buildYearRange } from "../stats";
+import { MyPageHeading } from "@/app/components/mypage/headings";
+import Dashboard from "@/app/components/mypage/Dashboard";
+import YearLink from "@/app/components/mypage/YearLink";
+import SavedBallsLink from "@/app/components/mypage/SavedBallsLink";
+import ProfileCard from "@/app/components/mypage/ProfileCard";
+import GoogleLinkSection from "@/app/components/mypage/GoogleLinkSection";
+import AccountSettings from "@/app/components/mypage/AccountSettings";
 
 type Props = {
   searchParams: Promise<{
@@ -24,14 +25,7 @@ export default async function MyPage({ searchParams }: Props) {
 
   return (
     <div className="page space-y-3 sm:space-y-6">
-      <div>
-        <p className="eyebrow">
-          My page
-        </p>
-        <h1 className="page-title">
-          マイページ
-        </h1>
-      </div>
+      <MyPageHeading />
 
       <Dashboard plays={plays} adjustments={adjustments} today={today} />
       <YearLink
