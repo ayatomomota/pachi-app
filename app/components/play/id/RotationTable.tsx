@@ -48,6 +48,8 @@ export default function RotationTable({
     handleAdd,
     handleRestart,
     handleDeleteLast,
+    lastDeleted,
+    handleUndo,
   } = useRotationData(playId, initialPlay, initialRecords);
 
   // 大当たり後の再開は、回転数の記録に含めない
@@ -95,6 +97,8 @@ export default function RotationTable({
           records={records}
           isSaving={isSaving}
           handleDeleteLast={handleDeleteLast}
+          lastDeleted={lastDeleted}
+          handleUndo={handleUndo}
         />
       </div>
       <BalanceCard

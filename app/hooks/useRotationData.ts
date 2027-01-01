@@ -54,6 +54,7 @@ export const useRotationData = (
   );
   const [average, setAverage] = useState<number | null>(initialPlay.average); // 平均回転数
   const [error, setError] = useState<string | null>(null); // エラーメッセージ
+  const [deleted, setDeleted] = useState<Record[]>([]); // この画面で削除した記録（元に戻せるもの。最後が直前の分）
 
   // 保存中だけ画面に反映する状態。保存に失敗すると自動で元に戻る
   const [shownRecords, applyPending] = useOptimistic(records, applyChange);
@@ -71,11 +72,15 @@ export const useRotationData = (
 
   // 応答を待たずに画面へ反映してから、記録を DB に追加する。成功したかどうかを返す
   // （遊技開始回転数の変更と平均回転数の保存もサーバー側でまとめて行う）
-  const saveRecord = async (total: number, diff: number | null) => {
+  const saveRecord = async (
+    total: number,
+    diff: number | null,
+    usedSource: RecordSource = source
+  ) => {
     setIsSaving(true);
     applyPending({
       type: "add",
-      record: { id: PENDING_ID, total, diff, playId, source },
+      record: { id: PENDING_ID, total, diff, playId, source: usedSource },
       savedCount: records.length,
     });
 
@@ -88,7 +93,7 @@ export const useRotationData = (
         totalRotation: total,
         playId,
         restart: diff === null ? true : undefined,
-        source,
+        source: usedSource,
         startCount:
           startCount !== null && play.startCount !== startCount
             ? startCount
@@ -111,7 +116,6 @@ export const useRotationData = (
     startTransition(() => {
       setPlay((prev) => ({ ...prev, startCount }));
       setRecords([...records, record]); // stateを更新
-      setInputTotal((current) => (current === inputTotal ? "" : current)); // 保存中に次の値が入力されていなければクリア
       setAverage(newAverage); // 平均回転数を更新
     });
     return true;
@@ -137,7 +141,19 @@ export const useRotationData = (
     }
 
     const total = Math.trunc(inputTotal);
-    await saveRecord(total, total - prevTotal);
+    await addRecord(total, total - prevTotal);
+  };
+
+  // 新しい記録を追加する。追加すると、削除した記録は元に戻せなくなる
+  const addRecord = async (total: number, diff: number | null) => {
+    const ok = await saveRecord(total, diff);
+    if (ok) {
+      startTransition(() => {
+        setInputTotal((current) => (current === inputTotal ? "" : current)); // 保存中に次の値が入力されていなければクリア
+        setDeleted([]);
+      });
+    }
+    return ok;
   };
 
   // 大当たり後の回転数から記録を続けるハンドラ
@@ -147,11 +163,12 @@ export const useRotationData = (
       setError(restartInvalidMessage);
       return false;
     }
-    return saveRecord(total, null);
+    return addRecord(total, null);
   };
 
   // 指定したレコードを削除するハンドラ
-  const handleDelete = async (recordId: string) => {
+  const handleDelete = async (record: Record) => {
+    const recordId = record.id;
     setError(null); // エラーをリセット
     setIsSaving(true);
     applyPending({ type: "delete", recordId });
@@ -173,6 +190,7 @@ export const useRotationData = (
     setPlayEdit(playId, { average: newAverage }); // 一覧にも反映する
     startTransition(() => {
       setRecords(records.filter((r) => r.id !== recordId)); // stateを更新
+      setDeleted((prev) => [...prev, record]);
       setAverage(newAverage); // 平均回転数を更新
     });
   };
@@ -180,8 +198,19 @@ export const useRotationData = (
   // 一番下のレコードを削除するハンドラ
   const handleDeleteLast = async () => {
     if (records.length === 0) return; // レコードがない場合は何もしない
-    const lastRecordId = records[records.length - 1].id;
-    await handleDelete(lastRecordId); // 最後のレコードを削除
+    await handleDelete(records[records.length - 1]); // 最後のレコードを削除
+  };
+
+  // 直前に削除した記録を、同じ内容でもう一度追加する
+  const handleUndo = async () => {
+    const record = deleted.at(-1);
+    if (!record) return;
+    setError(null);
+    const diff =
+      record.diff === null ? null : record.total - (prevTotal ?? record.total - record.diff);
+    if (await saveRecord(record.total, diff, record.source)) {
+      startTransition(() => setDeleted((prev) => prev.slice(0, -1)));
+    }
   };
 
   // カスタムフックが提供する値
@@ -197,6 +226,8 @@ export const useRotationData = (
     changeStartCount, // 遊技開始回転数を変える関数（自動で保存する）
     saveStartCount: startSave.flush, // 遊技開始回転数をすぐに保存する関数
     startCountFailed: startSave.status === "failed", // 遊技開始回転数を保存できなかったか
+    lastDeleted: deleted.at(-1), // 元に戻せる記録
+    handleUndo,
     average: isSaving ? averageOf(shownRecords) : average, // 平均回転数
     error, // エラーメッセージ
     handleAdd, // レコード追加ハンドラ

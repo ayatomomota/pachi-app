@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { startTransition, useEffect, useRef } from "react";
 import { Record } from "@/types";
 import { FiList, FiRotateCcw, FiZap } from "react-icons/fi";
 import RotationTableHeader from "./RotationTableHeader";
@@ -11,6 +11,8 @@ type Props = {
   records: Record[];
   isSaving: boolean;
   handleDeleteLast: () => void;
+  lastDeleted: Record | undefined; // 元に戻せる記録
+  handleUndo: () => Promise<void>;
 };
 
 // 持ち玉か貯玉で打った記録に付ける印
@@ -32,6 +34,8 @@ export default function RotationDisplay({
   records,
   isSaving,
   handleDeleteLast,
+  lastDeleted,
+  handleUndo,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -47,6 +51,26 @@ export default function RotationDisplay({
   );
   const addedCount = numbers.at(-1) ?? 0;
 
+  // 削除ボタンのすぐ上に置く。入力欄の位置が動かないよう、一覧の高さを縮めて場所を作る
+  const undo = lastDeleted && (
+    <div className="flex items-center justify-between gap-1 border-t border-slate-100 py-1 pl-3 pr-1.5 text-xs text-slate-600 sm:pl-5 sm:pr-3">
+      <p role="status" className="min-w-0">
+        <span className="tabular-nums">
+          {lastDeleted.total.toLocaleString()}
+        </span>
+        を削除
+      </p>
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm shrink-0 px-2"
+        disabled={isSaving}
+        onClick={() => startTransition(handleUndo)}
+      >
+        元に戻す
+      </button>
+    </div>
+  );
+
   return (
     <div className="card relative min-h-64 sm:min-h-80 min-w-0 overflow-hidden">
       <div className="absolute inset-0 flex flex-col">
@@ -58,17 +82,20 @@ export default function RotationDisplay({
         </h2>
 
         {records.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 px-3 text-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <FiList className="h-5 w-5" />
-            </span>
-            <p className="text-sm font-medium text-slate-600">
-              記録がありません
-            </p>
-            <p className="text-xs text-slate-400">
-              累計回転数を入力して「追加」してください。
-            </p>
-          </div>
+          <>
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 px-3 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <FiList className="h-5 w-5" />
+              </span>
+              <p className="text-sm font-medium text-slate-600">
+                記録がありません
+              </p>
+              <p className="text-xs text-slate-400">
+                累計回転数を入力して「追加」してください。
+              </p>
+            </div>
+            {undo}
+          </>
         ) : (
           <>
             <div
@@ -134,6 +161,7 @@ export default function RotationDisplay({
                 </tbody>
               </table>
             </div>
+            {undo}
             <form className="border-t border-slate-100 p-1.5 sm:p-3">
               <SubmitButton
                 text="最後の記録を削除"
