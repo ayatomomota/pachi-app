@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NoriuchiIntro from "@/app/components/noriuchi/NoriuchiIntro";
 import NoriuchiLink from "@/app/components/noriuchi/NoriuchiLink";
 import NoriuchiStart from "@/app/components/noriuchi/NoriuchiStart";
 import { requireUser } from "@/lib/auth";
@@ -14,10 +15,7 @@ export default async function NoriuchiListPage() {
 
   return (
     <div className="page max-w-3xl">
-      <h1 className="page-title mb-1">ノリ打ち</h1>
-      <p className="mb-3 text-sm text-slate-500">
-        参加した全員の収支を合計し、均等に分けます。
-      </p>
+      <NoriuchiIntro />
       <NoriuchiStart today={toDateKey(todayAsPlayDate())} />
       {items.length > 0 && (
         <section className="mt-4 sm:mt-6" aria-labelledby="noriuchi-list">

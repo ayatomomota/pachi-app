@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BackLink from "@/app/components/common/BackLink";
+import { YearHeading } from "@/app/components/mypage/headings";
 import YearStats from "@/app/components/mypage/YearStats";
 import { requireUser } from "@/lib/auth";
 import { getPlayStats } from "../data";
@@ -14,8 +14,7 @@ export default async function YearPage() {
 
   return (
     <div className="page">
-      <BackLink href="/mypage">マイページに戻る</BackLink>
-      <h1 className="page-title mb-3 sm:mb-6">年間のまとめ</h1>
+      <YearHeading />
       <YearStats plays={plays} adjustments={adjustments} today={today} />
     </div>
   );

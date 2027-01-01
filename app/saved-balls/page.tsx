@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SavedBallsIntro from "@/app/components/saved-balls/SavedBallsIntro";
 import SavedBallsList from "@/app/components/saved-balls/SavedBallsList";
 import { requireUser } from "@/lib/auth";
 import { getSavedBalls } from "@/lib/savedBallsData";
@@ -16,10 +17,7 @@ export default async function SavedBallsPage() {
 
   return (
     <div className="page max-w-3xl">
-      <h1 className="page-title mb-1">貯玉</h1>
-      <p className="mb-3 text-sm text-slate-500">
-        記録画面で入力した「預けた」「使った」から、残高を計算します。
-      </p>
+      <SavedBallsIntro />
       <SavedBallsList stores={stores} initial={savedBalls} />
     </div>
   );

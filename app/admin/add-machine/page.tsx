@@ -1,6 +1,5 @@
 import AddMachine from "@/app/components/admin/add-machine/AddMachine";
-import BackAdmin from "@/app/components/admin/BackAdmin";
-import Header from "@/app/components/admin/Header";
+import { MachinesHeading } from "@/app/components/admin/headings";
 import { getMachines } from "@/app/play/queries";
 import { getCurrentUser, isAdmin, requirePermission } from "@/lib/auth";
 import { getUsage } from "@/lib/masterData";
@@ -18,11 +17,7 @@ export default async function AddMachinePage() {
   return (
     <div className="page-wide">
       <div>
-        <BackAdmin />
-        <Header
-          title="遊技台の管理"
-          description="新しい遊技台の登録や、既存の台の情報を管理します。"
-        />
+        <MachinesHeading />
 
         <main>
           <AddMachine

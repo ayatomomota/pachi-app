@@ -1,9 +1,9 @@
 "use client";
-import { FiPlus } from "react-icons/fi";
 import { PlaySummary } from "@/types";
 import { formatSigned, sumBalance } from "@/lib/balance";
 import { averageBorderDiff } from "@/lib/machine";
 import { Adjustment, sumAdjustments } from "@/lib/noriuchi";
+import PlayListHeading from "./PlayListHeading";
 
 type Props = {
   userId: string | null;
@@ -34,26 +34,7 @@ export default function PlayListHeader({
 
   return (
     <div className="space-y-3 sm:space-y-5">
-      <div className="flex items-center justify-between gap-2 sm:items-end">
-        <div>
-          <p className="eyebrow">
-            History
-          </p>
-          <h1 className="page-title">
-            遊技履歴
-          </h1>
-        </div>
-        {userId && (
-          <button
-            type="button"
-            className="btn btn-primary px-3 sm:px-4"
-            onClick={handleCreate}
-          >
-            <FiPlus className="h-4 w-4" />
-            新しい記録
-          </button>
-        )}
-      </div>
+      <PlayListHeading onCreate={userId ? handleCreate : undefined} />
 
       {userId && (
         // 横1列に並べる。入りきらない桁数になったときは折り返す

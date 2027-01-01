@@ -1,8 +1,8 @@
-import Admin from "../components/admin/Admin";
-import AdminMenu, { getMenuItems } from "../components/admin/AdminMenu";
-import Header from "../components/admin/Header";
+import Admin from "@/app/components/admin/Admin";
+import AdminMenu, { getMenuItems } from "@/app/components/admin/AdminMenu";
+import Header from "@/app/components/admin/Header";
 import { getCurrentUser, isAdmin, requirePermission } from "@/lib/auth";
-import { getDashboardData } from "./dashboard";
+import { getDashboardData } from "../dashboard";
 
 export default async function AdminPage() {
   const permissions = await requirePermission();
