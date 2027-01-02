@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import NoriuchiIntro from "@/app/components/noriuchi/NoriuchiIntro";
 import NoriuchiLink from "@/app/components/noriuchi/NoriuchiLink";
 import NoriuchiStart from "@/app/components/noriuchi/NoriuchiStart";
 import { requireUser } from "@/lib/auth";
@@ -15,7 +14,7 @@ export default async function NoriuchiListPage() {
 
   return (
     <div className="page max-w-3xl">
-      <NoriuchiIntro />
+      <h1 className="page-title mb-3 sm:mb-6">ノリ打ち</h1>
       <NoriuchiStart today={toDateKey(todayAsPlayDate())} />
       {items.length > 0 && (
         <section className="mt-4 sm:mt-6" aria-labelledby="noriuchi-list">

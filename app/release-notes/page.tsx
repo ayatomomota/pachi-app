@@ -15,7 +15,7 @@ export default async function ReleaseNotesPage() {
 
   return (
     <div className="page max-w-3xl space-y-3 sm:space-y-6">
-      <ReleaseNotesHeading isAdmin={admin} />
+      <ReleaseNotesHeading />
 
       {releases.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">

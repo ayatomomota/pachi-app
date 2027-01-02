@@ -13,10 +13,7 @@ export default async function AdminPage() {
   // 統計には他のユーザーの情報が含まれるため、管理者以外にはメニューだけを見せる
   return (
     <div className="page-wide">
-      <Header
-        title="管理ページ"
-        description="許可されている管理機能を使えます。"
-      />
+      <Header title="管理ページ" />
       <AdminMenu menuItems={getMenuItems(permissions, false)} />
     </div>
   );

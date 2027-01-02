@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import SavedBallsIntro from "@/app/components/saved-balls/SavedBallsIntro";
 import SavedBallsList from "@/app/components/saved-balls/SavedBallsList";
 import { requireUser } from "@/lib/auth";
 import { getSavedBalls } from "@/lib/savedBallsData";
@@ -17,7 +16,7 @@ export default async function SavedBallsPage() {
 
   return (
     <div className="page max-w-3xl">
-      <SavedBallsIntro />
+      <h1 className="page-title mb-3 sm:mb-6">貯玉</h1>
       <SavedBallsList stores={stores} initial={savedBalls} />
     </div>
   );
