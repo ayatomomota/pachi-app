@@ -1,10 +1,9 @@
 import Loading from "@/app/components/common/loading";
-import SavedBallsIntro from "@/app/components/saved-balls/SavedBallsIntro";
 
 export default function SavedBallsLoading() {
   return (
     <div className="page max-w-3xl">
-      <SavedBallsIntro />
+      <h1 className="page-title mb-3 sm:mb-6">貯玉</h1>
       <Loading />
     </div>
   );

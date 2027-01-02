@@ -134,12 +134,13 @@ input[type="number"] {
 }
 
 @layer components {
-  /* レイアウト（主に iPhone で使うため、スマホ幅では余白を詰めて1画面の情報を増やす） */
+  /* レイアウト（主に iPhone で使うため、スマホ幅では余白を詰めて1画面の情報を増やす）。
+     読み込み中（loading.tsx）と入れ替わるときに見出しがちらつくため、表示の動きは付けない */
   .page {
-    @apply mx-auto w-full max-w-5xl px-3 py-3 sm:px-6 sm:py-10 animate-fade-in;
+    @apply mx-auto w-full max-w-5xl px-3 py-3 sm:px-6 sm:py-10;
   }
   .page-wide {
-    @apply mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-10 lg:px-8 animate-fade-in;
+    @apply mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-10 lg:px-8;
   }
 
   /* 見出し */

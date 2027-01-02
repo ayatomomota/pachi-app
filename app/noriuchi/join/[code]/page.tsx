@@ -21,7 +21,7 @@ export default async function JoinPage({ params }: Props) {
   if (invite && invite.isMember) redirect(`/noriuchi/${invite.id}`);
 
   return (
-    <div className="page max-w-md">
+    <div className="page animate-fade-in max-w-md">
       <BackLink href="/noriuchi">ノリ打ちの一覧</BackLink>
       <h1 className="page-title mb-3">ノリ打ちへの招待</h1>
       <div className="card space-y-4 p-4 sm:p-6">
