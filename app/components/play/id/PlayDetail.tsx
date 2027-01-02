@@ -60,7 +60,7 @@ export default function PlayDetail({
   };
 
   return (
-    <div className="page max-w-3xl space-y-2 sm:space-y-5">
+    <div className="page animate-fade-in max-w-3xl space-y-2 sm:space-y-5">
       <div className="flex items-center justify-between gap-3 sm:block">
         <Link
           href="/play"
